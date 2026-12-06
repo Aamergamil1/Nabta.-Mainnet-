@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nabta Mainnet</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      padding: 20px;
+    }
+    .card {
+      max-width: 440px;
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+    .badge {
+      display: inline-block;
+      background: #14532d;
+      color: #86efac;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 21px;
+    }
+    p {
+      margin: 0 0 18px;
+      color: #cbd5e1;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      background: #7c3aed;
+      color: #ffffff;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .log {
+      margin-top: 16px;
+      background: #090d16;
+      border: 1px solid #273249;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      direction: ltr;
+      font-size: 12px;
+      color: #93c5fd;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 70px;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="badge">● Mainnet Ready</div>
+    <h1>Nabta Mainnet Server</h1>
+    <p>بيئة الإنتاج على Mainnet تعمل عبر <code>/api/pi/approve</code> و <code>/api/pi/complete</code>.</p>
+    <button id="payBtn" onclick="startMainnetPayment()">دفع حقيقي 0.01 Pi</button>
+    <div id="logBox" class="log">Ready on Mainnet inside Pi Browser...</div>
+  </div>
+
+  <script>
+    const logBox = document.getElementById("logBox");
+    const payBtn = document.getElementById("payBtn");
+
+    function writeLog(msg) {
+      logBox.textContent += "\n" + msg;
+    }
+
+    if (window.Pi) {
+      window.Pi.init({ version: "2.0", sandbox: false });
+    } else {
+      writeLog("Warning: Pi SDK not detected. Open inside Pi Browser.");
+    }
+
+    async function startMainnetPayment() {
+      if (!window.Pi) {
+        writeLog("Error: Please open this page inside Pi Browser.");
+        return;
+      }
+
+      payBtn.disabled = true;
+      logBox.textContent = "Authenticating user on Mainnet...";
+
+      try {
+        const scopes = ["username", "payments"];
+        await window.Pi.authenticate(scopes, function onIncompletePaymentFound(payment) {
+          writeLog("Incomplete payment found: " + payment.identifier);
+        });
+
+        writeLog("Authenticated. Creating Mainnet payment (0.01 Pi)...");
+
+        await window.Pi.createPayment(
+          {
+            amount: 0.01,
+            memo: "Nabta Mainnet Payment",
+            metadata: { source: "nabta-mainnet-index" }
+          },
+          {
+            onReadyForServerApproval: async function (paymentId) {
+              writeLog("Approving paymentId: " + paymentId);
+              const res = await fetch("/api/pi/approve", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId })
+              });
+              const data = await res.json().catch(() => ({}));
+              writeLog("Approve status: " + res.status + " | " + JSON.stringify(data));
+              if (!res.ok) throw new Error("Approve failed");
+            },
+            onReadyForServerCompletion: async function (paymentId, txid) {
+              writeLog("Completing paymentId: " + paymentId + " | txid: " + txid);
+              const res = await fetch("/api/pi/complete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId, txid })
+              });
+              const data = await res.json().catch(() => ({}));
+              writeLog("Complete status: " + res.status + " | " + JSON.stringify(data));
+            },
+            onCancel: function (paymentId) {
+              writeLog("Payment cancelled: " + paymentId);
+            },
+            onError: function (error) {
+              writeLog("Payment error: " + (error && error.message ? error.message : JSON.stringify(error)));
+            }
+          }
+        );
+      } catch (err) {
+        writeLog("Error: " + (err && err.message ? err.message : String(err)));
+      } finally {
+        payBtn.disabled = false;
+      }
+    }
+  </script>
+</body>
+</html>
