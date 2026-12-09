@@ -1167,6 +1167,15 @@
 </div>
 
 <script>
+  function escapeHtml(val) {
+    return String(val ?? "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
   let catalogItems = [
     {
       id: 101,
@@ -1390,13 +1399,15 @@
   }
 
   function renderCardMedia(item) {
+    const safeName = escapeHtml(item.name);
+    const fallbackIcon = escapeHtml(item.icon || getCategoryIcon(item.category));
     if (item.images && item.images.length > 0) {
-      return `<img src="${item.images[0].dataUrl}" alt="${item.name}">`;
+      return `<img src="${item.images[0].dataUrl}" alt="${safeName}">`;
     }
     if (item.photo) {
-      return `<img src="${item.photo}" alt="${item.name}" onerror="this.outerHTML='<span>${item.icon || getCategoryIcon(item.category)}</span>'">`;
+      return `<img src="${escapeHtml(item.photo)}" alt="${safeName}" onerror="this.outerHTML='<span>${fallbackIcon}</span>'">`;
     }
-    return `<span>${item.icon || getCategoryIcon(item.category)}</span>`;
+    return `<span>${fallbackIcon}</span>`;
   }
 
   function buildProductCardHTML(item) {
@@ -1408,10 +1419,10 @@
       <div class="product-card">
         <div class="product-img">${renderCardMedia(item)}</div>
         <div class="product-info">
-          <div class="product-name">${item.name}</div>
-          ${item.location ? `<div class="product-meta-line">📍 ${item.location}${item.qty ? ` | ${item.qty}` : ''}</div>` : ''}
-          ${item.isAuction && item.timer ? `<span class="auction-timer">⏳ ${item.timer}</span>` : ''}
-          <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${item.priceText}</div>
+          <div class="product-name">${escapeHtml(item.name)}</div>
+          ${item.location ? `<div class="product-meta-line">📍 ${escapeHtml(item.location)}${item.qty ? ` | ${escapeHtml(item.qty)}` : ''}</div>` : ''}
+          ${item.isAuction && item.timer ? `<span class="auction-timer">⏳ ${escapeHtml(item.timer)}</span>` : ''}
+          <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${escapeHtml(item.priceText)}</div>
           <div class="card-actions">
             ${canBuy ? `<button class="btn-buy" onclick="openBuyModal('${encoded}')">🛒 ${buyLabel}</button>` : ''}
             <button class="btn-details" onclick="openProductModal('${encoded}')">
@@ -1517,8 +1528,8 @@
 
     const chipsContainer = document.getElementById(`chips-${pageKey}`);
     chipsContainer.innerHTML = chips.map(chip => `
-      <button class="chip ${chip === selectedChip ? 'active' : ''}" onclick="selectChip('${pageKey}', '${chip}', this)">
-        ${chip}
+      <button class="chip ${chip === selectedChip ? 'active' : ''}" onclick="selectChip('${pageKey}', '${escapeHtml(chip)}', this)">
+        ${escapeHtml(chip)}
       </button>
     `).join("");
 
@@ -1546,32 +1557,33 @@
 
   function openProductModal(encodedItem) {
     const item = JSON.parse(decodeURIComponent(encodedItem));
+    const safeName = escapeHtml(item.name);
     document.getElementById("modalTitle").textContent = item.name;
 
     let galleryHTML = "";
     if (item.images && item.images.length) {
       galleryHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">${item.images.map(im => `<img src="${im.dataUrl}" style="width:100%;height:75px;object-fit:cover;border-radius:8px;">`).join("")}</div>`;
     } else if (item.photo) {
-      galleryHTML = `<div style="margin-bottom:10px;border-radius:12px;overflow:hidden;"><img src="${item.photo}" alt="${item.name}" style="width:100%;height:170px;object-fit:cover;display:block;"></div>`;
+      galleryHTML = `<div style="margin-bottom:10px;border-radius:12px;overflow:hidden;"><img src="${escapeHtml(item.photo)}" alt="${safeName}" style="width:100%;height:170px;object-fit:cover;display:block;"></div>`;
     } else {
-      galleryHTML = `<div style="font-size:48px;text-align:center;padding:10px;background:#f8f9fa;border-radius:12px;margin-bottom:10px;">${item.icon || getCategoryIcon(item.category)}</div>`;
+      galleryHTML = `<div style="font-size:48px;text-align:center;padding:10px;background:#f8f9fa;border-radius:12px;margin-bottom:10px;">${escapeHtml(item.icon || getCategoryIcon(item.category))}</div>`;
     }
 
     const videoHTML = item.video
-      ? `<div style="margin-top:10px;"><div style="font-weight:700;margin-bottom:4px;">🎬 فيديو المنتج (${item.video.duration} ثانية):</div><video src="${item.video.url}" controls playsinline style="width:100%;border-radius:10px;max-height:200px;background:#000;"></video></div>`
+      ? `<div style="margin-top:10px;"><div style="font-weight:700;margin-bottom:4px;">🎬 فيديو المنتج (${escapeHtml(item.video.duration)} ثانية):</div><video src="${item.video.url}" controls playsinline style="width:100%;border-radius:10px;max-height:200px;background:#000;"></video></div>`
       : "";
 
     const buyBtnHTML = !item.isCommunity
-      ? `<button class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 شراء بـ π (${item.priceText})</button>`
+      ? `<button class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 شراء بـ π (${escapeHtml(item.priceText)})</button>`
       : "";
 
     document.getElementById("modalBody").innerHTML = `
       ${galleryHTML}
-      <p style="margin-bottom:6px;"><strong>السعر:</strong> <span style="color:var(--secondary);font-weight:800;">${item.priceText}</span></p>
-      ${item.qty ? `<p style="margin-bottom:6px;"><strong>المتوفر:</strong> ${item.qty}</p>` : ""}
-      ${item.location ? `<p style="margin-bottom:6px;"><strong>الموقع الجغرافي:</strong> ${item.location}</p>` : ""}
-      ${item.chip ? `<p style="margin-bottom:6px;"><strong>القسم الفرعي:</strong> ${item.chip}</p>` : ""}
-      <p style="margin-top:8px;padding:10px;background:#f8f9fa;border-radius:10px;">${item.desc || "تفاصيل متوفرة لدى البائع."}</p>
+      <p style="margin-bottom:6px;"><strong>السعر:</strong> <span style="color:var(--secondary);font-weight:800;">${escapeHtml(item.priceText)}</span></p>
+      ${item.qty ? `<p style="margin-bottom:6px;"><strong>المتوفر:</strong> ${escapeHtml(item.qty)}</p>` : ""}
+      ${item.location ? `<p style="margin-bottom:6px;"><strong>الموقع الجغرافي:</strong> ${escapeHtml(item.location)}</p>` : ""}
+      ${item.chip ? `<p style="margin-bottom:6px;"><strong>القسم الفرعي:</strong> ${escapeHtml(item.chip)}</p>` : ""}
+      <p style="margin-top:8px;padding:10px;background:#f8f9fa;border-radius:10px;">${escapeHtml(item.desc || "تفاصيل متوفرة لدى البائع.")}</p>
       ${videoHTML}
       ${buyBtnHTML}
     `;
@@ -1582,9 +1594,9 @@
     currentBuyingItem = JSON.parse(decodeURIComponent(encodedItem));
     document.getElementById("buyQty").value = 1;
     document.getElementById("buySummary").innerHTML = `
-      <div><strong>المنتج:</strong> ${currentBuyingItem.name}</div>
-      <div><strong>سعر الوحدة:</strong> ${currentBuyingItem.priceText}</div>
-      <div><strong>الموقع:</strong> ${currentBuyingItem.location || "غير محدد"}</div>
+      <div><strong>المنتج:</strong> ${escapeHtml(currentBuyingItem.name)}</div>
+      <div><strong>سعر الوحدة:</strong> ${escapeHtml(currentBuyingItem.priceText)}</div>
+      <div><strong>الموقع:</strong> ${escapeHtml(currentBuyingItem.location || "غير محدد")}</div>
       <div style="font-size:11px;color:var(--secondary);margin-top:3px;"><strong>الشبكة:</strong> Pi Mainnet (دفع حقيقي)</div>
     `;
     updateBuyTotal();
@@ -1704,11 +1716,11 @@
       body.innerHTML = userOrders.map(o => `
         <div class="order-item-row">
           <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--primary);">
-            <span>${o.productName}</span>
-            <span>${o.totalText}</span>
+            <span>${escapeHtml(o.productName)}</span>
+            <span>${escapeHtml(o.totalText)}</span>
           </div>
-          <div style="color:var(--text-muted);margin-top:3px;">الكمية: ${o.qty} | العنوان: ${o.address}</div>
-          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${o.id} | مرجع Mainnet: ${o.txId} • ${o.time}</div>
+          <div style="color:var(--text-muted);margin-top:3px;">الكمية: ${escapeHtml(o.qty)} | العنوان: ${escapeHtml(o.address)}</div>
+          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${escapeHtml(o.id)} | مرجع Mainnet: ${escapeHtml(o.txId)} • ${escapeHtml(o.time)}</div>
         </div>
       `).join("");
     }
@@ -1733,7 +1745,7 @@
     const subSelect = document.getElementById("prodSubchip");
     const chips = subpagesChips[cat] || [];
     subSelect.innerHTML = `<option value="">اختر القسم الفرعي</option>` +
-      chips.map(c => `<option value="${c}">${c}</option>`).join("");
+      chips.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
   }
 
   function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
@@ -1925,5 +1937,6 @@
 
   applyFilters();
 </script>
+<script src="./nabta-sidebar.js"></script>
 </body>
 </html>
