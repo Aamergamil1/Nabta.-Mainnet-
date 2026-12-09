@@ -79,6 +79,7 @@
       font-weight: 700;
       cursor: pointer;
       display: none;
+      z-index: 2;
     }
 
     .orders-badge {
@@ -1921,6 +1922,10 @@
     document.getElementById(`page-${pageKey}`).classList.add("active");
 
     document.getElementById("backBtn").style.display = pageKey === "home" ? "none" : "block";
+    const menuTrigger = document.getElementById("nabta-menu-trigger");
+    if (menuTrigger) {
+      menuTrigger.style.display = pageKey === "home" ? "inline-flex" : "none";
+    }
 
     document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
     const activeNav = document.getElementById(`nav-${pageKey}`);
@@ -1937,6 +1942,203 @@
 
   applyFilters();
 </script>
-<script src="./nabta-sidebar.js"></script>
+
+<!-- القائمة الجانبية المدمجة لنبتة أفرو -->
+<script>
+(function () {
+  if (window.__NABTA_SIDEBAR_LOADED__) return;
+  window.__NABTA_SIDEBAR_LOADED__ = true;
+
+  const style = document.createElement("style");
+  style.id = "nabta-sidebar-styles";
+  style.textContent = `
+    #nabta-menu-trigger {
+      position: fixed;
+      top: 13px;
+      right: max(12px, calc(50vw - 208px));
+      z-index: 150;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #14532d;
+      color: #ffffff;
+      border: 1px solid #22c55e;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: 'Cairo', system-ui, sans-serif;
+      font-size: 11.5px;
+      font-weight: 800;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
+      cursor: pointer;
+    }
+    #nabta-sidebar-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(2px);
+      z-index: 9999;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+    #nabta-sidebar-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #nabta-sidebar-drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      width: min(82vw, 310px);
+      background: #0f172a;
+      color: #f8fafc;
+      border-left: 1px solid #334155;
+      z-index: 10000;
+      transform: translateX(100%);
+      transition: transform 0.24s ease;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 14px;
+      font-family: 'Cairo', system-ui, sans-serif;
+      direction: rtl;
+      text-align: right;
+    }
+    #nabta-sidebar-drawer.open {
+      transform: translateX(0);
+    }
+    .nabta-sb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #1e293b;
+      margin-bottom: 14px;
+    }
+    .nabta-sb-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: #4ade80;
+    }
+    .nabta-sb-sub {
+      font-size: 11px;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+    #nabta-sb-close {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .nabta-sb-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .nabta-sb-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .nabta-sb-link.admin-link {
+      background: rgba(22, 163, 74, 0.16);
+      border-color: #16a34a;
+      color: #86efac;
+    }
+    .nabta-sb-tag {
+      background: #ea580c;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .nabta-sb-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      border-top: 1px solid #1e293b;
+      font-size: 11px;
+      color: #94a3b8;
+    }
+  `;
+  document.head.appendChild(style);
+
+  const trigger = document.createElement("button");
+  trigger.id = "nabta-menu-trigger";
+  trigger.type = "button";
+  trigger.setAttribute("aria-label", "فتح القائمة الجانبية");
+  trigger.innerHTML = `<span>☰</span><span>القائمة</span>`;
+
+  const backdrop = document.createElement("div");
+  backdrop.id = "nabta-sidebar-backdrop";
+
+  const drawer = document.createElement("aside");
+  drawer.id = "nabta-sidebar-drawer";
+  drawer.setAttribute("aria-label", "القائمة الجانبية لنبتة أفرو");
+  drawer.innerHTML = `
+    <div class="nabta-sb-header">
+      <div>
+        <div class="nabta-sb-title">نبتة أفرو — Nabta Afro</div>
+        <div class="nabta-sb-sub">شبكة Mainnet • سوق الزراعة والماشية</div>
+      </div>
+      <button id="nabta-sb-close" type="button">✕</button>
+    </div>
+
+    <nav class="nabta-sb-nav">
+      <a class="nabta-sb-link" href="./index.html">
+        <span>🏠 الرئيسية والمتجر</span>
+      </a>
+      <a class="nabta-sb-link admin-link" href="./admin-dashboard.html">
+        <span>🛡️ لوحة الإدارة</span>
+        <span class="nabta-sb-tag">MAINNET</span>
+      </a>
+    </nav>
+
+    <div class="nabta-sb-footer">
+      إدارة الضمان، التجار، السحوبات، والنزاعات عبر لوحة الإدارة.
+    </div>
+  `;
+
+  function openDrawer() {
+    backdrop.classList.add("open");
+    drawer.classList.add("open");
+  }
+
+  function closeDrawer() {
+    backdrop.classList.remove("open");
+    drawer.classList.remove("open");
+  }
+
+  trigger.addEventListener("click", openDrawer);
+  backdrop.addEventListener("click", closeDrawer);
+  drawer.querySelector("#nabta-sb-close").addEventListener("click", closeDrawer);
+
+  function mount() {
+    if (!document.getElementById("nabta-menu-trigger")) {
+      document.body.appendChild(trigger);
+      document.body.appendChild(backdrop);
+      document.body.appendChild(drawer);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", mount);
+  } else {
+    mount();
+  }
+})();
+</script>
 </body>
 </html>
