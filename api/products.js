@@ -214,10 +214,15 @@ export default async function handler(req, res) {
         }
       }
 
-      if (updatePayload.price_num !== undefined && !updatePayload.price_text) {
+      if (updatePayload.price_num !== undefined) {
         const num = Number(updatePayload.price_num) || 0;
         updatePayload.price_num = num;
-        updatePayload.price_text = `${num} π`;
+        if (!updatePayload.price_text) {
+          updatePayload.price_text = `${num} π`;
+        }
+        if (updatePayload.price === undefined) {
+          updatePayload.price = num;
+        }
       }
 
       const url = `${tableEndpoint}?id=eq.${encodeURIComponent(id)}`;
