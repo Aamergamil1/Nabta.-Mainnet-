@@ -33,7 +33,7 @@
       display: flex;
       justify-content: center;
       min-height: 100vh;
-      padding-bottom: 84px;
+      padding-bottom: 76px;
     }
 
     body[dir="ltr"] {
@@ -57,10 +57,9 @@
     .top-header {
       background-color: var(--primary);
       color: #FFFFFF;
-      padding: 11px 14px;
-      padding-inline-end: 86px;
+      padding: 10px 10px;
       display: grid;
-      grid-template-columns: auto 1fr auto;
+      grid-template-columns: 1fr auto 1fr;
       align-items: center;
       gap: 6px;
       position: sticky;
@@ -69,19 +68,38 @@
       box-shadow: 0 2px 8px rgba(111, 60, 155, 0.25);
     }
 
+    .header-side-right {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .header-center-brand {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .header-side-left {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      min-width: 0;
+    }
+
     .logo {
-      font-size: 16.5px;
+      font-size: 15.5px;
       font-weight: 800;
       letter-spacing: 0.3px;
       cursor: pointer;
       white-space: nowrap;
-      text-align: center;
-    }
-
-    .header-right-actions {
-      display: flex;
-      align-items: center;
-      gap: 4px;
+      direction: ltr;
+      unicode-bidi: isolate;
     }
 
     .notif-header-btn {
@@ -89,14 +107,14 @@
       color: #FFFFFF;
       border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 16px;
-      padding: 4px 6px;
-      font-size: 11.5px;
+      padding: 4px 7px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      position: relative;
+      white-space: nowrap;
     }
 
     .notif-badge-pill {
@@ -106,25 +124,13 @@
       padding: 1px 5px;
       font-size: 10px;
       font-weight: 800;
-      min-width: 16px;
+      min-width: 15px;
       text-align: center;
     }
 
     .notif-badge-pill.zero {
       background: rgba(255, 255, 255, 0.24);
       color: #fff;
-    }
-
-    .orders-badge {
-      background: rgba(255, 255, 255, 0.18);
-      color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 16px;
-      padding: 4px 8px;
-      font-size: 10.5px;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
     }
 
     .cart-header-btn {
@@ -147,39 +153,22 @@
       color: #FFFFFF;
       border: none;
       border-radius: 10px;
-      padding: 5px 9px;
-      font-size: 11.5px;
+      padding: 4px 7px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
       display: none;
       white-space: nowrap;
     }
 
-    .pi-wallet-bar {
-      background: #1B2631;
-      color: #FFFFFF;
-      padding: 7px 16px;
-      font-size: 11.5px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .pi-wallet-actions {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
     .lang-select {
-      background: #2C3E50;
+      width: 100%;
+      background: #1e293b;
       color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      border-radius: 8px;
-      padding: 3px 6px;
-      font-size: 11px;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
       outline: none;
@@ -188,12 +177,37 @@
     .pi-connect-btn {
       background: var(--secondary);
       color: #FFFFFF;
-      border: none;
-      border-radius: 8px;
-      padding: 4px 9px;
-      font-size: 11px;
-      font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 14px;
+      padding: 4px 8px;
+      font-size: 10.5px;
+      font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    #nabta-menu-trigger {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 10px;
+      width: 30px;
+      height: 28px;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    #nabta-menu-trigger .bar-line {
+      width: 14px;
+      height: 2px;
+      background: #ffffff;
+      border-radius: 2px;
+      display: block;
     }
 
     .page {
@@ -488,13 +502,12 @@
     }
 
     .product-img {
-      width: 100%;
-      aspect-ratio: 4 / 3;
+      height: 112px;
       background: linear-gradient(135deg, #f5eef8, #eafaf1);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 38px;
+      font-size: 40px;
       overflow: hidden;
     }
 
@@ -502,7 +515,6 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: block;
     }
 
     .product-info {
@@ -810,6 +822,30 @@
     .btn-edit-sm { background: #ebf5fb; color: #1f618d; }
     .btn-toggle-sm { background: #fef5e7; color: #b9770e; }
     .btn-del-sm { background: #fdedec; color: #c0392b; }
+
+    .fab-add-btn {
+      position: fixed;
+      bottom: 76px;
+      inset-inline-end: max(18px, calc(50vw - 202px));
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      font-size: 26px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(39, 174, 96, 0.42);
+      cursor: pointer;
+      z-index: 140;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fab-add-btn.visible {
+      display: flex;
+    }
 
     .form-group {
       margin-bottom: 12px;
@@ -1322,7 +1358,6 @@
       background: #eafaf1;
     }
 
-    /* الشريط السفلي grid-cols-5 مع الزر الأخضر العائم متمركزاً في المنتصف */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1330,27 +1365,22 @@
       max-width: 440px;
       background: #FFFFFF;
       border-top: 1px solid #eaeaea;
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      align-items: center;
-      padding: 6px 4px 8px;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
       z-index: 120;
-      box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.05);
     }
 
     .nav-item {
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--text-muted);
       cursor: pointer;
       background: none;
       border: none;
-      padding: 2px 2px;
-      min-width: 0;
     }
 
     .nav-item.active {
@@ -1358,49 +1388,8 @@
     }
 
     .nav-item span:first-child {
-      font-size: 17px;
+      font-size: 18px;
       margin-bottom: 2px;
-    }
-
-    .nav-item span:last-child {
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      max-width: 100%;
-    }
-
-    .nav-center-fab-slot {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-    }
-
-    .nav-center-fab-btn {
-      width: 44px;
-      height: 44px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      font-size: 22px;
-      font-weight: 800;
-      line-height: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(39, 174, 96, 0.38);
-      transform: translateY(-10px);
-    }
-
-    .nav-center-fab-label {
-      font-size: 9.5px;
-      font-weight: 800;
-      color: var(--secondary-dark);
-      margin-top: -7px;
-      white-space: nowrap;
     }
   </style>
 </head>
@@ -1408,11 +1397,24 @@
 
 <div class="app-container">
   <header class="top-header">
-    <div>
-      <button class="back-btn" id="backBtn" onclick="navigateTo('home')">← عودة</button>
+    <!-- يمين اسم التطبيق: ربط المحفظة + زر الثلاثة خطوط -->
+    <div class="header-side-right">
+      <button type="button" class="pi-connect-btn" id="piConnectBtn" onclick="connectPiMainnet()">ربط محفظة Pi</button>
+      <button id="nabta-menu-trigger" type="button" aria-label="القائمة الجانبية">
+        <span class="bar-line"></span>
+        <span class="bar-line"></span>
+        <span class="bar-line"></span>
+      </button>
     </div>
-    <div class="logo" id="brandLogoTitle" onclick="navigateTo('home')">نبتة أفرو • Nabta Afro</div>
-    <div class="header-right-actions">
+
+    <!-- وسط الشريط العلوي: اسم التطبيق بالإنجليزية فقط -->
+    <div class="header-center-brand">
+      <button class="back-btn" id="backBtn" onclick="navigateTo('home')">← عودة</button>
+      <div class="logo" onclick="navigateTo('home')">Nabta Afro</div>
+    </div>
+
+    <!-- شمال اسم التطبيق: الإشعارات + السلة -->
+    <div class="header-side-left">
       <button class="notif-header-btn" id="userNotifBellBtn" type="button" onclick="openUserNotificationsModal()" title="الإشعارات">
         <span>🔔</span>
         <span class="notif-badge-pill zero" id="userNotifCount">0</span>
@@ -1422,21 +1424,8 @@
         <span id="cartLabelText">السلة</span>
         (<span id="cartCount">0</span>)
       </button>
-      <button class="orders-badge" id="ordersBadgeBtn" onclick="openOrdersModal()">🧾 <span id="ordersLabelText">طلباتي</span> (<span id="ordersCount">0</span>)</button>
     </div>
   </header>
-
-  <div class="pi-wallet-bar">
-    <span id="piWalletStatus">🟢 شبكة Mainnet: غير متصل</span>
-    <div class="pi-wallet-actions">
-      <select id="langSelect" class="lang-select" aria-label="Language" onchange="setLanguage(this.value, true)">
-        <option value="ar">العربية</option>
-        <option value="en">English</option>
-        <option value="zh">中文</option>
-      </select>
-      <button type="button" class="pi-connect-btn" id="piConnectBtn" onclick="connectPiMainnet()">ربط محفظة Pi</button>
-    </div>
-  </div>
 
   <!-- ==================== الصفحة الرئيسية ==================== -->
   <main id="page-home" class="page active">
@@ -1581,13 +1570,13 @@
   <section id="page-merchant" class="page">
     <div id="merchantLockedGate" class="merchant-locked-card">
       <div style="font-size:40px;margin-bottom:8px;">🏪</div>
-      <h2 id="merchantLockedTitle" style="font-size:16.5px;font-weight:800;color:var(--primary);margin-bottom:6px;">لوحة التاجر الخاصة بحسابك</h2>
-      <p id="merchantLockedDesc" style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin-bottom:14px;">
+      <h2 style="font-size:16.5px;font-weight:800;color:var(--primary);margin-bottom:6px;">لوحة التاجر الخاصة بحسابك</h2>
+      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin-bottom:14px;">
         كل مستخدم لديه لوحة تاجر مستقلة خاصة بحسابه ومنتجاته فقط. اضغط على <strong>ربط محفظة Pi</strong> أو <strong>انشر منتجك</strong> للموافقة على الشروط وإرسال طلبك للمراجعة.
       </p>
       <div style="display:flex;gap:8px;flex-direction:column;">
-        <button type="button" class="btn-submit" id="merchantLockedPublishBtn" onclick="startSellerPublishFlow()">انشر منتجك أو كن تاجراً</button>
-        <button type="button" class="btn-details" id="merchantLockedConnectBtn" style="padding:9px;" onclick="connectPiMainnet()">ربط محفظة Pi الخاصة بي</button>
+        <button type="button" class="btn-submit" onclick="startSellerPublishFlow()">انشر منتجك أو كن تاجراً</button>
+        <button type="button" class="btn-details" style="padding:9px;" onclick="connectPiMainnet()">ربط محفظة Pi الخاصة بي</button>
       </div>
     </div>
 
@@ -1692,10 +1681,10 @@
 
       <div class="merchant-panel-card">
         <div class="panel-card-header">
-          <span class="panel-card-title" id="inboxPanelTitle">💬 صندوق رسائل المشترين</span>
-          <button type="button" class="btn-mini-green" id="inboxOpenBtn" onclick="openInboxModal()">فتح المحادثات</button>
+          <span class="panel-card-title">💬 صندوق رسائل المشترين</span>
+          <button type="button" class="btn-mini-green" onclick="openInboxModal()">فتح المحادثات</button>
         </div>
-        <div id="inboxPanelDesc" style="font-size:12px;color:var(--text-muted);">
+        <div style="font-size:12px;color:var(--text-muted);">
           استعرض رسائل المشترين حول منتجاتك وردّ عليهم مباشرة.
         </div>
       </div>
@@ -1710,7 +1699,7 @@
 
       <div class="merchant-panel-card">
         <div class="panel-card-header">
-          <span class="panel-card-title"><span id="myProductsListTitle">إدارة منتجاتي</span> (<span id="merchantCount">0</span>)</span>
+          <span class="panel-card-title" id="myProductsListTitle">إدارة منتجاتي (<span id="merchantCount">0</span>)</span>
           <button type="button" class="btn-mini-outline" onclick="refreshMerchantDashboardData()" id="refreshMyProdsBtn">تحديث</button>
         </div>
         <div id="merchantProductsList"></div>
@@ -1718,18 +1707,19 @@
     </div>
   </section>
 
-  <!-- الشريط السفلي grid-cols-5 مع الزر الأخضر العائم (+) متمركزاً في المنتصف -->
-  <nav class="bottom-nav" aria-label="التنقل السفلي">
+  <button type="button" class="fab-add-btn" id="fabAddProduct" title="إضافة منتج جديد" onclick="startSellerPublishFlow()">+</button>
+
+  <!-- الشريط السفلي: السوق | طلباتي (محل المزادات) | الخدمات | لوحة التاجر | المجتمع -->
+  <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="navigateTo('home')">
       <span>🏠</span><span id="navLabel-home">السوق</span>
     </button>
-    <button class="nav-item" id="nav-auctions" onclick="showAuctionsSoonNotice()">
-      <span>📣</span><span id="navLabel-auctions">المزادات</span>
+    <button class="nav-item" id="nav-orders" onclick="openOrdersModal()">
+      <span>🧾</span><span id="navLabel-orders">طلباتي (<span id="ordersCount">0</span>)</span>
     </button>
-    <div class="nav-center-fab-slot">
-      <button type="button" class="nav-center-fab-btn" id="bottomCenterFabBtn" title="نشر منتج جديد" aria-label="نشر منتج جديد" onclick="startSellerPublishFlow()">+</button>
-      <span class="nav-center-fab-label" id="navLabel-publish">نشر منتج</span>
-    </div>
+    <button class="nav-item" id="nav-services" onclick="navigateTo('services')">
+      <span>🛠️</span><span id="navLabel-services">الخدمات</span>
+    </button>
     <button class="nav-item" id="nav-merchant" onclick="navigateTo('merchant')">
       <span>🏪</span><span id="navLabel-merchant">لوحة التاجر</span>
     </button>
@@ -2062,16 +2052,15 @@
   const I18N = {
     ar: {
       pageTitle: "Nabta Afro - سوق زراعي متكامل (Mainnet)",
-      brandLogoTitle: "نبتة أفرو • Nabta Afro",
       back: "← عودة",
       cart: "السلة",
-      orders: "طلباتي",
-      walletDisconnected: "🟢 شبكة Mainnet: غير متصل",
-      walletBrowserHint: "🟢 Mainnet: افتح داخل Pi Browser للربط",
-      walletConnectedPrefix: "🟢 Mainnet متصل: @",
+      walletDisconnected: "Mainnet: غير متصل",
+      walletBrowserHint: "Mainnet: افتح داخل Pi Browser للربط",
+      walletConnectedPrefix: "Mainnet: @",
       connectWallet: "ربط محفظة Pi",
       connected: "متصل",
       reconnect: "إعادة الربط",
+      langDrawerLabel: "🌐 اللغة / Language / 语言",
       publishBannerTitle: "🌱 انشر منتجك أو كن تاجراً على Mainnet",
       publishBannerSub: "مراجعة المنتجات من الإدارة قبل النشر العام • عمولة المنصة 5%",
       publishBannerBtn: "انشر منتجك",
@@ -2108,8 +2097,8 @@
       sub_services: "الخدمات الزراعية 🛠️",
       sub_community: "المجتمع الزراعي 🤝",
       nav_home: "السوق",
-      nav_auctions: "المزادات",
-      nav_publish: "نشر منتج",
+      nav_orders: "طلباتي",
+      nav_services: "الخدمات",
       nav_merchant: "لوحة التاجر",
       nav_community: "المجتمع",
       buyBtn: "شراء بـ π",
@@ -2163,10 +2152,6 @@
       addrShort: "العنوان:",
       orderNumShort: "رقم الطلب:",
       txRefShort: "مرجع Mainnet:",
-      merchantLockedTitle: "لوحة التاجر الخاصة بحسابك",
-      merchantLockedDesc: "كل مستخدم لديه لوحة تاجر مستقلة خاصة بحسابه ومنتجاته فقط. اضغط على ربط محفظة Pi أو انشر منتجك للموافقة على الشروط وإرسال طلبك للمراجعة.",
-      merchantLockedPublishBtn: "انشر منتجك أو كن تاجراً",
-      merchantLockedConnectBtn: "ربط محفظة Pi الخاصة بي",
       merchantTitle: "لوحة التاجر الخاصة 🏪",
       addProdShortBtn: "إضافة منتج",
       uploadAvatarBtnText: "رفع صورة الملف",
@@ -2187,9 +2172,6 @@
       labelEscrowAmount: "مبلغ التحرير (π)",
       genQrBtnText: "توليد كود QR",
       releaseEscrowBtnText: "تأكيد التسليم وتحرير الضمان",
-      inboxPanelTitle: "💬 صندوق رسائل المشترين",
-      inboxOpenBtn: "فتح المحادثات",
-      inboxPanelDesc: "استعرض رسائل المشترين حول منتجاتك وردّ عليهم مباشرة.",
       chart30dTitle: "مخطط مبيعات آخر 30 يوم",
       myProductsListTitle: "إدارة منتجاتي",
       refreshMyProdsBtn: "تحديث",
@@ -2234,16 +2216,15 @@
     },
     en: {
       pageTitle: "Nabta Afro - Agricultural Marketplace (Mainnet)",
-      brandLogoTitle: "Nabta Afro",
       back: "← Back",
       cart: "Cart",
-      orders: "My Orders",
-      walletDisconnected: "🟢 Mainnet: Disconnected",
-      walletBrowserHint: "🟢 Mainnet: Open in Pi Browser to connect",
-      walletConnectedPrefix: "🟢 Mainnet Connected: @",
-      connectWallet: "Connect Pi Wallet",
+      walletDisconnected: "Mainnet: Disconnected",
+      walletBrowserHint: "Mainnet: Open in Pi Browser to connect",
+      walletConnectedPrefix: "Mainnet: @",
+      connectWallet: "Connect Pi",
       connected: "Connected",
       reconnect: "Reconnect",
+      langDrawerLabel: "🌐 Language / اللغة / 语言",
       publishBannerTitle: "🌱 List Your Product or Become a Merchant on Mainnet",
       publishBannerSub: "Admin review before public listing • 5% platform fee",
       publishBannerBtn: "List Product",
@@ -2280,8 +2261,8 @@
       sub_services: "Agricultural Services 🛠️",
       sub_community: "Farmer Community 🤝",
       nav_home: "Market",
-      nav_auctions: "Auctions",
-      nav_publish: "List Item",
+      nav_orders: "Orders",
+      nav_services: "Services",
       nav_merchant: "Merchant Hub",
       nav_community: "Community",
       buyBtn: "Buy with π",
@@ -2335,10 +2316,6 @@
       addrShort: "Address:",
       orderNumShort: "Order #:",
       txRefShort: "Mainnet Ref:",
-      merchantLockedTitle: "Your Personal Merchant Hub",
-      merchantLockedDesc: "Each user has an independent merchant hub for their own account and products. Tap Connect Pi Wallet or List Product to accept terms and submit for review.",
-      merchantLockedPublishBtn: "List Product or Become a Merchant",
-      merchantLockedConnectBtn: "Connect My Pi Wallet",
       merchantTitle: "Merchant Dashboard 🏪",
       addProdShortBtn: "Add Product",
       uploadAvatarBtnText: "Upload Avatar",
@@ -2359,9 +2336,6 @@
       labelEscrowAmount: "Release Amount (π)",
       genQrBtnText: "Generate QR",
       releaseEscrowBtnText: "Confirm Delivery & Release Escrow",
-      inboxPanelTitle: "💬 Buyer Messages Inbox",
-      inboxOpenBtn: "Open Chats",
-      inboxPanelDesc: "View messages from buyers about your products and reply directly.",
       chart30dTitle: "Last 30 Days Sales Chart",
       myProductsListTitle: "Manage My Products",
       refreshMyProdsBtn: "Refresh",
@@ -2406,16 +2380,15 @@
     },
     zh: {
       pageTitle: "Nabta Afro - 农业综合集市 (Mainnet)",
-      brandLogoTitle: "Nabta Afro",
       back: "← 返回",
       cart: "购物车",
-      orders: "我的订单",
-      walletDisconnected: "🟢 Mainnet：未连接",
-      walletBrowserHint: "🟢 Mainnet：请在 Pi Browser 中打开以连接",
-      walletConnectedPrefix: "🟢 Mainnet 已连接：@",
-      connectWallet: "连接 Pi 钱包",
+      walletDisconnected: "Mainnet：未连接",
+      walletBrowserHint: "Mainnet：请在 Pi Browser 中打开以连接",
+      walletConnectedPrefix: "Mainnet：@",
+      connectWallet: "连接 Pi",
       connected: "已连接",
       reconnect: "重新连接",
+      langDrawerLabel: "🌐 语言 / Language / اللغة",
       publishBannerTitle: "🌱 在 Mainnet 发布商品或成为商家",
       publishBannerSub: "管理员审核后公开展示 • 平台服务费 5%",
       publishBannerBtn: "发布商品",
@@ -2452,8 +2425,8 @@
       sub_services: "农业服务 🛠️",
       sub_community: "农户社区 🤝",
       nav_home: "集市",
-      nav_auctions: "拍卖",
-      nav_publish: "发布商品",
+      nav_orders: "订单",
+      nav_services: "服务",
       nav_merchant: "商家中心",
       nav_community: "社区",
       buyBtn: "使用 π 购买",
@@ -2507,10 +2480,6 @@
       addrShort: "地址：",
       orderNumShort: "订单号：",
       txRefShort: "Mainnet 凭证：",
-      merchantLockedTitle: "您的专属商家中心",
-      merchantLockedDesc: "每位用户拥有独立的商家中心管理个人商品。点击连接 Pi 钱包或发布商品以同意条款并提交审核。",
-      merchantLockedPublishBtn: "发布商品或成为商家",
-      merchantLockedConnectBtn: "连接我的 Pi 钱包",
       merchantTitle: "商家工作台 🏪",
       addProdShortBtn: "添加商品",
       uploadAvatarBtnText: "上传头像",
@@ -2531,9 +2500,6 @@
       labelEscrowAmount: "释放金额 (π)",
       genQrBtnText: "生成二维码",
       releaseEscrowBtnText: "确认收货并释放托管",
-      inboxPanelTitle: "💬 买家消息收件箱",
-      inboxOpenBtn: "打开会话",
-      inboxPanelDesc: "查看买家关于您商品的留言并直接回复。",
       chart30dTitle: "近 30 天销售趋势",
       myProductsListTitle: "管理我的商品",
       refreshMyProdsBtn: "刷新",
@@ -2622,14 +2588,10 @@
       if (el) el.placeholder = val;
     };
 
-    setText("brandLogoTitle", t("brandLogoTitle"));
     setText("backBtn", t("back"));
     setText("cartLabelText", t("cart"));
-    setText("ordersLabelText", t("orders"));
+    setText("nabta-sb-lang-label", t("langDrawerLabel"));
     setText("piConnectBtn", piAuthenticatedUser ? t("connected") : t("connectWallet"));
-    setText("piWalletStatus", piAuthenticatedUser
-      ? `${t("walletConnectedPrefix")}${piAuthenticatedUser}`
-      : t("walletDisconnected"));
 
     setText("publishBannerTitle", t("publishBannerTitle"));
     setText("publishBannerSub", t("publishBannerSub"));
@@ -2663,9 +2625,16 @@
     ["plants", "animals", "inputs", "auctions", "services", "community"].forEach((sub) => {
       setText(`subTitle-${sub}`, t(`sub_${sub}`));
     });
-    ["home", "auctions", "publish", "merchant", "community"].forEach((nav) => {
-      setText(`navLabel-${nav}`, t(`nav_${nav}`));
-    });
+
+    setText("navLabel-home", t("nav_home"));
+    const navOrdersLabel = document.getElementById("navLabel-orders");
+    if (navOrdersLabel) {
+      const currentOrdersCount = document.getElementById("ordersCount")?.textContent || "0";
+      navOrdersLabel.innerHTML = `${escapeHtml(t("nav_orders"))} (<span id="ordersCount">${escapeHtml(currentOrdersCount)}</span>)`;
+    }
+    setText("navLabel-services", t("nav_services"));
+    setText("navLabel-merchant", t("nav_merchant"));
+    setText("navLabel-community", t("nav_community"));
 
     setText("cartModalTitle", t("cartModalTitle"));
     setText("clearCartBtn", t("clearCartBtn"));
@@ -2686,11 +2655,6 @@
     setText("orderTabCompleted", t("orderTabCompleted"));
     setText("orderTabDisputed", t("orderTabDisputed"));
 
-    setText("merchantLockedTitle", t("merchantLockedTitle"));
-    setText("merchantLockedDesc", t("merchantLockedDesc"));
-    setText("merchantLockedPublishBtn", t("merchantLockedPublishBtn"));
-    setText("merchantLockedConnectBtn", t("merchantLockedConnectBtn"));
-
     setText("merchantPageTitle", t("merchantTitle"));
     setText("addProdShortBtn", t("addProdShortBtn"));
     setText("uploadAvatarBtnText", t("uploadAvatarBtnText"));
@@ -2710,11 +2674,7 @@
     setText("labelEscrowAmount", t("labelEscrowAmount"));
     setText("genQrBtnText", t("genQrBtnText"));
     setText("releaseEscrowBtn", t("releaseEscrowBtnText"));
-    setText("inboxPanelTitle", t("inboxPanelTitle"));
-    setText("inboxOpenBtn", t("inboxOpenBtn"));
-    setText("inboxPanelDesc", t("inboxPanelDesc"));
     setText("chart30dTitle", t("chart30dTitle"));
-    setText("myProductsListTitle", t("myProductsListTitle"));
     setText("refreshMyProdsBtn", t("refreshMyProdsBtn"));
 
     setText("addModalTitle", t("addModalTitle"));
@@ -3125,7 +3085,7 @@
       document.getElementById("cartDeliveryAddress").value = "";
       clearCartItems();
       closeModalById("cartModal");
-      await Promise.all([loadOrdersFromApi(), loadUserNotifications()]);
+      await loadUserNotifications();
       alert(`${formatPi(totalNum)}`);
     } catch (err) {
       if (err?.message !== "CANCELLED") {
@@ -3248,9 +3208,13 @@
 
     const lockedGate = document.getElementById("merchantLockedGate");
     const approvedContent = document.getElementById("merchantApprovedContent");
+    const fabBtn = document.getElementById("fabAddProduct");
 
     if (lockedGate) lockedGate.style.display = allowed ? "none" : "block";
     if (approvedContent) approvedContent.style.display = allowed ? "block" : "none";
+    if (fabBtn) {
+      fabBtn.classList.toggle("visible", activePage === "merchant" && allowed);
+    }
   }
 
   function startSellerPublishFlow() {
@@ -3703,7 +3667,7 @@
     const currentUser = getCurrentUserHandle();
     if (!currentUser) {
       if (countEl) countEl.textContent = "0";
-      container.innerHTML = `<div style="text-align:center;padding:14px;color:var(--text-muted);font-size:12px;">${escapeHtml(t("connectWallet"))}</div>`;
+      container.innerHTML = `<div style="text-align:center;padding:14px;color:var(--text-muted);font-size:12px;">اربط حسابك لعرض وإدارة منتجاتك الخاصة.</div>`;
       return;
     }
 
@@ -3959,7 +3923,7 @@
       }
 
       renderBuyerOrdersList();
-      await Promise.all([loadOrdersFromApi(), loadMerchantOrdersAndSummary(), loadUserNotifications()]);
+      await loadUserNotifications();
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -3997,7 +3961,7 @@
     });
 
     renderBuyerOrdersList();
-    await Promise.all([loadOrdersFromApi(), loadUserNotifications()]);
+    await loadUserNotifications();
     alert(t("disputeSubmittedToast"));
   }
 
@@ -4303,11 +4267,9 @@
   }
 
   async function connectPiMainnet() {
-    const statusEl = document.getElementById("piWalletStatus");
     const btnEl = document.getElementById("piConnectBtn");
     try {
       await ensurePiPaymentsAuth();
-      statusEl.textContent = `${t("walletConnectedPrefix")}${piAuthenticatedUser}`;
       btnEl.textContent = t("connected");
       loadCartFromStorage();
       loadMerchantProfileFromStorage();
@@ -4316,7 +4278,6 @@
       await Promise.all([loadOrdersFromApi(), loadMerchantOrdersAndSummary(), loadUserNotifications()]);
       await triggerWelcomeForNewUser(piAuthenticatedUser);
     } catch (err) {
-      statusEl.textContent = t("walletBrowserHint");
       btnEl.textContent = t("reconnect");
       if (err?.message) alert(err.message);
     }
@@ -4930,7 +4891,7 @@
       payBtn.disabled = false;
       payBtn.textContent = t("payPiBtn");
       closeModalById("buyModal");
-      await Promise.all([loadOrdersFromApi(), loadUserNotifications()]);
+      await loadUserNotifications();
       alert(`${totalLabel}`);
     } catch (err) {
       if (err?.message !== "CANCELLED") {
@@ -5193,10 +5154,6 @@
     document.getElementById(`page-${pageKey}`).classList.add("active");
 
     document.getElementById("backBtn").style.display = pageKey === "home" ? "none" : "block";
-    const menuTrigger = document.getElementById("nabta-menu-trigger");
-    if (menuTrigger) {
-      menuTrigger.style.display = pageKey === "home" ? "inline-flex" : "none";
-    }
 
     syncAdminVisibility();
     syncMerchantGateVisibility();
@@ -5240,7 +5197,7 @@
   }
 </script>
 
-<!-- القائمة الجانبية المدمجة لنبتة أفرو -->
+<!-- القائمة الجانبية المدمجة لنبتة أفرو (وتضم اختيار اللغة) -->
 <script>
 (function () {
   if (window.__NABTA_SIDEBAR_LOADED__) return;
@@ -5249,25 +5206,6 @@
   const style = document.createElement("style");
   style.id = "nabta-sidebar-styles";
   style.textContent = `
-    #nabta-menu-trigger {
-      position: fixed;
-      top: 10px;
-      inset-inline-end: max(12px, calc(50vw - 208px));
-      z-index: 150;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      background: #14532d;
-      color: #ffffff;
-      border: 1px solid #22c55e;
-      border-radius: 999px;
-      padding: 5px 10px;
-      font-family: 'Cairo', system-ui, sans-serif;
-      font-size: 11px;
-      font-weight: 800;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
-      cursor: pointer;
-    }
     #nabta-sidebar-backdrop {
       position: fixed;
       inset: 0;
@@ -5348,6 +5286,7 @@
       padding: 11px 12px;
       font-size: 14px;
       font-weight: 700;
+      cursor: pointer;
     }
     .nabta-sb-link.publish-link {
       background: rgba(22, 163, 74, 0.18);
@@ -5359,6 +5298,21 @@
       border-color: #a855f7;
       color: #e9d5ff;
     }
+    .nabta-sb-lang-box {
+      margin-top: 8px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nabta-sb-lang-label {
+      font-size: 12px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
     .nabta-sb-footer {
       margin-top: auto;
       padding-top: 12px;
@@ -5369,12 +5323,6 @@
   `;
   document.head.appendChild(style);
 
-  const trigger = document.createElement("button");
-  trigger.id = "nabta-menu-trigger";
-  trigger.type = "button";
-  trigger.setAttribute("aria-label", "فتح القائمة الجانبية");
-  trigger.innerHTML = `<span>☰</span><span>القائمة</span>`;
-
   const backdrop = document.createElement("div");
   backdrop.id = "nabta-sidebar-backdrop";
 
@@ -5384,8 +5332,8 @@
   drawer.innerHTML = `
     <div class="nabta-sb-header">
       <div>
-        <div class="nabta-sb-title">نبتة أفرو — Nabta Afro</div>
-        <div class="nabta-sb-sub">شبكة Mainnet • سوق الزراعة والماشية</div>
+        <div class="nabta-sb-title">Nabta Afro</div>
+        <div class="nabta-sb-sub">Mainnet • سوق الزراعة والماشية</div>
       </div>
       <button id="nabta-sb-close" type="button">✕</button>
     </div>
@@ -5400,6 +5348,15 @@
       <a class="nabta-sb-link admin-link" id="nabta-sb-admin-link" href="./admin-dashboard.html" style="display:none;">
         <span>🛡️ لوحة الإدارة (@aamergamil)</span>
       </a>
+
+      <div class="nabta-sb-lang-box">
+        <label class="nabta-sb-lang-label" for="langSelect" id="nabta-sb-lang-label">🌐 اللغة / Language / 语言</label>
+        <select id="langSelect" class="lang-select" aria-label="Language" onchange="setLanguage(this.value, true)">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="zh">中文</option>
+        </select>
+      </div>
     </nav>
 
     <div class="nabta-sb-footer">
@@ -5418,7 +5375,6 @@
     drawer.classList.remove("open");
   }
 
-  trigger.addEventListener("click", openDrawer);
   backdrop.addEventListener("click", closeDrawer);
   drawer.querySelector("#nabta-sb-close").addEventListener("click", closeDrawer);
   drawer.querySelector("#nabta-sb-publish-btn").addEventListener("click", () => {
@@ -5429,10 +5385,17 @@
   });
 
   function mount() {
-    if (!document.getElementById("nabta-menu-trigger")) {
-      document.body.appendChild(trigger);
+    if (!document.getElementById("nabta-sidebar-backdrop")) {
       document.body.appendChild(backdrop);
       document.body.appendChild(drawer);
+    }
+    const trigger = document.getElementById("nabta-menu-trigger");
+    if (trigger && !trigger.dataset.bound) {
+      trigger.dataset.bound = "1";
+      trigger.addEventListener("click", openDrawer);
+    }
+    if (typeof applyLanguageUI === "function") {
+      applyLanguageUI();
     }
     if (typeof syncAdminVisibility === "function") {
       syncAdminVisibility();
