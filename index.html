@@ -77,7 +77,7 @@
     .header-right-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .notif-header-btn {
@@ -85,13 +85,13 @@
       color: #FFFFFF;
       border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 16px;
-      padding: 4px 8px;
+      padding: 4px 7px;
       font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 4px;
+      gap: 3px;
       position: relative;
     }
 
@@ -99,10 +99,10 @@
       background: var(--danger);
       color: #FFFFFF;
       border-radius: 999px;
-      padding: 1px 6px;
+      padding: 1px 5px;
       font-size: 10px;
       font-weight: 800;
-      min-width: 17px;
+      min-width: 16px;
       text-align: center;
     }
 
@@ -116,11 +116,26 @@
       color: #FFFFFF;
       border: 1px solid rgba(255, 255, 255, 0.3);
       border-radius: 16px;
-      padding: 4px 10px;
-      font-size: 11.5px;
+      padding: 4px 9px;
+      font-size: 11px;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .cart-header-btn {
+      background: #27AE60;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 16px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
     }
 
     .back-btn {
@@ -520,8 +535,9 @@
 
     .card-actions {
       display: flex;
-      gap: 5px;
+      gap: 4px;
       margin-top: auto;
+      flex-wrap: wrap;
     }
 
     .btn-buy {
@@ -531,21 +547,33 @@
       border: none;
       border-radius: 9px;
       padding: 6px 4px;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
     }
 
+    .btn-cart-add {
+      background-color: #eafaf1;
+      color: var(--secondary-dark);
+      border: 1px solid #a9dfbf;
+      border-radius: 9px;
+      padding: 6px 7px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
     .btn-details {
-      flex: 1;
+      width: 100%;
       background-color: #F4ECF7;
       color: var(--primary);
       border: none;
       border-radius: 9px;
-      padding: 6px 4px;
-      font-size: 11px;
+      padding: 5px 4px;
+      font-size: 10.5px;
       font-weight: 700;
       cursor: pointer;
+      margin-top: 2px;
     }
 
     .merchant-locked-card {
@@ -1083,13 +1111,218 @@
       font-size: 12.5px;
     }
 
-    .order-item-row {
+    .cart-item-card {
       background: #f8f9fa;
-      border-radius: 10px;
-      padding: 8px 10px;
-      margin-bottom: 8px;
+      border: 1px solid #e5e8eb;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
       font-size: 12px;
-      border: 1px solid #ececec;
+    }
+
+    .cart-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .cart-item-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .cart-qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #dce1e6;
+      border-radius: 9px;
+      padding: 2px 6px;
+    }
+
+    .cart-step-btn {
+      background: #f4f5f7;
+      color: var(--text-main);
+      border: none;
+      border-radius: 6px;
+      width: 22px;
+      height: 22px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cart-remove-btn {
+      background: #fdedec;
+      color: var(--danger);
+      border: none;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .orders-filter-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #eef0f2;
+      scrollbar-width: none;
+    }
+
+    .orders-filter-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .order-tab-btn {
+      background: #f4f5f7;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .order-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .order-item-card {
+      background: #f8f9fa;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      border: 1px solid #e5e8eb;
+    }
+
+    .order-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .order-status-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .order-status-badge.escrow {
+      background: #fef5e7;
+      color: #b9770e;
+    }
+
+    .order-status-badge.completed {
+      background: #eafaf1;
+      color: var(--secondary-dark);
+    }
+
+    .order-status-badge.disputed {
+      background: #fdedec;
+      color: var(--danger);
+    }
+
+    .order-meta-grid {
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+
+    .order-tx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #eceff2;
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 10.5px;
+      color: var(--secondary-dark);
+      margin-bottom: 8px;
+    }
+
+    .order-tx-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .btn-copy-tx {
+      background: #f4ecf7;
+      color: var(--primary);
+      border: none;
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .order-actions-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-order-confirm {
+      flex: 1;
+      background: var(--secondary);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-order-confirm:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-order-chat {
+      background: #f4ecf7;
+      color: var(--primary);
+      border: none;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-order-dispute {
+      background: #fdedec;
+      color: var(--danger);
+      border: none;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
     }
 
     .user-notif-item {
@@ -1151,6 +1384,11 @@
       <button class="notif-header-btn" id="userNotifBellBtn" type="button" onclick="openUserNotificationsModal()" title="الإشعارات">
         <span>🔔</span>
         <span class="notif-badge-pill zero" id="userNotifCount">0</span>
+      </button>
+      <button class="cart-header-btn" id="cartHeaderBtn" type="button" onclick="openCartModal()">
+        <span>🛒</span>
+        <span id="cartLabelText">السلة</span>
+        (<span id="cartCount">0</span>)
       </button>
       <button class="orders-badge" id="ordersBadgeBtn" onclick="openOrdersModal()">🧾 <span id="ordersLabelText">طلباتي</span> (<span id="ordersCount">0</span>)</button>
     </div>
@@ -1469,6 +1707,35 @@
   </nav>
 </div>
 
+<!-- نافذة سلة المشتريات المطوّرة -->
+<div class="modal-backdrop" id="cartModal" onclick="closeModalById('cartModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="cartModalTitle" style="font-size: 16px; font-weight: 800; color: var(--secondary);">🛒 سلة المشتريات (Mainnet)</h3>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" class="btn-mini-outline" id="clearCartBtn" onclick="clearCartItems()">إفراغ السلة</button>
+        <button type="button" class="modal-close" onclick="closeModalById('cartModal')">✕</button>
+      </div>
+    </div>
+
+    <div id="cartItemsContainer" style="max-height:240px;overflow-y:auto;"></div>
+
+    <div id="cartCheckoutBox" style="border-top:1px solid #eef0f2;padding-top:10px;margin-top:8px;">
+      <div class="form-group" style="margin-bottom:8px;">
+        <label class="form-label" for="cartDeliveryAddress"><span id="cartAddressLabel">عنوان التسليم *</span></label>
+        <input type="text" id="cartDeliveryAddress" class="form-control" placeholder="مثال: مساكن دهشور، حدائق أكتوبر">
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;margin-bottom:10px;">
+        <span id="cartTotalLabel">الإجمالي الكلي (Mainnet):</span>
+        <span style="color:var(--secondary);" id="cartTotalPrice">0 π</span>
+      </div>
+      <button type="button" id="cartCheckoutPayBtn" class="btn-buy" style="width:100%;padding:10px;font-size:13px;" onclick="checkoutCartWithPi()">
+        π إتمام الدفع عبر Pi Mainnet
+      </button>
+    </div>
+  </div>
+</div>
+
 <!-- نافذة الترحيب الملونة للمستخدم الجديد (متعددة اللغات) -->
 <div class="modal-backdrop" id="welcomeUserModal" onclick="closeModalById('welcomeUserModal', event)">
   <div class="welcome-modal-card" onclick="event.stopPropagation()">
@@ -1688,12 +1955,18 @@
   </div>
 </div>
 
-<!-- نافذة سجل الطلبات -->
+<!-- نافذة سجل الطلبات المطوّرة للمشترين -->
 <div class="modal-backdrop" id="ordersModal" onclick="closeModalById('ordersModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
       <h3 id="ordersModalTitle" style="font-size: 16px; font-weight: 800; color: var(--primary);">🧾 سجل مشتريات Mainnet</h3>
       <button type="button" class="modal-close" onclick="closeModalById('ordersModal')">✕</button>
+    </div>
+    <div class="orders-filter-tabs" id="ordersFilterTabs">
+      <button type="button" class="order-tab-btn active" data-filter="all" onclick="setBuyerOrdersFilter('all', this)" id="orderTabAll">الكل</button>
+      <button type="button" class="order-tab-btn" data-filter="escrow" onclick="setBuyerOrdersFilter('escrow', this)" id="orderTabEscrow">الضمان (Escrow)</button>
+      <button type="button" class="order-tab-btn" data-filter="completed" onclick="setBuyerOrdersFilter('completed', this)" id="orderTabCompleted">مكتمل</button>
+      <button type="button" class="order-tab-btn" data-filter="disputed" onclick="setBuyerOrdersFilter('disputed', this)" id="orderTabDisputed">نزاع</button>
     </div>
     <div id="ordersListBody" style="font-size: 12.5px; color: var(--text-main);"></div>
   </div>
@@ -1758,6 +2031,7 @@
     ar: {
       pageTitle: "Nabta Afro - سوق زراعي متكامل (Mainnet)",
       back: "← عودة",
+      cart: "السلة",
       orders: "طلباتي",
       walletDisconnected: "🟢 شبكة Mainnet: غير متصل",
       walletBrowserHint: "🟢 Mainnet: افتح داخل Pi Browser للربط",
@@ -1806,6 +2080,16 @@
       nav_merchant: "لوحة التاجر",
       nav_community: "المجتمع",
       buyBtn: "شراء بـ π",
+      addToCartBtn: "+ سلة",
+      addedToCartToast: "تمت إضافة المنتج إلى سلة المشتريات.",
+      cartModalTitle: "🛒 سلة المشتريات (Mainnet)",
+      clearCartBtn: "إفراغ السلة",
+      emptyCartText: "سلة المشتريات فارغة حالياً. أضف منتجات للبدء.",
+      cartAddressLabel: "عنوان التسليم *",
+      cartAddressPlaceholder: "مثال: مساكن دهشور، حدائق أكتوبر",
+      cartTotalLabel: "الإجمالي الكلي (Mainnet):",
+      cartCheckoutPayBtn: "π إتمام الدفع عبر Pi Mainnet",
+      removeItemBtn: "حذف",
       detailsBtn: "عرض التفاصيل",
       readPostBtn: "اقرأ الموضوع",
       priceField: "السعر:",
@@ -1826,7 +2110,22 @@
       buyTotalLabel: "الإجمالي المستحق (Mainnet):",
       payPiBtn: "π دفع حقيقي عبر Pi Mainnet",
       ordersModalTitle: "🧾 سجل مشتريات Mainnet",
-      noOrders: "لا توجد طلبات شراء مسجلة بعد.",
+      orderTabAll: "الكل",
+      orderTabEscrow: "الضمان (Escrow)",
+      orderTabCompleted: "مكتمل",
+      orderTabDisputed: "نزاع",
+      orderStatusEscrow: "🔒 في الضمان",
+      orderStatusCompleted: "✅ مكتمل / تم التسليم",
+      orderStatusDisputed: "⚠️ نزاع قيد المتابعة",
+      confirmDeliveryBtn: "✅ تأكيد الاستلام وتحرير الضمان",
+      messageSellerBtn: "💬 مراسلة البائع",
+      openDisputeBtn: "⚠️ إبلاغ / نزاع",
+      copyTxBtn: "نسخ المرجع",
+      copiedTxToast: "تم نسخ مرجع المعاملة.",
+      sellerLabel: "البائع:",
+      disputePrompt: "اكتب وصفاً موجزاً للمشكلة أو سبب فتح النزاع:",
+      disputeSubmittedToast: "تم تسجيل بلاغ النزاع وإرساله للإدارة.",
+      noOrders: "لا توجد طلبات شراء مطابقة لهذا التبويب.",
       qtyShort: "الكمية:",
       addrShort: "العنوان:",
       orderNumShort: "رقم الطلب:",
@@ -1896,6 +2195,7 @@
     en: {
       pageTitle: "Nabta Afro - Agricultural Marketplace (Mainnet)",
       back: "← Back",
+      cart: "Cart",
       orders: "My Orders",
       walletDisconnected: "🟢 Mainnet: Disconnected",
       walletBrowserHint: "🟢 Mainnet: Open in Pi Browser to connect",
@@ -1944,6 +2244,16 @@
       nav_merchant: "Merchant Hub",
       nav_community: "Community",
       buyBtn: "Buy with π",
+      addToCartBtn: "+ Cart",
+      addedToCartToast: "Item added to shopping cart.",
+      cartModalTitle: "🛒 Shopping Cart (Mainnet)",
+      clearCartBtn: "Clear Cart",
+      emptyCartText: "Your shopping cart is currently empty. Add products to get started.",
+      cartAddressLabel: "Delivery Address *",
+      cartAddressPlaceholder: "e.g. Dahshur Housing, October Gardens",
+      cartTotalLabel: "Cart Total (Mainnet):",
+      cartCheckoutPayBtn: "π Checkout via Pi Mainnet",
+      removeItemBtn: "Remove",
       detailsBtn: "Details",
       readPostBtn: "Read Post",
       priceField: "Price:",
@@ -1964,7 +2274,22 @@
       buyTotalLabel: "Total Due (Mainnet):",
       payPiBtn: "π Live Payment via Pi Mainnet",
       ordersModalTitle: "🧾 Mainnet Orders History",
-      noOrders: "No purchase orders recorded yet.",
+      orderTabAll: "All",
+      orderTabEscrow: "Escrow",
+      orderTabCompleted: "Completed",
+      orderTabDisputed: "Disputed",
+      orderStatusEscrow: "🔒 In Escrow",
+      orderStatusCompleted: "✅ Completed / Delivered",
+      orderStatusDisputed: "⚠️ Dispute Open",
+      confirmDeliveryBtn: "✅ Confirm Receipt & Release",
+      messageSellerBtn: "💬 Message Seller",
+      openDisputeBtn: "⚠️ Report / Dispute",
+      copyTxBtn: "Copy Ref",
+      copiedTxToast: "Transaction reference copied.",
+      sellerLabel: "Seller:",
+      disputePrompt: "Describe the issue or reason for opening a dispute:",
+      disputeSubmittedToast: "Dispute report submitted to admin.",
+      noOrders: "No purchase orders match this filter.",
       qtyShort: "Qty:",
       addrShort: "Address:",
       orderNumShort: "Order #:",
@@ -2034,6 +2359,7 @@
     zh: {
       pageTitle: "Nabta Afro - 农业综合集市 (Mainnet)",
       back: "← 返回",
+      cart: "购物车",
       orders: "我的订单",
       walletDisconnected: "🟢 Mainnet：未连接",
       walletBrowserHint: "🟢 Mainnet：请在 Pi Browser 中打开以连接",
@@ -2082,6 +2408,16 @@
       nav_merchant: "商家中心",
       nav_community: "社区",
       buyBtn: "使用 π 购买",
+      addToCartBtn: "+ 购物车",
+      addedToCartToast: "商品已加入购物车。",
+      cartModalTitle: "🛒 购物车 (Mainnet)",
+      clearCartBtn: "清空购物车",
+      emptyCartText: "购物车当前为空，快去添加商品吧。",
+      cartAddressLabel: "收货地址 *",
+      cartAddressPlaceholder: "例如：十月六日城花园代赫舒尔住宅区",
+      cartTotalLabel: "购物车总额 (Mainnet)：",
+      cartCheckoutPayBtn: "π 通过 Pi Mainnet 结算",
+      removeItemBtn: "删除",
       detailsBtn: "查看详情",
       readPostBtn: "阅读帖子",
       priceField: "价格：",
@@ -2102,7 +2438,22 @@
       buyTotalLabel: "应付总额 (Mainnet)：",
       payPiBtn: "π 通过 Pi Mainnet 真实支付",
       ordersModalTitle: "🧾 Mainnet 订单记录",
-      noOrders: "暂无购买订单记录。",
+      orderTabAll: "全部",
+      orderTabEscrow: "托管中",
+      orderTabCompleted: "已完成",
+      orderTabDisputed: "争议中",
+      orderStatusEscrow: "🔒 托管中",
+      orderStatusCompleted: "✅ 已完成 / 已送达",
+      orderStatusDisputed: "⚠️ 争议处理中",
+      confirmDeliveryBtn: "✅ 确认收货并释放托管",
+      messageSellerBtn: "💬 联系卖家",
+      openDisputeBtn: "⚠️ 举报 / 争议",
+      copyTxBtn: "复制凭证",
+      copiedTxToast: "已复制交易凭证。",
+      sellerLabel: "卖家：",
+      disputePrompt: "请简述遇到的问题或发起争议的原因：",
+      disputeSubmittedToast: "争议申诉已提交给管理员。",
+      noOrders: "当前筛选条件下没有订单记录。",
       qtyShort: "数量：",
       addrShort: "地址：",
       orderNumShort: "订单号：",
@@ -2216,6 +2567,7 @@
     };
 
     setText("backBtn", t("back"));
+    setText("cartLabelText", t("cart"));
     setText("ordersLabelText", t("orders"));
     setText("piConnectBtn", piAuthenticatedUser ? t("connected") : t("connectWallet"));
     setText("piWalletStatus", piAuthenticatedUser
@@ -2258,6 +2610,13 @@
       setText(`navLabel-${nav}`, t(`nav_${nav}`));
     });
 
+    setText("cartModalTitle", t("cartModalTitle"));
+    setText("clearCartBtn", t("clearCartBtn"));
+    setText("cartAddressLabel", t("cartAddressLabel"));
+    setPlaceholder("cartDeliveryAddress", t("cartAddressPlaceholder"));
+    setText("cartTotalLabel", t("cartTotalLabel"));
+    setText("cartCheckoutPayBtn", t("cartCheckoutPayBtn"));
+
     setText("buyModalTitle", t("buyModalTitle"));
     setText("buyQtyLabel", t("buyQtyLabel"));
     setText("buyAddressLabel", t("buyAddressLabel"));
@@ -2265,6 +2624,10 @@
     setText("buyTotalLabel", t("buyTotalLabel"));
     setText("piPaySubmitBtn", t("payPiBtn"));
     setText("ordersModalTitle", t("ordersModalTitle"));
+    setText("orderTabAll", t("orderTabAll"));
+    setText("orderTabEscrow", t("orderTabEscrow"));
+    setText("orderTabCompleted", t("orderTabCompleted"));
+    setText("orderTabDisputed", t("orderTabDisputed"));
 
     setText("merchantPageTitle", t("merchantTitle"));
     setText("addProdShortBtn", t("addProdShortBtn"));
@@ -2321,6 +2684,16 @@
     if (activeHandle && welcomeModal && welcomeModal.classList.contains("open")) {
       openWelcomePopupForUser(activeHandle);
     }
+
+    const ordersModal = document.getElementById("ordersModal");
+    if (ordersModal && ordersModal.classList.contains("open")) {
+      renderBuyerOrdersList();
+    }
+
+    const cartModal = document.getElementById("cartModal");
+    if (cartModal && cartModal.classList.contains("open")) {
+      renderCartModal();
+    }
   }
 
   function setLanguage(lang, persist = true) {
@@ -2332,6 +2705,7 @@
       } catch (_) {}
     }
     applyLanguageUI();
+    renderCartBadge();
     renderMerchantKpis();
     renderMerchantProductsList();
     applyFilters();
@@ -2414,12 +2788,288 @@
   let activePage = "home";
   let activeChipByPage = {};
   let currentBuyingItem = null;
+  let cartItems = [];
   let userOrders = [];
+  let activeBuyerOrderFilter = "all";
   let merchantOrders = [];
   let userNotifications = [];
   let userUnreadNotificationsCount = 0;
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
+
+  /* ================= سلة المشتريات (Cart) ================= */
+  function getCartStorageKey() {
+    const handle = getCurrentUserHandle();
+    return handle ? `nabta_cart_${handle}` : "nabta_cart_guest";
+  }
+
+  function loadCartFromStorage() {
+    try {
+      const raw = localStorage.getItem(getCartStorageKey());
+      const parsed = raw ? JSON.parse(raw) : [];
+      cartItems = Array.isArray(parsed)
+        ? parsed.filter(c => c && c.id != null && Number(c.priceNum || 0) >= 0)
+        : [];
+    } catch (_) {
+      cartItems = [];
+    }
+    renderCartBadge();
+  }
+
+  function saveCartToStorage() {
+    try {
+      localStorage.setItem(getCartStorageKey(), JSON.stringify(cartItems));
+    } catch (_) {}
+    renderCartBadge();
+  }
+
+  function renderCartBadge() {
+    const countEl = document.getElementById("cartCount");
+    const totalQty = cartItems.reduce((sum, item) => sum + Math.max(1, parseInt(item.qty || 1, 10)), 0);
+    if (countEl) countEl.textContent = String(totalQty);
+  }
+
+  function addItemToCart(encodedItem) {
+    const item = JSON.parse(decodeURIComponent(encodedItem));
+    if (!item || item.isCommunity) return;
+
+    const unitPrice = Math.max(0, Number(item.priceNum || 0));
+    const idx = cartItems.findIndex(c => String(c.id) === String(item.id));
+    if (idx >= 0) {
+      cartItems[idx].qty = Math.max(1, parseInt(cartItems[idx].qty || 1, 10)) + 1;
+    } else {
+      cartItems.push({
+        id: item.id,
+        name: item.name,
+        category: item.category || "plants",
+        priceNum: unitPrice,
+        qty: 1,
+        sellerUsername: normalizeHandle(item.sellerUsername || ""),
+        location: item.location || ""
+      });
+    }
+
+    saveCartToStorage();
+    const modal = document.getElementById("cartModal");
+    if (modal && modal.classList.contains("open")) {
+      renderCartModal();
+    }
+    alert(`${t("addedToCartToast")} (${item.name})`);
+  }
+
+  function updateCartItemQty(itemId, delta) {
+    const idx = cartItems.findIndex(c => String(c.id) === String(itemId));
+    if (idx < 0) return;
+    const nextQty = Math.max(1, parseInt(cartItems[idx].qty || 1, 10) + delta);
+    cartItems[idx].qty = nextQty;
+    saveCartToStorage();
+    renderCartModal();
+  }
+
+  function removeCartItem(itemId) {
+    cartItems = cartItems.filter(c => String(c.id) !== String(itemId));
+    saveCartToStorage();
+    renderCartModal();
+  }
+
+  function clearCartItems() {
+    cartItems = [];
+    saveCartToStorage();
+    renderCartModal();
+  }
+
+  function getCartTotalPi() {
+    const total = cartItems.reduce(
+      (sum, item) => sum + (Number(item.priceNum || 0) * Math.max(1, parseInt(item.qty || 1, 10))),
+      0
+    );
+    return Number(total.toFixed(4));
+  }
+
+  function renderCartModal() {
+    const container = document.getElementById("cartItemsContainer");
+    const totalEl = document.getElementById("cartTotalPrice");
+    const checkoutBox = document.getElementById("cartCheckoutBox");
+    if (!container) return;
+
+    const totalNum = getCartTotalPi();
+    if (totalEl) totalEl.textContent = formatPi(totalNum);
+
+    if (!cartItems.length) {
+      container.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12.5px;">${escapeHtml(t("emptyCartText"))}</div>`;
+      if (checkoutBox) checkoutBox.style.display = "none";
+      return;
+    }
+
+    if (checkoutBox) checkoutBox.style.display = "block";
+
+    container.innerHTML = cartItems.map((item) => {
+      const qty = Math.max(1, parseInt(item.qty || 1, 10));
+      const subtotal = Number((Number(item.priceNum || 0) * qty).toFixed(4));
+      return `
+        <div class="cart-item-card">
+          <div class="cart-item-top">
+            <div>
+              <div style="font-weight:800;color:var(--primary);font-size:13px;">${escapeHtml(item.name)}</div>
+              <div style="font-size:11px;color:var(--text-muted);">${escapeHtml(t("unitPriceField"))} ${escapeHtml(formatPi(item.priceNum))}${item.sellerUsername ? ` • @${escapeHtml(item.sellerUsername)}` : ""}</div>
+            </div>
+            <div style="font-weight:800;color:var(--secondary);font-size:12.5px;">${escapeHtml(formatPi(subtotal))}</div>
+          </div>
+          <div class="cart-item-controls">
+            <div class="cart-qty-stepper">
+              <button type="button" class="cart-step-btn" onclick="updateCartItemQty('${escapeHtml(String(item.id))}', -1)">−</button>
+              <span style="font-weight:800;font-size:12px;min-width:18px;text-align:center;">${qty}</span>
+              <button type="button" class="cart-step-btn" onclick="updateCartItemQty('${escapeHtml(String(item.id))}', 1)">+</button>
+            </div>
+            <button type="button" class="cart-remove-btn" onclick="removeCartItem('${escapeHtml(String(item.id))}')">${escapeHtml(t("removeItemBtn"))}</button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function openCartModal() {
+    renderCartModal();
+    document.getElementById("cartModal").classList.add("open");
+  }
+
+  async function checkoutCartWithPi() {
+    if (!cartItems.length) return;
+    const address = (document.getElementById("cartDeliveryAddress")?.value || "").trim();
+    if (!address) {
+      alert(t("cartAddressLabel").replace("*", "").trim());
+      return;
+    }
+
+    const totalNum = getCartTotalPi();
+    if (totalNum <= 0) return;
+
+    const payBtn = document.getElementById("cartCheckoutPayBtn");
+    payBtn.disabled = true;
+    payBtn.textContent = "...";
+
+    let recordedPaymentId = "";
+    let recordedTxId = "";
+
+    try {
+      await ensurePiPaymentsAuth();
+
+      await new Promise((resolve, reject) => {
+        window.Pi.createPayment(
+          {
+            amount: totalNum,
+            memo: `Nabta Mainnet Cart (${cartItems.length} items)`,
+            metadata: {
+              itemsCount: cartItems.length,
+              address,
+              network: "mainnet"
+            }
+          },
+          {
+            onReadyForServerApproval: async function (paymentId) {
+              recordedPaymentId = paymentId;
+              const res = await fetch("/api/pi/approve", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId })
+              });
+              if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                reject(new Error(errData?.error || `Approval failed (${res.status})`));
+              }
+            },
+            onReadyForServerCompletion: async function (paymentId, txid) {
+              recordedPaymentId = paymentId || recordedPaymentId;
+              recordedTxId = txid || "";
+              const res = await fetch("/api/pi/complete", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ paymentId, txid })
+              });
+              if (!res.ok) {
+                const errData = await res.json().catch(() => ({}));
+                reject(new Error(errData?.error || `Completion failed (${res.status})`));
+                return;
+              }
+              resolve();
+            },
+            onCancel: function () {
+              reject(new Error("CANCELLED"));
+            },
+            onError: function (err) {
+              reject(err || new Error("Mainnet payment error."));
+            }
+          }
+        );
+      });
+
+      const buyerHandle = getCurrentUserHandle() || "guest";
+      for (const item of cartItems) {
+        const qty = Math.max(1, parseInt(item.qty || 1, 10));
+        const lineAmount = Number((Number(item.priceNum || 0) * qty).toFixed(4));
+        const savedOrder = await fetch("/api/orders", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            product_id: typeof item.id === "number" ? item.id : null,
+            product_name: item.name,
+            category: item.category || null,
+            quantity: qty,
+            amount_pi: lineAmount,
+            buyer_username: buyerHandle,
+            seller_username: item.sellerUsername || "",
+            payment_id: recordedPaymentId || null,
+            txid: recordedTxId || null,
+            status: recordedTxId ? "paid_escrow" : "pending_escrow",
+            notes: address
+          })
+        }).then(r => r.json().catch(() => ({}))).catch(() => ({}));
+
+        if (savedOrder?.ok && savedOrder.order) {
+          merchantOrders.unshift(savedOrder.order);
+          userOrders.unshift(normalizeDbOrder(savedOrder.order));
+        }
+
+        const sellerHandle = normalizeHandle(item.sellerUsername || "");
+        if (sellerHandle && sellerHandle !== buyerHandle) {
+          await triggerNotification({
+            recipientUsername: sellerHandle,
+            actorUsername: buyerHandle,
+            notifType: "order",
+            title: `🛒 ${item.name}`,
+            body: `${qty} • ${lineAmount} π`,
+            targetTab: "escrow",
+            referenceId: savedOrder?.order?.id ? String(savedOrder.order.id) : (recordedTxId || null)
+          });
+        }
+      }
+
+      await triggerNotification({
+        recipientUsername: ADMIN_HANDLE,
+        actorUsername: buyerHandle,
+        notifType: "order",
+        title: `🛒 ${formatPi(totalNum)}`,
+        body: `@${buyerHandle} (${cartItems.length})`,
+        targetTab: "escrow",
+        referenceId: recordedTxId || recordedPaymentId || null
+      });
+
+      recalculateMerchantSummaryFromOrders(merchantOrders);
+      document.getElementById("ordersCount").textContent = userOrders.length;
+      document.getElementById("cartDeliveryAddress").value = "";
+      clearCartItems();
+      closeModalById("cartModal");
+      await loadUserNotifications();
+      alert(`${formatPi(totalNum)}`);
+    } catch (err) {
+      if (err?.message !== "CANCELLED") {
+        alert(err?.message || "Payment failed.");
+      }
+    } finally {
+      payBtn.disabled = false;
+      payBtn.textContent = t("cartCheckoutPayBtn");
+    }
+  }
 
   function getCurrentUserHandle() {
     const authHandle = normalizeHandle(piAuthenticatedUser);
@@ -3144,20 +3794,32 @@
     }
   }
 
+  /* ================= إدارة طلبات المشتري المطوّرة ================= */
+  function classifyBuyerOrderBucket(status) {
+    const s = String(status || "pending_escrow").toLowerCase();
+    if (s === "disputed") return "disputed";
+    if (s === "released" || s === "delivered" || s === "completed") return "completed";
+    return "escrow";
+  }
+
   function normalizeDbOrder(row) {
     const amountPi = Number(row.amount_pi ?? 0) || 0;
     const createdDate = row.created_at
-      ? new Date(row.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+      ? new Date(row.created_at).toLocaleString([], { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
       : "";
+    const statusRaw = String(row.status || "pending_escrow").toLowerCase();
     return {
       id: row.id ? String(row.id) : "ORD",
       shortId: row.id ? String(row.id).slice(0, 8) : "ORD",
       txId: row.txid || row.payment_id || "MAINNET-TX",
       productName: row.product_name || "Order",
+      sellerUsername: normalizeHandle(row.seller_username || ""),
       qty: row.quantity || 1,
       address: row.notes || "",
+      totalNum: amountPi,
       totalText: `${amountPi} π`,
-      status: row.status || "pending_escrow",
+      status: statusRaw,
+      bucket: classifyBuyerOrderBucket(statusRaw),
       time: createdDate
     };
   }
@@ -3180,6 +3842,160 @@
     } catch (err) {
       console.warn("Failed to load buyer orders from API:", err);
     }
+  }
+
+  function setBuyerOrdersFilter(filterKey, btnEl) {
+    activeBuyerOrderFilter = filterKey || "all";
+    document.querySelectorAll("#ordersFilterTabs .order-tab-btn").forEach((b) => {
+      b.classList.toggle("active", b.getAttribute("data-filter") === activeBuyerOrderFilter);
+    });
+    if (btnEl) btnEl.classList.add("active");
+    renderBuyerOrdersList();
+  }
+
+  function copyOrderTxRef(txText) {
+    const clean = String(txText || "").trim();
+    if (!clean) return;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(clean).catch(() => {});
+    }
+    alert(`${t("copiedTxToast")} (${clean})`);
+  }
+
+  async function buyerConfirmOrderReceipt(orderId) {
+    const target = userOrders.find((o) => String(o.id) === String(orderId));
+    if (!target) return;
+
+    const btn = document.getElementById(`confirm-order-btn-${CSS.escape(String(orderId))}`);
+    if (btn) btn.disabled = true;
+
+    try {
+      await fetch("/api/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          id: target.id,
+          status: "released",
+          released_amount_pi: target.totalNum || 0
+        })
+      }).catch(() => null);
+
+      target.status = "released";
+      target.bucket = "completed";
+
+      const me = getCurrentUserHandle();
+      if (target.sellerUsername && target.sellerUsername !== me) {
+        await triggerNotification({
+          recipientUsername: target.sellerUsername,
+          actorUsername: me,
+          notifType: "escrow_released",
+          title: `✅ (${target.shortId})`,
+          body: `${target.productName} • ${target.totalText}`,
+          targetTab: "escrow",
+          referenceId: target.id
+        });
+      }
+
+      renderBuyerOrdersList();
+      await loadUserNotifications();
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function buyerOpenOrderDispute(orderId) {
+    const target = userOrders.find((o) => String(o.id) === String(orderId));
+    if (!target) return;
+
+    const reason = prompt(t("disputePrompt"));
+    if (!reason || !reason.trim()) return;
+
+    await fetch("/api/orders", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        id: target.id,
+        status: "disputed",
+        dispute_reason: reason.trim()
+      })
+    }).catch(() => null);
+
+    target.status = "disputed";
+    target.bucket = "disputed";
+
+    const me = getCurrentUserHandle();
+    await triggerNotification({
+      recipientUsername: ADMIN_HANDLE,
+      actorUsername: me,
+      notifType: "dispute",
+      title: `⚠️ ${target.shortId}`,
+      body: `@${me} -> @${target.sellerUsername || "-"}: ${reason.trim()}`,
+      targetTab: "escrow",
+      referenceId: target.id
+    });
+
+    renderBuyerOrdersList();
+    await loadUserNotifications();
+    alert(t("disputeSubmittedToast"));
+  }
+
+  function renderBuyerOrdersList() {
+    const body = document.getElementById("ordersListBody");
+    if (!body) return;
+
+    const filtered = activeBuyerOrderFilter === "all"
+      ? userOrders
+      : userOrders.filter((o) => o.bucket === activeBuyerOrderFilter);
+
+    if (!filtered.length) {
+      body.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);">${escapeHtml(t("noOrders"))}</div>`;
+      return;
+    }
+
+    body.innerHTML = filtered.map((o) => {
+      let badgeClass = "escrow";
+      let statusLabel = t("orderStatusEscrow");
+      if (o.bucket === "completed") {
+        badgeClass = "completed";
+        statusLabel = t("orderStatusCompleted");
+      } else if (o.bucket === "disputed") {
+        badgeClass = "disputed";
+        statusLabel = t("orderStatusDisputed");
+      }
+
+      const canConfirm = o.bucket === "escrow";
+      const canDispute = o.bucket !== "completed";
+      const hasSeller = Boolean(o.sellerUsername && o.sellerUsername !== getCurrentUserHandle());
+
+      return `
+        <div class="order-item-card">
+          <div class="order-card-top">
+            <div>
+              <div style="font-weight:800;color:var(--primary);font-size:13px;">${escapeHtml(o.productName)}</div>
+              <div style="font-size:12px;font-weight:800;color:var(--secondary);margin-top:2px;">${escapeHtml(o.totalText)}</div>
+            </div>
+            <span class="order-status-badge ${badgeClass}">${escapeHtml(statusLabel)}</span>
+          </div>
+
+          <div class="order-meta-grid">
+            <div>${escapeHtml(t("qtyShort"))} <strong>${escapeHtml(o.qty)}</strong> • ${escapeHtml(t("addrShort"))} ${escapeHtml(o.address || t("notSpecified"))}</div>
+            ${o.sellerUsername ? `<div>${escapeHtml(t("sellerLabel"))} <strong>@${escapeHtml(o.sellerUsername)}</strong></div>` : ""}
+            <div>${escapeHtml(t("orderNumShort"))} ${escapeHtml(o.shortId)}${o.time ? ` • ${escapeHtml(o.time)}` : ""}</div>
+          </div>
+
+          <div class="order-tx-row">
+            <span class="order-tx-text">${escapeHtml(t("txRefShort"))} ${escapeHtml(o.txId)}</span>
+            <button type="button" class="btn-copy-tx" onclick="copyOrderTxRef('${escapeHtml(o.txId)}')">${escapeHtml(t("copyTxBtn"))}</button>
+          </div>
+
+          <div class="order-actions-row">
+            ${canConfirm ? `<button type="button" class="btn-order-confirm" id="confirm-order-btn-${escapeHtml(o.id)}" onclick="buyerConfirmOrderReceipt('${escapeHtml(o.id)}')">${escapeHtml(t("confirmDeliveryBtn"))}</button>` : ""}
+            ${hasSeller ? `<button type="button" class="btn-order-chat" onclick="closeModalById('ordersModal'); openChatModal({ peerHandle: '${escapeHtml(o.sellerUsername)}', productName: '${escapeHtml(o.productName)}' });">${escapeHtml(t("messageSellerBtn"))}</button>` : ""}
+            ${canDispute ? `<button type="button" class="btn-order-dispute" onclick="buyerOpenOrderDispute('${escapeHtml(o.id)}')">${escapeHtml(t("openDisputeBtn"))}</button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
   }
 
   async function loadMerchantOrdersAndSummary() {
@@ -3431,6 +4247,7 @@
       await ensurePiPaymentsAuth();
       statusEl.textContent = `${t("walletConnectedPrefix")}${piAuthenticatedUser}`;
       btnEl.textContent = t("connected");
+      loadCartFromStorage();
       loadMerchantProfileFromStorage();
       syncAdminVisibility();
       renderMerchantProductsList();
@@ -3463,6 +4280,7 @@
     const encoded = encodeURIComponent(JSON.stringify(item));
     const canBuy = !item.isCommunity;
     const buyLabel = t("buyBtn");
+    const cartLabel = t("addToCartBtn");
     const detailsLabel = item.isCommunity ? t("readPostBtn") : t("detailsBtn");
 
     return `
@@ -3474,6 +4292,7 @@
           <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${escapeHtml(item.priceText)}</div>
           <div class="card-actions">
             ${canBuy ? `<button type="button" class="btn-buy" onclick="openBuyModal('${encoded}')">🛒 ${escapeHtml(buyLabel)}</button>` : ''}
+            ${canBuy ? `<button type="button" class="btn-cart-add" onclick="addItemToCart('${encoded}')">${escapeHtml(cartLabel)}</button>` : ''}
             <button type="button" class="btn-details" onclick="openProductModal('${encoded}')">${escapeHtml(detailsLabel)}</button>
           </div>
         </div>
@@ -3652,6 +4471,10 @@
       ? `<button type="button" class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 ${escapeHtml(t("buyBtn"))} (${escapeHtml(item.priceText)})</button>`
       : "";
 
+    const cartBtnHTML = !item.isCommunity
+      ? `<button type="button" class="btn-cart-add" style="width:100%;padding:9px;margin-top:8px;font-size:12.5px;" onclick="closeModalById('productModal'); addItemToCart('${encodeURIComponent(JSON.stringify(item))}');">🛒 ${escapeHtml(t("addToCartBtn"))}</button>`
+      : "";
+
     const sellerForChat = normalizeHandle(item.sellerUsername || "");
     const currentMe = getCurrentUserHandle();
     const chatBtnHTML = (!item.isCommunity && sellerForChat && sellerForChat !== currentMe)
@@ -3666,6 +4489,7 @@
       ${item.chip ? `<p style="margin-bottom:6px;"><strong>${escapeHtml(t("subchipField"))}</strong> ${escapeHtml(item.chip)}</p>` : ""}
       <p style="margin-top:8px;padding:10px;background:#f8f9fa;border-radius:10px;">${escapeHtml(item.desc || t("defaultDesc"))}</p>
       ${buyBtnHTML}
+      ${cartBtnHTML}
       ${chatBtnHTML}
     `;
     document.getElementById("productModal").classList.add("open");
@@ -4028,9 +4852,13 @@
               shortId: "ORD-" + String(Date.now()).slice(-5),
               txId: recordedTxId || recordedPaymentId || "MAINNET-TX",
               productName: currentBuyingItem.name,
+              sellerUsername: normalizeHandle(currentBuyingItem.sellerUsername || ""),
               qty,
               address,
+              totalNum,
               totalText: totalLabel,
+              status: "paid_escrow",
+              bucket: "escrow",
               time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
             }
       );
@@ -4053,21 +4881,7 @@
 
   async function openOrdersModal() {
     await loadOrdersFromApi();
-    const body = document.getElementById("ordersListBody");
-    if (!userOrders.length) {
-      body.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);">${escapeHtml(t("noOrders"))}</div>`;
-    } else {
-      body.innerHTML = userOrders.map(o => `
-        <div class="order-item-row">
-          <div style="display:flex;justify-content:space-between;font-weight:800;color:var(--primary);">
-            <span>${escapeHtml(o.productName)}</span>
-            <span>${escapeHtml(o.totalText)}</span>
-          </div>
-          <div style="color:var(--text-muted);margin-top:3px;">${escapeHtml(t("qtyShort"))} ${escapeHtml(o.qty)} | ${escapeHtml(t("addrShort"))} ${escapeHtml(o.address)}</div>
-          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">${escapeHtml(t("orderNumShort"))} ${escapeHtml(o.shortId)} | ${escapeHtml(t("txRefShort"))} ${escapeHtml(o.txId)}${o.time ? ` • ${escapeHtml(o.time)}` : ""}</div>
-        </div>
-      `).join("");
-    }
+    renderBuyerOrdersList();
     document.getElementById("ordersModal").classList.add("open");
   }
 
@@ -4348,6 +5162,7 @@
   }
 
   applyLanguageUI();
+  loadCartFromStorage();
   loadSellerStateFromStorage();
   loadMerchantProfileFromStorage();
   syncAdminVisibility();
