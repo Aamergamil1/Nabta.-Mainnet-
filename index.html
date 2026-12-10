@@ -8,7 +8,7 @@
   <style>
     :root {
       --primary: #6F3C9B;
-      --primary-dark: #542B78;
+      --primary-dark: #4A236B;
       --secondary: #27AE60;
       --secondary-dark: #1E8449;
       --bg-color: #F4F5F7;
@@ -33,7 +33,7 @@
       display: flex;
       justify-content: center;
       min-height: 100vh;
-      padding-bottom: 76px;
+      padding-bottom: 84px;
     }
 
     body[dir="ltr"] {
@@ -133,19 +133,20 @@
       color: #fff;
     }
 
+    /* لون السلة بنفسجي أغمق من الشريط + أيقونة فقط */
     .cart-header-btn {
-      background: #27AE60;
+      background: var(--primary-dark);
       color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 16px;
       padding: 4px 8px;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
       display: inline-flex;
       align-items: center;
-      gap: 2px;
+      gap: 3px;
     }
 
     .back-btn {
@@ -174,10 +175,11 @@
       outline: none;
     }
 
+    /* لون ربط المحفظة بنفسجي أغمق من الشريط */
     .pi-connect-btn {
-      background: var(--secondary);
+      background: var(--primary-dark);
       color: #FFFFFF;
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.25);
       border-radius: 14px;
       padding: 4px 8px;
       font-size: 10.5px;
@@ -571,15 +573,17 @@
       cursor: pointer;
     }
 
+    /* زر السلة في كروت المنتج: أيقونة فقط بدون كلمة سلة */
     .btn-cart-add {
       background-color: #eafaf1;
       color: var(--secondary-dark);
       border: 1px solid #a9dfbf;
       border-radius: 9px;
-      padding: 6px 7px;
-      font-size: 10.5px;
+      padding: 6px 8px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
+      line-height: 1;
     }
 
     .btn-details {
@@ -822,30 +826,6 @@
     .btn-edit-sm { background: #ebf5fb; color: #1f618d; }
     .btn-toggle-sm { background: #fef5e7; color: #b9770e; }
     .btn-del-sm { background: #fdedec; color: #c0392b; }
-
-    .fab-add-btn {
-      position: fixed;
-      bottom: 76px;
-      inset-inline-end: max(18px, calc(50vw - 202px));
-      width: 54px;
-      height: 54px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
-      color: #ffffff;
-      border: 2px solid #ffffff;
-      font-size: 26px;
-      font-weight: 800;
-      box-shadow: 0 6px 18px rgba(39, 174, 96, 0.42);
-      cursor: pointer;
-      z-index: 140;
-      display: none;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .fab-add-btn.visible {
-      display: flex;
-    }
 
     .form-group {
       margin-bottom: 12px;
@@ -1358,6 +1338,7 @@
       background: #eafaf1;
     }
 
+    /* الشريط السفلي: زر رفع المنتج الدائري في الوسط + أيقونة الرسائل بجوار لوحة التاجر */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1367,7 +1348,8 @@
       border-top: 1px solid #eaeaea;
       display: flex;
       justify-content: space-around;
-      padding: 8px 0;
+      align-items: center;
+      padding: 6px 4px;
       z-index: 120;
     }
 
@@ -1375,12 +1357,14 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       color: var(--text-muted);
       cursor: pointer;
       background: none;
       border: none;
+      padding: 2px 4px;
+      white-space: nowrap;
     }
 
     .nav-item.active {
@@ -1388,8 +1372,47 @@
     }
 
     .nav-item span:first-child {
-      font-size: 18px;
+      font-size: 17px;
       margin-bottom: 2px;
+    }
+
+    .nav-center-upload-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+      color: #ffffff;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 12px rgba(39, 174, 96, 0.35);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      font-weight: 800;
+      cursor: pointer;
+      transform: translateY(-6px);
+      flex-shrink: 0;
+    }
+
+    .merchant-nav-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .nav-chat-icon-btn {
+      background: #f4ecf7;
+      color: var(--primary);
+      border: 1px solid #dec9eb;
+      border-radius: 50%;
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12.5px;
+      cursor: pointer;
+      flex-shrink: 0;
     }
   </style>
 </head>
@@ -1397,7 +1420,7 @@
 
 <div class="app-container">
   <header class="top-header">
-    <!-- يمين اسم التطبيق: ربط المحفظة + زر الثلاثة خطوط -->
+    <!-- يمين اسم التطبيق: ربط المحفظة (بنفسجي داكن) + زر الثلاثة خطوط -->
     <div class="header-side-right">
       <button type="button" class="pi-connect-btn" id="piConnectBtn" onclick="connectPiMainnet()">ربط محفظة Pi</button>
       <button id="nabta-menu-trigger" type="button" aria-label="القائمة الجانبية">
@@ -1413,15 +1436,14 @@
       <div class="logo" onclick="navigateTo('home')">Nabta Afro</div>
     </div>
 
-    <!-- شمال اسم التطبيق: الإشعارات + السلة -->
+    <!-- شمال اسم التطبيق: الإشعارات + السلة (بنفسجي داكن وأيقونة فقط) -->
     <div class="header-side-left">
       <button class="notif-header-btn" id="userNotifBellBtn" type="button" onclick="openUserNotificationsModal()" title="الإشعارات">
         <span>🔔</span>
         <span class="notif-badge-pill zero" id="userNotifCount">0</span>
       </button>
-      <button class="cart-header-btn" id="cartHeaderBtn" type="button" onclick="openCartModal()">
+      <button class="cart-header-btn" id="cartHeaderBtn" type="button" onclick="openCartModal()" title="السلة">
         <span>🛒</span>
-        <span id="cartLabelText">السلة</span>
         (<span id="cartCount">0</span>)
       </button>
     </div>
@@ -1681,16 +1703,6 @@
 
       <div class="merchant-panel-card">
         <div class="panel-card-header">
-          <span class="panel-card-title">💬 صندوق رسائل المشترين</span>
-          <button type="button" class="btn-mini-green" onclick="openInboxModal()">فتح المحادثات</button>
-        </div>
-        <div style="font-size:12px;color:var(--text-muted);">
-          استعرض رسائل المشترين حول منتجاتك وردّ عليهم مباشرة.
-        </div>
-      </div>
-
-      <div class="merchant-panel-card">
-        <div class="panel-card-header">
           <span class="panel-card-title" id="chart30dTitle">مخطط مبيعات آخر 30 يوم</span>
           <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="chart30dTotal">0 π</span>
         </div>
@@ -1707,22 +1719,33 @@
     </div>
   </section>
 
-  <button type="button" class="fab-add-btn" id="fabAddProduct" title="إضافة منتج جديد" onclick="startSellerPublishFlow()">+</button>
-
-  <!-- الشريط السفلي: السوق | طلباتي (محل المزادات) | الخدمات | لوحة التاجر | المجتمع -->
+  <!-- الشريط السفلي: السوق | طلباتي | زر رفع المنتج الدائري في الوسط | الخدمات | لوحة التاجر + أيقونة الرسائل | المجتمع -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="navigateTo('home')">
       <span>🏠</span><span id="navLabel-home">السوق</span>
     </button>
+
     <button class="nav-item" id="nav-orders" onclick="openOrdersModal()">
       <span>🧾</span><span id="navLabel-orders">طلباتي (<span id="ordersCount">0</span>)</span>
     </button>
+
+    <button type="button" class="nav-center-upload-btn" id="centerUploadBtn" title="رفع منتج" aria-label="رفع منتج" onclick="startSellerPublishFlow()">
+      +
+    </button>
+
     <button class="nav-item" id="nav-services" onclick="navigateTo('services')">
       <span>🛠️</span><span id="navLabel-services">الخدمات</span>
     </button>
-    <button class="nav-item" id="nav-merchant" onclick="navigateTo('merchant')">
-      <span>🏪</span><span id="navLabel-merchant">لوحة التاجر</span>
-    </button>
+
+    <div class="merchant-nav-group">
+      <button class="nav-item" id="nav-merchant" onclick="navigateTo('merchant')">
+        <span>🏪</span><span id="navLabel-merchant">لوحة التاجر</span>
+      </button>
+      <button type="button" class="nav-chat-icon-btn" id="merchantChatIconBtn" title="الرسائل" aria-label="الرسائل" onclick="openInboxModal()">
+        💬
+      </button>
+    </div>
+
     <button class="nav-item" id="nav-community" onclick="navigateTo('community')">
       <span>🤝</span><span id="navLabel-community">المجتمع</span>
     </button>
@@ -1733,7 +1756,7 @@
 <div class="modal-backdrop" id="cartModal" onclick="closeModalById('cartModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <h3 id="cartModalTitle" style="font-size: 16px; font-weight: 800; color: var(--secondary);">🛒 سلة المشتريات (Mainnet)</h3>
+      <h3 id="cartModalTitle" style="font-size: 16px; font-weight: 800; color: var(--secondary);">🛒 (Mainnet)</h3>
       <div style="display:flex;gap:6px;align-items:center;">
         <button type="button" class="btn-mini-outline" id="clearCartBtn" onclick="clearCartItems()">إفراغ السلة</button>
         <button type="button" class="modal-close" onclick="closeModalById('cartModal')">✕</button>
@@ -2053,7 +2076,6 @@
     ar: {
       pageTitle: "Nabta Afro - سوق زراعي متكامل (Mainnet)",
       back: "← عودة",
-      cart: "السلة",
       walletDisconnected: "Mainnet: غير متصل",
       walletBrowserHint: "Mainnet: افتح داخل Pi Browser للربط",
       walletConnectedPrefix: "Mainnet: @",
@@ -2102,9 +2124,9 @@
       nav_merchant: "لوحة التاجر",
       nav_community: "المجتمع",
       buyBtn: "شراء بـ π",
-      addToCartBtn: "+ سلة",
+      addToCartBtn: "🛒+",
       addedToCartToast: "تمت إضافة المنتج إلى سلة المشتريات.",
-      cartModalTitle: "🛒 سلة المشتريات (Mainnet)",
+      cartModalTitle: "🛒 (Mainnet)",
       clearCartBtn: "إفراغ السلة",
       emptyCartText: "سلة المشتريات فارغة حالياً. أضف منتجات للبدء.",
       cartAddressLabel: "عنوان التسليم *",
@@ -2217,7 +2239,6 @@
     en: {
       pageTitle: "Nabta Afro - Agricultural Marketplace (Mainnet)",
       back: "← Back",
-      cart: "Cart",
       walletDisconnected: "Mainnet: Disconnected",
       walletBrowserHint: "Mainnet: Open in Pi Browser to connect",
       walletConnectedPrefix: "Mainnet: @",
@@ -2266,9 +2287,9 @@
       nav_merchant: "Merchant Hub",
       nav_community: "Community",
       buyBtn: "Buy with π",
-      addToCartBtn: "+ Cart",
+      addToCartBtn: "🛒+",
       addedToCartToast: "Item added to shopping cart.",
-      cartModalTitle: "🛒 Shopping Cart (Mainnet)",
+      cartModalTitle: "🛒 (Mainnet)",
       clearCartBtn: "Clear Cart",
       emptyCartText: "Your shopping cart is currently empty. Add products to get started.",
       cartAddressLabel: "Delivery Address *",
@@ -2381,14 +2402,13 @@
     zh: {
       pageTitle: "Nabta Afro - 农业综合集市 (Mainnet)",
       back: "← 返回",
-      cart: "购物车",
       walletDisconnected: "Mainnet：未连接",
       walletBrowserHint: "Mainnet：请在 Pi Browser 中打开以连接",
       walletConnectedPrefix: "Mainnet：@",
       connectWallet: "连接 Pi",
       connected: "已连接",
       reconnect: "重新连接",
-      langDrawerLabel: "🌐 语言 / Language / اللغة",
+      langDrawerLabel: "🌐 语言 / Language / 语言",
       publishBannerTitle: "🌱 在 Mainnet 发布商品或成为商家",
       publishBannerSub: "管理员审核后公开展示 • 平台服务费 5%",
       publishBannerBtn: "发布商品",
@@ -2430,9 +2450,9 @@
       nav_merchant: "商家中心",
       nav_community: "社区",
       buyBtn: "使用 π 购买",
-      addToCartBtn: "+ 购物车",
+      addToCartBtn: "🛒+",
       addedToCartToast: "商品已加入购物车。",
-      cartModalTitle: "🛒 购物车 (Mainnet)",
+      cartModalTitle: "🛒 (Mainnet)",
       clearCartBtn: "清空购物车",
       emptyCartText: "购物车当前为空，快去添加商品吧。",
       cartAddressLabel: "收货地址 *",
@@ -2589,7 +2609,6 @@
     };
 
     setText("backBtn", t("back"));
-    setText("cartLabelText", t("cart"));
     setText("nabta-sb-lang-label", t("langDrawerLabel"));
     setText("piConnectBtn", piAuthenticatedUser ? t("connected") : t("connectWallet"));
 
@@ -3208,13 +3227,9 @@
 
     const lockedGate = document.getElementById("merchantLockedGate");
     const approvedContent = document.getElementById("merchantApprovedContent");
-    const fabBtn = document.getElementById("fabAddProduct");
 
     if (lockedGate) lockedGate.style.display = allowed ? "none" : "block";
     if (approvedContent) approvedContent.style.display = allowed ? "block" : "none";
-    if (fabBtn) {
-      fabBtn.classList.toggle("visible", activePage === "merchant" && allowed);
-    }
   }
 
   function startSellerPublishFlow() {
@@ -4303,7 +4318,7 @@
     const encoded = encodeURIComponent(JSON.stringify(item));
     const canBuy = !item.isCommunity;
     const buyLabel = t("buyBtn");
-    const cartLabel = t("addToCartBtn");
+    const cartIconLabel = t("addToCartBtn");
     const detailsLabel = item.isCommunity ? t("readPostBtn") : t("detailsBtn");
 
     return `
@@ -4315,7 +4330,7 @@
           <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${escapeHtml(item.priceText)}</div>
           <div class="card-actions">
             ${canBuy ? `<button type="button" class="btn-buy" onclick="openBuyModal('${encoded}')">🛒 ${escapeHtml(buyLabel)}</button>` : ''}
-            ${canBuy ? `<button type="button" class="btn-cart-add" onclick="addItemToCart('${encoded}')">${escapeHtml(cartLabel)}</button>` : ''}
+            ${canBuy ? `<button type="button" class="btn-cart-add" title="إضافة إلى السلة" onclick="addItemToCart('${encoded}')">${escapeHtml(cartIconLabel)}</button>` : ''}
             <button type="button" class="btn-details" onclick="openProductModal('${encoded}')">${escapeHtml(detailsLabel)}</button>
           </div>
         </div>
@@ -4495,7 +4510,7 @@
       : "";
 
     const cartBtnHTML = !item.isCommunity
-      ? `<button type="button" class="btn-cart-add" style="width:100%;padding:9px;margin-top:8px;font-size:12.5px;" onclick="closeModalById('productModal'); addItemToCart('${encodeURIComponent(JSON.stringify(item))}');">🛒 ${escapeHtml(t("addToCartBtn"))}</button>`
+      ? `<button type="button" class="btn-cart-add" style="width:100%;padding:9px;margin-top:8px;font-size:12.5px;" onclick="closeModalById('productModal'); addItemToCart('${encodeURIComponent(JSON.stringify(item))}');">🛒 +</button>`
       : "";
 
     const sellerForChat = normalizeHandle(item.sellerUsername || "");
