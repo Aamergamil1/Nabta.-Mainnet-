@@ -735,6 +735,11 @@
       box-shadow: 0 4px 12px rgba(39, 174, 96, 0.25);
     }
 
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
     /* النوافذ المنبثقة */
     .modal-backdrop {
       position: fixed;
@@ -1093,7 +1098,7 @@
         </div>
       </div>
 
-      <button type="submit" class="btn-submit">نشر المنتج في السوق</button>
+      <button type="submit" id="publishSubmitBtn" class="btn-submit">نشر المنتج في السوق</button>
     </form>
   </section>
 
@@ -1177,7 +1182,7 @@
       .replace(/'/g, "&#39;");
   }
 
-  let catalogItems = [
+  const defaultCatalogItems = [
     {
       id: 101,
       name: "فول سوداني نقاوة محمص",
@@ -1190,7 +1195,8 @@
       desc: "فول سوداني نقاوة ممتازة مفروز بعناية وجاهز للشحن.",
       photo: "https://images.unsplash.com/photo-1589927986089-35812388d1f4?auto=format&fit=crop&w=600&q=75",
       images: [],
-      video: null
+      video: null,
+      sellerUsername: "aamergamil"
     },
     {
       id: 102,
@@ -1204,7 +1210,8 @@
       desc: "محصول طماطم مزرعة طازج عالي الجودة.",
       photo: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=75",
       images: [],
-      video: null
+      video: null,
+      sellerUsername: "aamergamil"
     },
     {
       id: 201,
@@ -1218,7 +1225,8 @@
       desc: "مواشي بصحة ممتازة وتغذية طبيعية من المزرعة.",
       photo: "https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=600&q=75",
       images: [],
-      video: null
+      video: null,
+      sellerUsername: "aamergamil"
     },
     {
       id: 202,
@@ -1232,7 +1240,8 @@
       desc: "عسل طبيعي نقي معبأ حديثاً من المناحل.",
       photo: "https://images.unsplash.com/photo-1558642452-9d2a7deb7f62?auto=format&fit=crop&w=600&q=75",
       images: [],
-      video: null
+      video: null,
+      sellerUsername: "aamergamil"
     },
     {
       id: 301,
@@ -1246,7 +1255,8 @@
       desc: "معدات ري موفرة للمياه لتوزيع منتظم على المحاصيل.",
       photo: "https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?auto=format&fit=crop&w=600&q=75",
       images: [],
-      video: null
+      video: null,
+      sellerUsername: "aamergamil"
     },
     {
       id: 302,
@@ -1260,7 +1270,8 @@
       desc: "تربة غنية بالمواد العضوية لتعزيز نمو الجذور.",
       photo: "https://images.unsplash.com/photo-1416879595882-3373a0480b5b?auto=format&fit=crop&w=600&q=75",
       images: [],
-      video: null
+      video: null,
+      sellerUsername: "aamergamil"
     },
     {
       id: 401,
@@ -1274,7 +1285,8 @@
       location: "الخرطوم",
       desc: "مزاد مباشر على محصول حبوب مفروز وجاهز للتسليم.",
       photo: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=75",
-      isAuction: true
+      isAuction: true,
+      sellerUsername: "aamergamil"
     },
     {
       id: 501,
@@ -1288,7 +1300,8 @@
       desc: "خدمة حرث وتجهيز الأراضي الزراعية بمعدات حديثة.",
       photo: "https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=600&q=75",
       images: [],
-      video: null
+      video: null,
+      sellerUsername: "aamergamil"
     },
     {
       id: 502,
@@ -1302,7 +1315,8 @@
       desc: "نقل آمن وسريع للمنتجات الزراعية إلى الأسواق.",
       photo: "https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=600&q=75",
       images: [],
-      video: null
+      video: null,
+      sellerUsername: "aamergamil"
     },
     {
       id: 601,
@@ -1314,9 +1328,12 @@
       location: "مجتمع Nabta Afro",
       desc: "شاركونا تجاربكم حول مواعيد الزراعة والري.",
       icon: "💬",
-      isCommunity: true
+      isCommunity: true,
+      sellerUsername: "aamergamil"
     }
   ];
+
+  let catalogItems = [...defaultCatalogItems];
 
   const subpagesChips = {
     plants: ["البذور والحبوب", "الفواكه والخضروات", "النباتات الطبية", "مشاتل وأشجار"],
@@ -1342,6 +1359,103 @@
   let userOrders = [];
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
+
+  function normalizeDbProduct(row) {
+    let parsedImages = [];
+    if (Array.isArray(row.images)) {
+      parsedImages = row.images.map(img =>
+        typeof img === "string" ? { dataUrl: img, kbSize: 0 } : img
+      ).filter(Boolean);
+    } else if (typeof row.images === "string" && row.images.trim()) {
+      try {
+        const arr = JSON.parse(row.images);
+        if (Array.isArray(arr)) {
+          parsedImages = arr.map(img =>
+            typeof img === "string" ? { dataUrl: img, kbSize: 0 } : img
+          ).filter(Boolean);
+        }
+      } catch (_) {}
+    }
+
+    const priceNum = Number(row.price_num ?? row.price ?? 0) || 0;
+    const priceText = row.price_text || `${priceNum} π`;
+    const category = row.category || "plants";
+
+    return {
+      id: row.id ?? Date.now(),
+      name: row.name || "منتج زراعي",
+      priceNum,
+      priceText,
+      category,
+      chip: row.chip || (subpagesChips[category] && subpagesChips[category][0]) || "البذور والحبوب",
+      qty: row.qty_label || "1 وحدة",
+      location: row.location || "غير محدد",
+      desc: row.description || "",
+      photo: row.photo_url || (parsedImages[0] && parsedImages[0].dataUrl) || "",
+      images: parsedImages,
+      video: null,
+      icon: getCategoryIcon(category),
+      isAuction: category === "auctions",
+      sellerUsername: row.seller_username || "aamergamil"
+    };
+  }
+
+  async function loadProductsFromApi() {
+    try {
+      const res = await fetch("/api/products");
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok && Array.isArray(data.products)) {
+        const dbProducts = data.products.map(normalizeDbProduct);
+        const communityItems = defaultCatalogItems.filter(i => i.isCommunity);
+        catalogItems = [...dbProducts, ...communityItems];
+        const myProductsCount = dbProducts.filter(
+          p => (p.sellerUsername || "aamergamil") === (piAuthenticatedUser || "aamergamil")
+        ).length;
+        document.getElementById("merchantCount").textContent = myProductsCount;
+        applyFilters();
+        if (activePage !== "home" && activePage !== "merchant") {
+          initSubpage(activePage);
+        }
+      }
+    } catch (err) {
+      console.warn("Using fallback catalog items:", err);
+    }
+  }
+
+  function normalizeDbOrder(row) {
+    const amountPi = Number(row.amount_pi ?? 0) || 0;
+    const createdDate = row.created_at
+      ? new Date(row.created_at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+      : "";
+    return {
+      id: row.id ? String(row.id).slice(0, 8) : "ORD",
+      txId: row.txid || row.payment_id || "MAINNET-TX",
+      productName: row.product_name || "طلب شراء",
+      qty: row.quantity || 1,
+      address: row.notes || "عنوان مسجل",
+      totalText: `${amountPi} π`,
+      status: row.status || "pending_escrow",
+      time: createdDate
+    };
+  }
+
+  async function loadOrdersFromApi() {
+    try {
+      const params = new URLSearchParams();
+      if (piAuthenticatedUser) {
+        params.set("buyer", piAuthenticatedUser);
+      }
+      const query = params.toString();
+      const res = await fetch(`/api/orders${query ? `?${query}` : ""}`);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok && Array.isArray(data.orders)) {
+        userOrders = data.orders.map(normalizeDbOrder);
+        document.getElementById("ordersCount").textContent = userOrders.length;
+      }
+    } catch (err) {
+      console.warn("Failed to load orders from API:", err);
+    }
+  }
 
   (function initPiSDK() {
     if (window.Pi && typeof window.Pi.init === "function") {
@@ -1387,6 +1501,7 @@
       await ensurePiPaymentsAuth();
       statusEl.textContent = `🟢 Mainnet متصل: @${piAuthenticatedUser}`;
       btnEl.textContent = "متصل";
+      await loadOrdersFromApi();
     } catch (err) {
       console.warn("Pi auth error:", err);
       statusEl.textContent = "🟢 Mainnet: افتح داخل Pi Browser للربط";
@@ -1402,8 +1517,8 @@
   function renderCardMedia(item) {
     const safeName = escapeHtml(item.name);
     const fallbackIcon = escapeHtml(item.icon || getCategoryIcon(item.category));
-    if (item.images && item.images.length > 0) {
-      return `<img src="${item.images[0].dataUrl}" alt="${safeName}">`;
+    if (item.images && item.images.length > 0 && item.images[0].dataUrl) {
+      return `<img src="${escapeHtml(item.images[0].dataUrl)}" alt="${safeName}" onerror="this.outerHTML='<span>${fallbackIcon}</span>'">`;
     }
     if (item.photo) {
       return `<img src="${escapeHtml(item.photo)}" alt="${safeName}" onerror="this.outerHTML='<span>${fallbackIcon}</span>'">`;
@@ -1563,7 +1678,7 @@
 
     let galleryHTML = "";
     if (item.images && item.images.length) {
-      galleryHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">${item.images.map(im => `<img src="${im.dataUrl}" style="width:100%;height:75px;object-fit:cover;border-radius:8px;">`).join("")}</div>`;
+      galleryHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">${item.images.map(im => `<img src="${escapeHtml(im.dataUrl)}" style="width:100%;height:75px;object-fit:cover;border-radius:8px;">`).join("")}</div>`;
     } else if (item.photo) {
       galleryHTML = `<div style="margin-bottom:10px;border-radius:12px;overflow:hidden;"><img src="${escapeHtml(item.photo)}" alt="${safeName}" style="width:100%;height:170px;object-fit:cover;display:block;"></div>`;
     } else {
@@ -1571,7 +1686,7 @@
     }
 
     const videoHTML = item.video
-      ? `<div style="margin-top:10px;"><div style="font-weight:700;margin-bottom:4px;">🎬 فيديو المنتج (${escapeHtml(item.video.duration)} ثانية):</div><video src="${item.video.url}" controls playsinline style="width:100%;border-radius:10px;max-height:200px;background:#000;"></video></div>`
+      ? `<div style="margin-top:10px;"><div style="font-weight:700;margin-bottom:4px;">🎬 فيديو المنتج (${escapeHtml(item.video.duration)} ثانية):</div><video src="${escapeHtml(item.video.url)}" controls playsinline style="width:100%;border-radius:10px;max-height:200px;background:#000;"></video></div>`
       : "";
 
     const buyBtnHTML = !item.isCommunity
@@ -1612,6 +1727,31 @@
     document.getElementById("buyTotalPrice").textContent = `${total} π`;
   }
 
+  async function recordOrderInApi({ paymentId, txid, qty, address, totalNum }) {
+    const res = await fetch("/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        product_id: typeof currentBuyingItem.id === "number" ? currentBuyingItem.id : null,
+        product_name: currentBuyingItem.name,
+        category: currentBuyingItem.category || null,
+        quantity: qty,
+        amount_pi: totalNum,
+        buyer_username: piAuthenticatedUser || "guest",
+        seller_username: currentBuyingItem.sellerUsername || "aamergamil",
+        payment_id: paymentId || null,
+        txid: txid || null,
+        status: txid ? "paid_escrow" : "pending_escrow",
+        notes: address
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || "تعذر تسجيل الطلب في قاعدة البيانات.");
+    }
+    return data.order;
+  }
+
   async function confirmPurchaseWithPi(event) {
     event.preventDefault();
     if (!currentBuyingItem) return;
@@ -1626,7 +1766,8 @@
     payBtn.disabled = true;
     payBtn.textContent = "جاري التحقق من المصادقة على Mainnet...";
 
-    let txHashOrId = "";
+    let recordedPaymentId = "";
+    let recordedTxId = "";
 
     try {
       await ensurePiPaymentsAuth();
@@ -1646,7 +1787,7 @@
           },
           {
             onReadyForServerApproval: async function (paymentId) {
-              txHashOrId = paymentId;
+              recordedPaymentId = paymentId;
               payBtn.textContent = "جاري اعتماد الدفع من الخادم...";
               const res = await fetch("/api/pi/approve", {
                 method: "POST",
@@ -1659,8 +1800,9 @@
               }
             },
             onReadyForServerCompletion: async function (paymentId, txid) {
-              txHashOrId = txid || paymentId;
-              payBtn.textContent = "جاري إتمام المعاملة على Mainnet...";
+              recordedPaymentId = paymentId || recordedPaymentId;
+              recordedTxId = txid || "";
+              payBtn.textContent = "جاري إتمام المعاملة وحفظ الطلب...";
               const res = await fetch("/api/pi/complete", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -1682,34 +1824,46 @@
           }
         );
       });
+
+      const savedOrder = await recordOrderInApi({
+        paymentId: recordedPaymentId,
+        txid: recordedTxId,
+        qty,
+        address,
+        totalNum
+      });
+
+      userOrders.unshift(
+        savedOrder
+          ? normalizeDbOrder(savedOrder)
+          : {
+              id: "ORD-" + String(Date.now()).slice(-5),
+              txId: recordedTxId || recordedPaymentId || "MAINNET-TX",
+              productName: currentBuyingItem.name,
+              qty,
+              address,
+              totalText: totalLabel,
+              time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+            }
+      );
+
+      document.getElementById("ordersCount").textContent = userOrders.length;
+      document.getElementById("buyForm").reset();
+      payBtn.disabled = false;
+      payBtn.textContent = "π دفع حقيقي عبر Pi Mainnet";
+      closeModalById("buyModal");
+      alert(`تم إتمام الدفع وتسجيل الطلب (${totalLabel}) بنجاح على Mainnet!`);
     } catch (err) {
       if (err?.message !== "CANCELLED") {
         alert(err?.message || "تعذر إتمام الدفع على Pi Mainnet.");
       }
       payBtn.disabled = false;
       payBtn.textContent = "π دفع حقيقي عبر Pi Mainnet";
-      return;
     }
-
-    userOrders.unshift({
-      id: "ORD-" + String(Date.now()).slice(-5),
-      txId: txHashOrId || "MAINNET-TX",
-      productName: currentBuyingItem.name,
-      qty,
-      address,
-      totalText: totalLabel,
-      time: new Date().toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
-    });
-
-    document.getElementById("ordersCount").textContent = userOrders.length;
-    document.getElementById("buyForm").reset();
-    payBtn.disabled = false;
-    payBtn.textContent = "π دفع حقيقي عبر Pi Mainnet";
-    closeModalById("buyModal");
-    alert(`تم إتمام الدفع وتسجيل الطلب (${totalLabel}) بنجاح على Mainnet!`);
   }
 
-  function openOrdersModal() {
+  async function openOrdersModal() {
+    await loadOrdersFromApi();
     const body = document.getElementById("ordersListBody");
     if (!userOrders.length) {
       body.innerHTML = `<div style="text-align:center;padding:18px;color:var(--text-muted);">لا توجد طلبات شراء مسجلة بعد.</div>`;
@@ -1721,7 +1875,7 @@
             <span>${escapeHtml(o.totalText)}</span>
           </div>
           <div style="color:var(--text-muted);margin-top:3px;">الكمية: ${escapeHtml(o.qty)} | العنوان: ${escapeHtml(o.address)}</div>
-          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${escapeHtml(o.id)} | مرجع Mainnet: ${escapeHtml(o.txId)} • ${escapeHtml(o.time)}</div>
+          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">رقم الطلب: ${escapeHtml(o.id)} | مرجع Mainnet: ${escapeHtml(o.txId)}${o.time ? ` • ${escapeHtml(o.time)}` : ""}</div>
         </div>
       `).join("");
     }
@@ -1739,7 +1893,6 @@
   const MAX_VIDEO_SECONDS = 30;
   let compressedImages = [];
   let selectedVideo = null;
-  let merchantUploadedCount = 0;
 
   function updateSubchipOptions() {
     const cat = document.getElementById("prodCategory").value;
@@ -1817,7 +1970,7 @@
     document.getElementById("imgCounter").textContent = `${compressedImages.length} / ${MAX_IMAGES}`;
     document.getElementById("imagesPreview").innerHTML = compressedImages.map((img, idx) => `
       <div class="img-thumb">
-        <img src="${img.dataUrl}" alt="صورة ${idx + 1}">
+        <img src="${escapeHtml(img.dataUrl)}" alt="صورة ${idx + 1}">
         <button type="button" class="img-remove" onclick="removeImage(${idx})">×</button>
         <div class="img-badge">${img.kbSize} KB</div>
       </div>
@@ -1868,7 +2021,7 @@
     document.getElementById("videoPreviewBox").style.display = "none";
   }
 
-  function handlePublish(event) {
+  async function handlePublish(event) {
     event.preventDefault();
 
     const name = document.getElementById("prodName").value.trim();
@@ -1878,42 +2031,59 @@
     const priceNum = parseFloat(document.getElementById("prodPrice").value);
     const location = document.getElementById("prodLocation").value.trim();
     const desc = document.getElementById("prodDesc").value.trim();
+    const submitBtn = document.getElementById("publishSubmitBtn");
 
     if (!name || !category || !chip || !qty || isNaN(priceNum) || !location || !desc) return;
 
-    const newItem = {
-      id: Date.now(),
-      name,
-      category,
-      chip,
-      qty: `${qty} وحدة`,
-      priceNum,
-      priceText: `${priceNum} π`,
-      location,
-      desc,
-      icon: getCategoryIcon(category),
-      images: [...compressedImages],
-      video: selectedVideo ? { ...selectedVideo } : null,
-      isAuction: category === "auctions"
-    };
+    submitBtn.disabled = true;
+    submitBtn.textContent = "جاري حفظ المنتج في قاعدة البيانات...";
 
-    catalogItems.unshift(newItem);
-    merchantUploadedCount += 1;
-    document.getElementById("merchantCount").textContent = merchantUploadedCount;
-    activeChipByPage[category] = chip;
+    const imagesUrls = compressedImages.map(img => img.dataUrl);
+    const photoUrl = imagesUrls[0] || null;
+    const qtyLabel = `${qty} وحدة`;
+    const sellerUsername = piAuthenticatedUser || "aamergamil";
 
-    event.target.reset();
-    document.getElementById("prodSubchip").innerHTML = `<option value="">اختر القسم الفرعي</option>`;
-    compressedImages = [];
-    renderImagesPreview();
-    selectedVideo = null;
-    document.getElementById("videoInput").value = "";
-    document.getElementById("videoPlayer").removeAttribute("src");
-    document.getElementById("videoPreviewBox").style.display = "none";
+    try {
+      const res = await fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          category,
+          chip,
+          qty_label: qtyLabel,
+          price_num: priceNum,
+          price_text: `${priceNum} π`,
+          location,
+          description: desc,
+          photo_url: photoUrl,
+          images: imagesUrls,
+          seller_username: sellerUsername,
+          is_active: true
+        })
+      });
 
-    applyFilters();
-    alert("تم نشر المنتج بنجاح وسيظهر في الصفحة الرئيسية وفي صفحته الفرعية وفي البحث والتصفية!");
-    navigateTo("home");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "فشل حفظ المنتج في Supabase.");
+      }
+
+      activeChipByPage[category] = chip;
+      event.target.reset();
+      document.getElementById("prodSubchip").innerHTML = `<option value="">اختر القسم الفرعي</option>`;
+      compressedImages = [];
+      renderImagesPreview();
+      clearVideo();
+
+      await loadProductsFromApi();
+      alert("تم نشر المنتج بنجاح وحفظه في قاعدة البيانات!");
+      navigateTo("home");
+    } catch (err) {
+      alert(err?.message || "حدث خطأ أثناء نشر المنتج.");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "نشر المنتج في السوق";
+    }
   }
 
   function navigateTo(pageKey) {
@@ -1941,6 +2111,8 @@
   }
 
   applyFilters();
+  loadProductsFromApi();
+  loadOrdersFromApi();
 </script>
 
 <!-- القائمة الجانبية المدمجة لنبتة أفرو -->
