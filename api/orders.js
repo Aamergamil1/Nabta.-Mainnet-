@@ -25,8 +25,10 @@ export default async function handler(req, res) {
     Prefer: "return=representation",
   };
 
+  const tableEndpoint = `${supabaseUrl}/rest/v1/escrow_orders`;
+
   try {
-    // 1) جلب الطلبات (GET)
+    // 1) جلب طلبات الضمان (GET)
     if (req.method === "GET") {
       const { buyer, seller, status, payment_id } = req.query;
       const params = new URLSearchParams();
@@ -37,14 +39,15 @@ export default async function handler(req, res) {
       if (payment_id) params.set("payment_id", `eq.${payment_id}`);
       params.set("order", "created_at.desc");
 
-      const url = `${supabaseUrl}/rest/v1/orders?${params.toString()}`;
+      const queryString = params.toString();
+      const url = queryString ? `${tableEndpoint}?${queryString}` : tableEndpoint;
       const response = await fetch(url, { method: "GET", headers });
       const data = await response.json();
 
       if (!response.ok) {
         return res.status(response.status).json({
           ok: false,
-          error: data.message || "Failed to fetch orders",
+          error: data.message || "Failed to fetch escrow_orders",
           details: data,
         });
       }
@@ -55,7 +58,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // 2) إنشاء طلب جديد وتسجيل بيانات الدفع والضمان (POST)
+    // 2) إنشاء طلب ضمان جديد (POST)
     if (req.method === "POST") {
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
 
@@ -80,12 +83,12 @@ export default async function handler(req, res) {
           ? Number(body.quantity)
           : 1;
 
-      const commissionRate = 0.05; // عمولة المنصة 5%
+      const commissionRate = 0.05;
       const commissionPi = Number((amountPi * commissionRate).toFixed(6));
       const sellerPayoutPi = Number((amountPi - commissionPi).toFixed(6));
 
       const payload = {
-        product_id: body.product_id ? Number(body.product_id) : null,
+        product_id: body.product_id ?? null,
         product_name: productName,
         category: body.category ? String(body.category).trim() : null,
         quantity: qty,
@@ -101,8 +104,7 @@ export default async function handler(req, res) {
         notes: body.notes ? String(body.notes).trim() : null,
       };
 
-      const url = `${supabaseUrl}/rest/v1/orders`;
-      const response = await fetch(url, {
+      const response = await fetch(tableEndpoint, {
         method: "POST",
         headers,
         body: JSON.stringify(payload),
@@ -113,7 +115,7 @@ export default async function handler(req, res) {
       if (!response.ok) {
         return res.status(response.status).json({
           ok: false,
-          error: data.message || "Failed to create order",
+          error: data.message || "Failed to insert into escrow_orders",
           details: data,
         });
       }
@@ -125,7 +127,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // 3) تحديث حالة الطلب أو الضمان (PATCH)
+    // 3) تحديث حالة طلب الضمان (PATCH)
     if (req.method === "PATCH") {
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
       const id = body.id || req.query.id;
@@ -152,7 +154,7 @@ export default async function handler(req, res) {
         }
       }
 
-      const url = `${supabaseUrl}/rest/v1/orders?id=eq.${encodeURIComponent(id)}`;
+      const url = `${tableEndpoint}?id=eq.${encodeURIComponent(id)}`;
       const response = await fetch(url, {
         method: "PATCH",
         headers,
@@ -164,7 +166,7 @@ export default async function handler(req, res) {
       if (!response.ok) {
         return res.status(response.status).json({
           ok: false,
-          error: data.message || "Failed to update order",
+          error: data.message || "Failed to update escrow_orders",
           details: data,
         });
       }
