@@ -14,6 +14,8 @@
       --muted: #94a3b8;
       --green: #16a34a;
       --green-dark: #15803d;
+      --purple: #8e44ad;
+      --purple-dark: #6f3c9b;
       --orange: #ea580c;
       --red: #dc2626;
       --border: #334155;
@@ -77,8 +79,37 @@
     button:hover:not(:disabled) { background: var(--green-dark); }
     button:disabled { opacity: 0.6; cursor: not-allowed; }
     button.secondary { background: #334155; color: #fff; }
+    button.purple { background: var(--purple); color: #fff; }
+    button.purple:hover:not(:disabled) { background: var(--purple-dark); }
     button.danger { background: var(--red); }
     button.warn { background: var(--orange); }
+    .bell-btn {
+      position: relative;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bell-count {
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      min-width: 18px;
+      text-align: center;
+    }
+    .bell-count.zero {
+      background: #334155;
+      color: var(--muted);
+    }
     .tabs {
       display: flex;
       gap: 8px;
@@ -119,6 +150,15 @@
       margin-bottom: 14px;
     }
     .panel h2 { margin: 0 0 12px; font-size: 16px; }
+    .panel-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .panel-header-row h2 { margin: 0; }
     .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
@@ -183,6 +223,94 @@
       color: var(--muted);
       line-height: 1.7;
     }
+    .dispute-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .dispute-modal-card {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 16px;
+      padding: 16px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .dispute-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .dispute-messages-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dispute-msg-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+    .notif-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    .notif-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: right;
+      width: 100%;
+    }
+    .notif-item.unread {
+      border-color: #4ade80;
+      background: rgba(22, 163, 74, 0.12);
+    }
+    .notif-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .notif-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .notif-time {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .notif-body {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
     #adminWorkspace { display: none; }
   </style>
 </head>
@@ -195,6 +323,11 @@
       </div>
       <div class="admin-controls">
         <a href="./index.html" style="text-decoration:none;background:#334155;color:#fff;padding:9px 12px;border-radius:10px;font-size:13px;font-weight:600;">🏠 السوق</a>
+        <button id="notifBellBtn" class="bell-btn" type="button" onclick="openAdminNotificationsModal()" disabled>
+          <span>🔔 الإشعارات</span>
+          <span id="notifUnreadBadge" class="bell-count zero">0</span>
+        </button>
+        <button id="disputeChatBtn" class="purple" type="button" onclick="openAdminDisputeChatModal()" disabled>🛡️ مراجعة الرسائل</button>
         <span class="admin-badge" id="verifiedUserBadge">غير موثق</span>
         <button id="authAdminBtn" class="secondary" type="button">تحقق بحساب Pi</button>
         <button id="refreshBtn" type="button" disabled>تحديث البيانات</button>
@@ -271,10 +404,65 @@
           <div class="table-wrap" id="withdrawalsBox"></div>
         </div>
         <div class="panel">
-          <h2>النزاعات والطلبات المعلقة</h2>
+          <div class="panel-header-row">
+            <h2>النزاعات والطلبات المعلقة</h2>
+            <button type="button" class="purple" onclick="openAdminDisputeChatModal()">🛡️ مراجعة رسائل النزاعات</button>
+          </div>
           <div class="table-wrap" id="disputesBox"></div>
         </div>
       </section>
+    </div>
+  </div>
+
+  <!-- نافذة إشعارات الإدارة -->
+  <div id="adminNotificationsModal" class="dispute-modal-backdrop" onclick="if(event.target===this)closeAdminNotificationsModal()">
+    <div class="dispute-modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0;font-size:15.5px;font-weight:700;color:#4ade80;">🔔 إشعارات الإدارة (@aamergamil)</h3>
+          <div style="font-size:11px;color:var(--muted);">تحديثات المنتجات، الطلبات، السحوبات، والنزاعات</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="secondary" onclick="markAllNotificationsRead()" style="padding:6px 10px;font-size:11.5px;">قراءة الكل</button>
+          <button type="button" class="secondary" onclick="closeAdminNotificationsModal()" style="padding:6px 10px;">✕</button>
+        </div>
+      </div>
+
+      <div id="adminNotificationsList" class="notif-list">
+        <div class="empty">لا توجد إشعارات حالياً.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة مراجعة رسائل النزاعات للإدارة فقط -->
+  <div id="adminDisputeChatModal" class="dispute-modal-backdrop" onclick="if(event.target===this)closeAdminDisputeChatModal()">
+    <div class="dispute-modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0;font-size:15.5px;font-weight:700;color:#e9d5ff;">🛡️ مراجعة رسائل النزاعات (الإدارة)</h3>
+          <div style="font-size:11px;color:var(--muted);">للفصل في النزاعات والبلاغات فقط • مقصور على @aamergamil</div>
+        </div>
+        <button type="button" class="secondary" onclick="closeAdminDisputeChatModal()" style="padding:5px 10px;">✕</button>
+      </div>
+
+      <div class="dispute-grid">
+        <div>
+          <label for="disputeUserA" style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">طرف أول (مشتري / بائع)</label>
+          <input type="text" id="disputeUserA" placeholder="مثال: buyer_user" style="width:100%;">
+        </div>
+        <div>
+          <label for="disputeUserB" style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">طرف ثانٍ (بائع / مشتري)</label>
+          <input type="text" id="disputeUserB" placeholder="مثال: seller_user" style="width:100%;">
+        </div>
+      </div>
+
+      <button type="button" onclick="loadDisputeMessagesForAdmin()" style="width:100%;margin-bottom:10px;">
+        🔍 جلب سجل المحادثة للمراجعة
+      </button>
+
+      <div id="adminDisputeMessagesBox" class="dispute-messages-box">
+        <div class="empty" style="margin:auto;">أدخل يوزر الطرفين لعرض سجل الرسائل الخاص بالنزاع.</div>
+      </div>
     </div>
   </div>
 
@@ -284,11 +472,15 @@
     const state = {
       data: null,
       products: [],
+      notifications: [],
+      unreadCount: 0,
       activeTab: "overview",
       busy: false,
       verifiedUsername: "",
       isAuthorized: false
     };
+
+    let notifPollTimer = null;
 
     const $ = (id) => document.getElementById(id);
 
@@ -317,6 +509,243 @@
       box.textContent = "";
     }
 
+    function renderNotificationBadge() {
+      const badge = $("notifUnreadBadge");
+      if (!badge) return;
+      const count = Number(state.unreadCount || 0);
+      badge.textContent = String(count);
+      badge.classList.toggle("zero", count <= 0);
+    }
+
+    async function loadAdminNotifications(silent = false) {
+      if (!state.isAuthorized || state.verifiedUsername !== REQUIRED_ADMIN_USERNAME) return;
+
+      try {
+        const res = await fetch(
+          `/api/notifications?user=${encodeURIComponent(REQUIRED_ADMIN_USERNAME)}&limit=30`,
+          { headers: { "x-admin-username": REQUIRED_ADMIN_USERNAME } }
+        );
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) {
+          if (!silent) showAlert(json.error || "تعذر تحميل الإشعارات", "error");
+          return;
+        }
+
+        const list = Array.isArray(json.notifications) ? json.notifications : [];
+        const prevUnread = state.unreadCount;
+        state.notifications = list;
+        state.unreadCount = typeof json.unread_count === "number"
+          ? json.unread_count
+          : list.filter((n) => n && n.is_read === false).length;
+
+        renderNotificationBadge();
+        renderNotificationsModalList();
+
+        if (silent && state.unreadCount > prevUnread && state.unreadCount > 0) {
+          showAlert(`لديك ${state.unreadCount} إشعار غير مقروء في لوحة الإدارة.`, "success");
+        }
+      } catch (_) {}
+    }
+
+    function renderNotificationsModalList() {
+      const container = $("adminNotificationsList");
+      if (!container) return;
+
+      if (!state.notifications.length) {
+        container.innerHTML = `<div class="empty">لا توجد إشعارات مسجلة حتى الآن.</div>`;
+        return;
+      }
+
+      container.innerHTML = state.notifications.map((n) => {
+        const unread = n.is_read === false;
+        const timeStr = n.created_at
+          ? new Date(n.created_at).toLocaleString("ar-EG", {
+              hour: "2-digit",
+              minute: "2-digit",
+              day: "2-digit",
+              month: "2-digit"
+            })
+          : "";
+
+        return `
+          <button type="button" class="notif-item ${unread ? "unread" : ""}" onclick="handleNotificationClick('${escapeHtml(String(n.id || ""))}', '${escapeHtml(String(n.target_tab || "overview"))}', '${escapeHtml(String(n.actor_username || ""))}', '${escapeHtml(String(n.notif_type || ""))}')">
+            <div class="notif-top">
+              <span class="notif-title">${unread ? "🟢 " : ""}${escapeHtml(n.title || "إشعار جديد")}</span>
+              <span class="notif-time">${escapeHtml(timeStr)}</span>
+            </div>
+            <div class="notif-body">${escapeHtml(n.body || "")}</div>
+          </button>
+        `;
+      }).join("");
+    }
+
+    async function handleNotificationClick(id, targetTab, actorUsername, notifType) {
+      if (!state.isAuthorized) return;
+
+      if (id) {
+        try {
+          await fetch("/api/notifications", {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              "x-admin-username": REQUIRED_ADMIN_USERNAME
+            },
+            body: JSON.stringify({
+              id,
+              user: REQUIRED_ADMIN_USERNAME
+            })
+          });
+          await loadAdminNotifications(true);
+        } catch (_) {}
+      }
+
+      closeAdminNotificationsModal();
+
+      const validTabs = ["overview", "moderation", "users", "escrow", "finance"];
+      if (validTabs.includes(targetTab)) {
+        switchTab(targetTab);
+      }
+
+      if (notifType === "dispute" && actorUsername) {
+        openAdminDisputeChatModal(actorUsername, "");
+      }
+    }
+
+    async function markAllNotificationsRead() {
+      if (!state.isAuthorized) return;
+      try {
+        const res = await fetch("/api/notifications", {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-username": REQUIRED_ADMIN_USERNAME
+          },
+          body: JSON.stringify({
+            user: REQUIRED_ADMIN_USERNAME,
+            mark_all: true
+          })
+        });
+        if (res.ok) {
+          await loadAdminNotifications(true);
+          showAlert("تم تعليم جميع الإشعارات كمقروءة.", "success");
+        }
+      } catch (_) {}
+    }
+
+    function openAdminNotificationsModal() {
+      if (!state.isAuthorized || state.verifiedUsername !== REQUIRED_ADMIN_USERNAME) {
+        showAlert("هذه الأداة مخصصة للمدير المعتمد @aamergamil فقط.", "error");
+        return;
+      }
+      renderNotificationsModalList();
+      const modal = $("adminNotificationsModal");
+      if (modal) modal.style.display = "flex";
+      loadAdminNotifications(true);
+    }
+
+    function closeAdminNotificationsModal() {
+      const modal = $("adminNotificationsModal");
+      if (modal) modal.style.display = "none";
+    }
+
+    function startNotificationPolling() {
+      stopNotificationPolling();
+      if (!state.isAuthorized) return;
+      notifPollTimer = setInterval(() => {
+        if (document.visibilityState === "visible" && state.isAuthorized) {
+          loadAdminNotifications(true);
+        }
+      }, 20000);
+    }
+
+    function stopNotificationPolling() {
+      if (notifPollTimer) {
+        clearInterval(notifPollTimer);
+        notifPollTimer = null;
+      }
+    }
+
+    function closeAdminDisputeChatModal() {
+      const modal = $("adminDisputeChatModal");
+      if (modal) modal.style.display = "none";
+    }
+
+    function openAdminDisputeChatModal(userA = "", userB = "") {
+      if (!state.isAuthorized || state.verifiedUsername !== REQUIRED_ADMIN_USERNAME) {
+        showAlert("هذه الأداة مخصصة للمدير المعتمد @aamergamil فقط.", "error");
+        return;
+      }
+      if (userA && $("disputeUserA")) $("disputeUserA").value = normalizeHandle(userA);
+      if (userB && $("disputeUserB")) $("disputeUserB").value = normalizeHandle(userB);
+      const modal = $("adminDisputeChatModal");
+      if (modal) modal.style.display = "flex";
+      if (userA && userB) {
+        loadDisputeMessagesForAdmin();
+      }
+    }
+
+    async function loadDisputeMessagesForAdmin() {
+      if (!state.isAuthorized || state.verifiedUsername !== REQUIRED_ADMIN_USERNAME) {
+        showAlert("غير مصرح لك بالوصول إلى سجل النزاعات.", "error");
+        return;
+      }
+
+      const userA = normalizeHandle($("disputeUserA")?.value || "");
+      const userB = normalizeHandle($("disputeUserB")?.value || "");
+      const box = $("adminDisputeMessagesBox");
+      if (!box) return;
+
+      if (!userA || !userB) {
+        showAlert("يرجى إدخال يوزر الطرف الأول والطرف الثاني معاً.", "error");
+        return;
+      }
+
+      box.innerHTML = `<div class="empty" style="margin:auto;">جاري جلب سجل الرسائل...</div>`;
+
+      try {
+        const params = new URLSearchParams({
+          user: userA,
+          peer: userB,
+          admin: REQUIRED_ADMIN_USERNAME
+        });
+        const res = await fetch(`/api/messages?${params.toString()}`, {
+          headers: { "x-admin-username": REQUIRED_ADMIN_USERNAME }
+        });
+        const data = await res.json().catch(() => ({}));
+        const rows = Array.isArray(data.messages) ? data.messages : [];
+
+        if (!res.ok) {
+          box.innerHTML = `<div class="empty" style="margin:auto;color:#fca5a5;">${escapeHtml(data.error || "تعذر جلب سجل المحادثة.")}</div>`;
+          return;
+        }
+
+        if (!rows.length) {
+          box.innerHTML = `<div class="empty" style="margin:auto;">لا توجد رسائل مسجلة بين @${escapeHtml(userA)} و @${escapeHtml(userB)}.</div>`;
+          return;
+        }
+
+        box.innerHTML = rows.map((m) => {
+          const sender = escapeHtml(normalizeHandle(m.sender_username || ""));
+          const product = m.product_name ? ` • [${escapeHtml(m.product_name)}]` : "";
+          const timeStr = m.created_at
+            ? new Date(m.created_at).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
+            : "";
+
+          return `
+            <div class="dispute-msg-item">
+              <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                <strong style="color:#e9d5ff;">@${sender}${product}</strong>
+                <span style="font-size:10.5px;color:var(--muted);">${escapeHtml(timeStr)}</span>
+              </div>
+              <div style="color:var(--text);">${escapeHtml(m.message_text || "")}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        box.innerHTML = `<div class="empty" style="margin:auto;color:#fca5a5;">${escapeHtml(err?.message || "حدث خطأ أثناء تحميل سجل النزاعات.")}</div>`;
+      }
+    }
+
     function applyAccessState(authorized, handle = "", reasonText = "") {
       const cleanHandle = normalizeHandle(handle);
       const allowed = Boolean(authorized && cleanHandle === REQUIRED_ADMIN_USERNAME);
@@ -327,6 +756,19 @@
       $("accessDeniedGate").style.display = allowed ? "none" : "block";
       $("adminWorkspace").style.display = allowed ? "block" : "none";
       $("refreshBtn").disabled = !allowed || state.busy;
+      $("disputeChatBtn").disabled = !allowed || state.busy;
+      $("notifBellBtn").disabled = !allowed || state.busy;
+
+      if (!allowed) {
+        stopNotificationPolling();
+        state.notifications = [];
+        state.unreadCount = 0;
+        renderNotificationBadge();
+        closeAdminDisputeChatModal();
+        closeAdminNotificationsModal();
+      } else {
+        startNotificationPolling();
+      }
 
       if (allowed) {
         $("verifiedUserBadge").textContent = `@${REQUIRED_ADMIN_USERNAME}`;
@@ -377,7 +819,7 @@
         }
 
         applyAccessState(true, username);
-        await loadOverview();
+        await Promise.all([loadOverview(), loadAdminNotifications(true)]);
       } catch (err) {
         applyAccessState(
           false,
@@ -400,6 +842,8 @@
     function setBusy(isBusy) {
       state.busy = isBusy;
       $("refreshBtn").disabled = !state.isAuthorized || isBusy;
+      $("disputeChatBtn").disabled = !state.isAuthorized || isBusy;
+      $("notifBellBtn").disabled = !state.isAuthorized || isBusy;
       $("authAdminBtn").disabled = isBusy;
       $("gateAuthBtn").disabled = isBusy;
       document.querySelectorAll("button[data-action-btn]").forEach((b) => {
@@ -856,14 +1300,19 @@
       }
       const rows = disputed.map((o) => {
         const title = o.item_title || o.product_name || o.id || "-";
+        const buyer = normalizeHandle(o.buyer_username || "");
+        const seller = normalizeHandle(o.seller_username || "");
         return `
           <tr>
             <td>${escapeHtml(title)}</td>
             <td>${escapeHtml(getOrderAmount(o))} Pi</td>
             <td>${escapeHtml(o.status || "-")}</td>
             <td>
-              <button data-action-btn type="button" onclick="runAdminAction({ action: 'resolve_dispute_seller', target_id: '${escapeHtml(String(o.id))}', reason: 'تحرير الضمان للتاجر' })">لصالح التاجر</button>
-              <button data-action-btn class="warn" type="button" onclick="runAdminAction({ action: 'resolve_dispute_buyer', target_id: '${escapeHtml(String(o.id))}', reason: 'استرداد للمشتري' })">لصالح المشتري</button>
+              <div class="action-group">
+                ${buyer && seller ? `<button data-action-btn class="purple" type="button" onclick="openAdminDisputeChatModal('${escapeHtml(buyer)}', '${escapeHtml(seller)}')">رسائل النزاع</button>` : ""}
+                <button data-action-btn type="button" onclick="runAdminAction({ action: 'resolve_dispute_seller', target_id: '${escapeHtml(String(o.id))}', reason: 'تحرير الضمان للتاجر' })">لصالح التاجر</button>
+                <button data-action-btn class="warn" type="button" onclick="runAdminAction({ action: 'resolve_dispute_buyer', target_id: '${escapeHtml(String(o.id))}', reason: 'استرداد للمشتري' })">لصالح المشتري</button>
+              </div>
             </td>
           </tr>
         `;
@@ -903,7 +1352,7 @@
 
     $("authAdminBtn").addEventListener("click", () => authenticateAdminViaPi(true));
     $("gateAuthBtn").addEventListener("click", () => authenticateAdminViaPi(true));
-    $("refreshBtn").addEventListener("click", loadOverview);
+    $("refreshBtn").addEventListener("click", () => Promise.all([loadOverview(), loadAdminNotifications(true)]));
     window.addEventListener("DOMContentLoaded", () => {
       applyAccessState(false, "");
       authenticateAdminViaPi(false);
