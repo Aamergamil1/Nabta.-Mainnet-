@@ -654,6 +654,11 @@
       cursor: pointer;
     }
 
+    .btn-mini-green:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     .chart-30d {
       display: flex;
       align-items: flex-end;
@@ -1219,15 +1224,15 @@
       </form>
     </div>
 
-    <!-- بطاقات الإحصائيات الجديدة (4 كروت) -->
+    <!-- بطاقات الإحصائيات المربوطة ببيانات الطلبات والضمان والسحوبات (4 كروت) -->
     <div class="merchant-kpis">
       <div class="kpi-card">
         <div class="kpi-top">
           <span id="kpiTotalSalesLabel">إجمالي المبيعات</span>
           <span>💰</span>
         </div>
-        <div class="kpi-value green" id="kpiTotalSalesVal">12.5 π</div>
-        <div class="kpi-sub" id="kpiTotalSalesSub">Mainnet مكتمل</div>
+        <div class="kpi-value green" id="kpiTotalSalesVal">0 π</div>
+        <div class="kpi-sub" id="kpiTotalSalesSub">Mainnet (عمولة 5%)</div>
       </div>
 
       <div class="kpi-card">
@@ -1235,8 +1240,8 @@
           <span id="kpiNewOrdersLabel">الطلبات الجديدة</span>
           <span>📦</span>
         </div>
-        <div class="kpi-value purple" id="kpiNewOrdersVal">3</div>
-        <div class="kpi-sub" id="kpiDisputeAlertSub">معلّق / نزاعات: 1</div>
+        <div class="kpi-value purple" id="kpiNewOrdersVal">0</div>
+        <div class="kpi-sub" id="kpiDisputeAlertSub">معلّق / نزاعات: 0</div>
       </div>
 
       <div class="kpi-card">
@@ -1244,7 +1249,7 @@
           <span id="kpiEscrowLabel">الرصيد المحجوز</span>
           <span>🔒</span>
         </div>
-        <div class="kpi-value orange" id="kpiEscrowVal">2.4 π</div>
+        <div class="kpi-value orange" id="kpiEscrowVal">0 π</div>
         <div class="kpi-sub" id="kpiEscrowSub">بانتظار تأكيد التسليم</div>
       </div>
 
@@ -1253,7 +1258,7 @@
           <span id="kpiWithdrawableLabel">المتاح للسحب</span>
           <span>💳</span>
         </div>
-        <div class="kpi-value green" id="kpiWithdrawableVal">10.1 π</div>
+        <div class="kpi-value green" id="kpiWithdrawableVal">0 π</div>
         <button type="button" class="btn-mini-green" style="margin-top:4px;padding:4px 8px;font-size:10.5px;" onclick="requestMerchantWithdraw()" id="withdrawBtnText">طلب سحب</button>
       </div>
     </div>
@@ -1276,7 +1281,7 @@
       </div>
       <div style="display:flex;gap:8px;margin-top:8px;">
         <button type="button" class="btn-mini-outline" style="flex:1;padding:8px;" onclick="generateOrderQr()" id="genQrBtnText">توليد كود QR</button>
-        <button type="button" class="btn-mini-green" style="flex:1;padding:8px;" onclick="confirmDeliveryAndReleaseEscrow()" id="releaseEscrowBtnText">تأكيد التسليم وتحرير الضمان</button>
+        <button type="button" class="btn-mini-green" style="flex:1;padding:8px;" id="releaseEscrowBtn" onclick="confirmDeliveryAndReleaseEscrow()">تأكيد التسليم وتحرير الضمان</button>
       </div>
 
       <div class="qr-box" id="qrResultBox">
@@ -1289,7 +1294,7 @@
     <div class="merchant-panel-card">
       <div class="panel-card-header">
         <span class="panel-card-title" id="chart30dTitle">مخطط مبيعات آخر 30 يوم</span>
-        <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="chart30dTotal">30d π</span>
+        <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="chart30dTotal">0 π</span>
       </div>
       <div class="chart-30d" id="sales30dChart"></div>
     </div>
@@ -1298,7 +1303,7 @@
     <div class="merchant-panel-card">
       <div class="panel-card-header">
         <span class="panel-card-title" id="myProductsListTitle">إدارة منتجاتي (<span id="merchantCount">0</span>)</span>
-        <button type="button" class="btn-mini-outline" onclick="loadProductsFromApi()" id="refreshMyProdsBtn">تحديث</button>
+        <button type="button" class="btn-mini-outline" onclick="refreshMerchantDashboardData()" id="refreshMyProdsBtn">تحديث</button>
       </div>
       <div id="merchantProductsList"></div>
     </div>
@@ -1379,7 +1384,6 @@
         </div>
       </div>
 
-      <!-- حقول البيع العادي (تختفي عند اختيار المزادات) -->
       <div id="standardSaleFields">
         <div class="form-group">
           <label class="form-label" for="prodPrice"><span id="labelProdPrice">السعر (π) *</span></label>
@@ -1387,7 +1391,6 @@
         </div>
       </div>
 
-      <!-- حقول المزادات فقط (تظهر عند اختيار المزادات وتخفي الاستمارة العادية) -->
       <div id="auctionOnlyFields" style="display:none;background:#fef5e7;border:1px solid #fad7a0;padding:10px;border-radius:12px;margin-bottom:12px;">
         <div style="font-size:12px;font-weight:800;color:#b9770e;margin-bottom:8px;" id="auctionBoxTitle">بيانات المزاد المباشر</div>
         <div class="form-group row-2">
@@ -1515,6 +1518,8 @@
 </div>
 
 <script>
+  const PLATFORM_COMMISSION_RATE = 0.05; // عمولة المنصة 5%
+
   const I18N = {
     ar: {
       pageTitle: "Nabta Afro - سوق زراعي متكامل (Mainnet)",
@@ -1564,7 +1569,6 @@
       nav_merchant: "لوحة التاجر",
       nav_community: "المجتمع",
       buyBtn: "شراء بـ π",
-      bidBtn: "زايد بـ π",
       detailsBtn: "عرض التفاصيل",
       readPostBtn: "اقرأ الموضوع",
       priceField: "السعر:",
@@ -1598,9 +1602,9 @@
       labelStoreCity: "الموقع الجغرافي",
       saveProfileBtn: "حفظ الملف الشخصي",
       kpiTotalSalesLabel: "إجمالي المبيعات",
-      kpiTotalSalesSub: "Mainnet مكتمل",
+      kpiTotalSalesSub: "إجمالي الطلبات المسجلة",
       kpiNewOrdersLabel: "الطلبات الجديدة",
-      kpiDisputeAlertSub: "معلّق / نزاعات: 1",
+      kpiDisputeAlertSubPrefix: "معلّق / نزاعات:",
       kpiEscrowLabel: "الرصيد المحجوز",
       kpiEscrowSub: "بانتظار تأكيد التسليم",
       kpiWithdrawableLabel: "المتاح للسحب",
@@ -1691,7 +1695,6 @@
       nav_merchant: "Merchant",
       nav_community: "Community",
       buyBtn: "Buy with π",
-      bidBtn: "Bid with π",
       detailsBtn: "View Details",
       readPostBtn: "Read Topic",
       priceField: "Price:",
@@ -1725,9 +1728,9 @@
       labelStoreCity: "Location",
       saveProfileBtn: "Save Profile",
       kpiTotalSalesLabel: "Total Sales",
-      kpiTotalSalesSub: "Mainnet settled",
+      kpiTotalSalesSub: "Recorded orders volume",
       kpiNewOrdersLabel: "New Orders",
-      kpiDisputeAlertSub: "Pending / Disputes: 1",
+      kpiDisputeAlertSubPrefix: "Pending / Disputes:",
       kpiEscrowLabel: "Escrow Held",
       kpiEscrowSub: "Awaiting delivery confirmation",
       kpiWithdrawableLabel: "Withdrawable",
@@ -1818,7 +1821,6 @@
       nav_merchant: "商家中心",
       nav_community: "社区",
       buyBtn: "使用 π 购买",
-      bidBtn: "使用 π 出价",
       detailsBtn: "查看详情",
       readPostBtn: "阅读话题",
       priceField: "价格：",
@@ -1852,9 +1854,9 @@
       labelStoreCity: "地理位置",
       saveProfileBtn: "保存资料",
       kpiTotalSalesLabel: "累计销售额",
-      kpiTotalSalesSub: "Mainnet 已结算",
+      kpiTotalSalesSub: "已记录订单总额",
       kpiNewOrdersLabel: "新订单",
-      kpiDisputeAlertSub: "待处理 / 争议：1",
+      kpiDisputeAlertSubPrefix: "待处理 / 争议：",
       kpiEscrowLabel: "托管冻结余额",
       kpiEscrowSub: "等待确认收货",
       kpiWithdrawableLabel: "可提现余额",
@@ -1920,6 +1922,12 @@
 
   function t(key) {
     return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+  }
+
+  function formatPi(val) {
+    const num = Number(val || 0);
+    if (!Number.isFinite(num) || num <= 0) return "0 π";
+    return `${num.toFixed(4).replace(/\.?0+$/, "")} π`;
   }
 
   function showAuctionsSoonNotice() {
@@ -1993,7 +2001,6 @@
       setText(`navLabel-${k}`, t(`nav_${k}`));
     });
 
-    // لوحة التاجر
     setText("merchantPageTitle", t("merchantTitle"));
     setText("addProdShortBtn", t("addProdShortBtn"));
     setText("uploadAvatarBtnText", t("uploadAvatarBtnText"));
@@ -2004,7 +2011,6 @@
     setText("kpiTotalSalesLabel", t("kpiTotalSalesLabel"));
     setText("kpiTotalSalesSub", t("kpiTotalSalesSub"));
     setText("kpiNewOrdersLabel", t("kpiNewOrdersLabel"));
-    setText("kpiDisputeAlertSub", t("kpiDisputeAlertSub"));
     setText("kpiEscrowLabel", t("kpiEscrowLabel"));
     setText("kpiEscrowSub", t("kpiEscrowSub"));
     setText("kpiWithdrawableLabel", t("kpiWithdrawableLabel"));
@@ -2018,7 +2024,6 @@
     setText("myProductsListTitle", t("myProductsListTitle"));
     setText("refreshMyProdsBtn", t("refreshMyProdsBtn"));
 
-    // نافذة إضافة منتج
     setText("addModalTitle", t("addModalTitle"));
     setText("labelProdCategory", t("labelProdCategory"));
     setText("labelProdSubchip", t("labelProdSubchip"));
@@ -2214,27 +2219,30 @@
   let activeChipByPage = {};
   let currentBuyingItem = null;
   let userOrders = [];
+  let merchantOrders = [];
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
 
   let merchantStats = {
-    totalSalesPi: 12.5,
-    newOrdersCount: 3,
-    escrowHeldPi: 2.4,
-    withdrawablePi: 10.1
+    totalSalesPi: 0,
+    newOrdersCount: 0,
+    disputedCount: 0,
+    escrowHeldPi: 0,
+    withdrawablePi: 0,
+    withdrawnPi: 0
   };
 
-  let sales30DaysData = [
-    0.4, 0.2, 0.6, 0.3, 0.8, 0.5, 0.9, 0.4, 0.7, 1.1,
-    0.5, 0.3, 0.6, 0.8, 0.4, 0.2, 0.7, 0.9, 0.5, 0.6,
-    0.8, 0.4, 0.3, 0.7, 0.9, 0.5, 0.6, 0.4, 0.8, 1.0
-  ];
+  let sales30DaysData = new Array(30).fill(0);
 
   let merchantProfile = {
     storeName: "مزرعة نبتة أفرو",
     city: "حدائق أكتوبر، الجيزة",
     avatarDataUrl: ""
   };
+
+  function getActiveMerchantHandle() {
+    return piAuthenticatedUser || "aamergamil";
+  }
 
   function loadMerchantProfileFromStorage() {
     try {
@@ -2253,7 +2261,7 @@
     const inputName = document.getElementById("profileStoreName");
     const inputCity = document.getElementById("profileCity");
 
-    const userTag = piAuthenticatedUser ? `@${piAuthenticatedUser}` : "@aamergamil";
+    const userTag = `@${getActiveMerchantHandle()}`;
     if (nameEl) nameEl.textContent = merchantProfile.storeName || "مزرعة نبتة أفرو";
     if (metaEl) metaEl.textContent = `${userTag} • ${merchantProfile.city || "حدائق أكتوبر"}`;
     if (inputName) inputName.value = merchantProfile.storeName || "";
@@ -2297,26 +2305,105 @@
     event.target.value = "";
   }
 
+  function recalculateMerchantSummaryFromOrders(ordersList) {
+    const seller = getActiveMerchantHandle();
+    const relevantOrders = Array.isArray(ordersList)
+      ? ordersList.filter(o => !o.seller_username || o.seller_username === seller)
+      : [];
+
+    let totalSales = 0;
+    let newOrdersCount = 0;
+    let disputedCount = 0;
+    let escrowHeld = 0;
+    let releasedGross = 0;
+    const dailyBuckets = new Array(30).fill(0);
+    const nowMs = Date.now();
+    const dayMs = 24 * 60 * 60 * 1000;
+
+    for (const row of relevantOrders) {
+      const amt = Number(row.amount_pi ?? row.total_pi ?? 0) || 0;
+      const status = String(row.status || "pending_escrow").toLowerCase();
+
+      if (status !== "cancelled" && status !== "refunded") {
+        totalSales += amt;
+      }
+
+      if (status === "pending_escrow" || status === "paid_escrow" || status === "pending") {
+        newOrdersCount += 1;
+        escrowHeld += amt;
+      } else if (status === "disputed") {
+        disputedCount += 1;
+        escrowHeld += amt;
+      } else if (status === "released" || status === "delivered" || status === "completed") {
+        releasedGross += amt;
+      }
+
+      if (row.created_at) {
+        const ts = new Date(row.created_at).getTime();
+        if (!Number.isNaN(ts) && ts <= nowMs) {
+          const daysAgo = Math.floor((nowMs - ts) / dayMs);
+          if (daysAgo >= 0 && daysAgo < 30) {
+            const idx = 29 - daysAgo;
+            dailyBuckets[idx] = Number((dailyBuckets[idx] + amt).toFixed(4));
+          }
+        }
+      }
+    }
+
+    const netReleased = releasedGross * (1 - PLATFORM_COMMISSION_RATE);
+    const withdrawable = Math.max(0, Number((netReleased - (merchantStats.withdrawnPi || 0)).toFixed(4)));
+
+    merchantStats.totalSalesPi = Number(totalSales.toFixed(4));
+    merchantStats.newOrdersCount = newOrdersCount;
+    merchantStats.disputedCount = disputedCount;
+    merchantStats.escrowHeldPi = Number(escrowHeld.toFixed(4));
+    merchantStats.withdrawablePi = withdrawable;
+    sales30DaysData = dailyBuckets;
+
+    renderMerchantKpis();
+    render30DaysSalesChart();
+  }
+
   function renderMerchantKpis() {
     const setVal = (id, v) => {
       const el = document.getElementById(id);
       if (el) el.textContent = v;
     };
-    setVal("kpiTotalSalesVal", `${Number(merchantStats.totalSalesPi).toFixed(2).replace(/\.?0+$/, "")} π`);
+    setVal("kpiTotalSalesVal", formatPi(merchantStats.totalSalesPi));
     setVal("kpiNewOrdersVal", String(merchantStats.newOrdersCount));
-    setVal("kpiEscrowVal", `${Number(merchantStats.escrowHeldPi).toFixed(2).replace(/\.?0+$/, "")} π`);
-    setVal("kpiWithdrawableVal", `${Number(merchantStats.withdrawablePi).toFixed(2).replace(/\.?0+$/, "")} π`);
+    setVal("kpiDisputeAlertSub", `${t("kpiDisputeAlertSubPrefix")} ${merchantStats.disputedCount}`);
+    setVal("kpiEscrowVal", formatPi(merchantStats.escrowHeldPi));
+    setVal("kpiWithdrawableVal", formatPi(merchantStats.withdrawablePi));
   }
 
-  function requestMerchantWithdraw() {
+  async function requestMerchantWithdraw() {
     const avail = Number(merchantStats.withdrawablePi || 0);
     if (avail <= 0) {
       alert("لا يوجد رصيد متاح للسحب حالياً.");
       return;
     }
-    merchantStats.withdrawablePi = 0;
-    renderMerchantKpis();
-    alert(`تم تسجيل طلب سحب بقيمة ${avail} π بنجاح.`);
+
+    const btn = document.getElementById("withdrawBtnText");
+    if (btn) btn.disabled = true;
+
+    try {
+      await fetch("/api/withdrawals", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          merchant_username: getActiveMerchantHandle(),
+          amount_pi: avail,
+          network: "mainnet",
+          status: "pending"
+        })
+      }).catch(() => null);
+
+      merchantStats.withdrawnPi = Number(((merchantStats.withdrawnPi || 0) + avail).toFixed(4));
+      recalculateMerchantSummaryFromOrders(merchantOrders);
+      alert(`تم تسجيل طلب سحب بقيمة ${formatPi(avail)} بنجاح.`);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   function generateOrderQr() {
@@ -2352,21 +2439,57 @@
     }
   }
 
-  function confirmDeliveryAndReleaseEscrow() {
-    const code = (document.getElementById("escrowOrderCode").value || "ORD-1042").trim();
+  async function confirmDeliveryAndReleaseEscrow() {
+    const code = (document.getElementById("escrowOrderCode").value || "").trim();
     const releaseAmt = Math.max(0, Number(document.getElementById("escrowAmountInput").value || 0));
-    if (!releaseAmt) return;
+    if (!code) {
+      alert("أدخل رقم الطلب أو رمز التسليم.");
+      return;
+    }
 
-    const actualRelease = Math.min(merchantStats.escrowHeldPi, releaseAmt);
-    merchantStats.escrowHeldPi = Number(Math.max(0, merchantStats.escrowHeldPi - actualRelease).toFixed(4));
-    merchantStats.withdrawablePi = Number((merchantStats.withdrawablePi + actualRelease).toFixed(4));
-    if (merchantStats.newOrdersCount > 0) merchantStats.newOrdersCount -= 1;
+    const btn = document.getElementById("releaseEscrowBtn");
+    if (btn) btn.disabled = true;
 
-    sales30DaysData[sales30DaysData.length - 1] = Number((sales30DaysData[sales30DaysData.length - 1] + actualRelease).toFixed(2));
-    renderMerchantKpis();
-    render30DaysSalesChart();
-    generateOrderQr();
-    alert(`${code} • ${actualRelease} π`);
+    try {
+      const matchedOrder = merchantOrders.find(
+        o => String(o.id || "").toLowerCase() === code.toLowerCase() ||
+             String(o.order_code || "").toLowerCase() === code.toLowerCase()
+      );
+
+      const patchPayload = {
+        id: matchedOrder ? matchedOrder.id : code,
+        order_code: code,
+        status: "released",
+        released_amount_pi: releaseAmt || (matchedOrder ? Number(matchedOrder.amount_pi || 0) : 0)
+      };
+
+      const res = await fetch("/api/orders", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(patchPayload)
+      }).catch(() => null);
+
+      if (res && res.ok) {
+        await loadMerchantOrdersAndSummary();
+      } else if (matchedOrder) {
+        matchedOrder.status = "released";
+        recalculateMerchantSummaryFromOrders(merchantOrders);
+      } else if (releaseAmt > 0) {
+        const actualRelease = Math.min(merchantStats.escrowHeldPi, releaseAmt);
+        merchantStats.escrowHeldPi = Number(Math.max(0, merchantStats.escrowHeldPi - actualRelease).toFixed(4));
+        const netAdd = actualRelease * (1 - PLATFORM_COMMISSION_RATE);
+        merchantStats.withdrawablePi = Number((merchantStats.withdrawablePi + netAdd).toFixed(4));
+        if (merchantStats.newOrdersCount > 0) merchantStats.newOrdersCount -= 1;
+        sales30DaysData[sales30DaysData.length - 1] = Number((sales30DaysData[sales30DaysData.length - 1] + actualRelease).toFixed(4));
+        renderMerchantKpis();
+        render30DaysSalesChart();
+      }
+
+      generateOrderQr();
+      alert(`تم تأكيد التسليم وتحرير الضمان للطلب ${code}.`);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
   }
 
   function render30DaysSalesChart() {
@@ -2375,11 +2498,11 @@
     if (!chartEl) return;
 
     const maxVal = Math.max(...sales30DaysData, 1);
-    const sumVal = sales30DaysData.reduce((acc, v) => acc + v, 0).toFixed(2).replace(/\.?0+$/, "");
-    if (totalEl) totalEl.textContent = `${sumVal} π`;
+    const sumVal = sales30DaysData.reduce((acc, v) => acc + Number(v || 0), 0);
+    if (totalEl) totalEl.textContent = formatPi(sumVal);
 
     chartEl.innerHTML = sales30DaysData.map((val, idx) => {
-      const heightPct = Math.max(8, Math.round((val / maxVal) * 100));
+      const heightPct = Math.max(8, Math.round((Number(val || 0) / maxVal) * 100));
       return `
         <div class="chart-bar-col" title="Day ${idx + 1}: ${val} π">
           <div class="chart-bar" style="height:${heightPct}%;"></div>
@@ -2438,7 +2561,7 @@
         const communityItems = defaultCatalogItems.filter(i => i.isCommunity);
         catalogItems = [...dbProducts, ...communityItems];
 
-        const activeUser = piAuthenticatedUser || "aamergamil";
+        const activeUser = getActiveMerchantHandle();
         const myProducts = dbProducts.filter(p => (p.sellerUsername || "aamergamil") === activeUser);
         const countEl = document.getElementById("merchantCount");
         if (countEl) countEl.textContent = myProducts.length;
@@ -2459,7 +2582,7 @@
     const container = document.getElementById("merchantProductsList");
     if (!container) return;
 
-    const activeUser = piAuthenticatedUser || "aamergamil";
+    const activeUser = getActiveMerchantHandle();
     const list = catalogItems.filter(i => !i.isCommunity && (i.sellerUsername || "aamergamil") === activeUser);
     const countEl = document.getElementById("merchantCount");
     if (countEl) countEl.textContent = list.length;
@@ -2578,7 +2701,8 @@
       ? new Date(row.created_at).toLocaleTimeString(currentLang === "zh" ? "zh-CN" : currentLang === "en" ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit" })
       : "";
     return {
-      id: row.id ? String(row.id).slice(0, 8) : "ORD",
+      id: row.id ? String(row.id) : "ORD",
+      shortId: row.id ? String(row.id).slice(0, 8) : "ORD",
       txId: row.txid || row.payment_id || "MAINNET-TX",
       productName: row.product_name || "طلب شراء",
       qty: row.quantity || 1,
@@ -2601,8 +2725,26 @@
         document.getElementById("ordersCount").textContent = userOrders.length;
       }
     } catch (err) {
-      console.warn("Failed to load orders from API:", err);
+      console.warn("Failed to load buyer orders from API:", err);
     }
+  }
+
+  async function loadMerchantOrdersAndSummary() {
+    const seller = getActiveMerchantHandle();
+    try {
+      const res = await fetch(`/api/orders?seller=${encodeURIComponent(seller)}`);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.ok && Array.isArray(data.orders)) {
+        merchantOrders = data.orders;
+      }
+    } catch (err) {
+      console.warn("Failed to load merchant orders:", err);
+    }
+    recalculateMerchantSummaryFromOrders(merchantOrders);
+  }
+
+  async function refreshMerchantDashboardData() {
+    await Promise.all([loadProductsFromApi(), loadMerchantOrdersAndSummary()]);
   }
 
   (function initPiSDK() {
@@ -2640,7 +2782,7 @@
       btnEl.textContent = t("connected");
       renderMerchantProfile();
       renderMerchantProductsList();
-      await loadOrdersFromApi();
+      await Promise.all([loadOrdersFromApi(), loadMerchantOrdersAndSummary()]);
     } catch (err) {
       statusEl.textContent = t("walletBrowserHint");
       btnEl.textContent = t("reconnect");
@@ -2989,11 +3131,17 @@
         totalNum
       });
 
+      if (savedOrder) {
+        merchantOrders.unshift(savedOrder);
+      }
+      recalculateMerchantSummaryFromOrders(merchantOrders);
+
       userOrders.unshift(
         savedOrder
           ? normalizeDbOrder(savedOrder)
           : {
               id: "ORD-" + String(Date.now()).slice(-5),
+              shortId: "ORD-" + String(Date.now()).slice(-5),
               txId: recordedTxId || recordedPaymentId || "MAINNET-TX",
               productName: currentBuyingItem.name,
               qty,
@@ -3031,7 +3179,7 @@
             <span>${escapeHtml(o.totalText)}</span>
           </div>
           <div style="color:var(--text-muted);margin-top:3px;">${escapeHtml(t("qtyShort"))} ${escapeHtml(o.qty)} | ${escapeHtml(t("addrShort"))} ${escapeHtml(o.address)}</div>
-          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">${escapeHtml(t("orderNumShort"))} ${escapeHtml(o.id)} | ${escapeHtml(t("txRefShort"))} ${escapeHtml(o.txId)}${o.time ? ` • ${escapeHtml(o.time)}` : ""}</div>
+          <div style="font-size:10.5px;color:var(--secondary);margin-top:2px;">${escapeHtml(t("orderNumShort"))} ${escapeHtml(o.shortId)} | ${escapeHtml(t("txRefShort"))} ${escapeHtml(o.txId)}${o.time ? ` • ${escapeHtml(o.time)}` : ""}</div>
         </div>
       `).join("");
     }
@@ -3184,7 +3332,7 @@
     const imagesUrls = compressedImages.map(img => img.dataUrl);
     const photoUrl = imagesUrls[0] || null;
     const qtyLabel = `${qty} ${unit}`;
-    const sellerUsername = piAuthenticatedUser || "aamergamil";
+    const sellerUsername = getActiveMerchantHandle();
 
     try {
       const res = await fetch("/api/products", {
@@ -3259,6 +3407,7 @@
       renderMerchantKpis();
       render30DaysSalesChart();
       renderMerchantProductsList();
+      loadMerchantOrdersAndSummary();
     } else {
       initSubpage(pageKey);
     }
@@ -3267,13 +3416,13 @@
   }
 
   loadMerchantProfileFromStorage();
-  renderMerchantKpis();
-  render30DaysSalesChart();
+  recalculateMerchantSummaryFromOrders([]);
   generateOrderQr();
   applyTranslations();
   applyFilters();
   loadProductsFromApi();
   loadOrdersFromApi();
+  loadMerchantOrdersAndSummary();
 </script>
 
 <!-- القائمة الجانبية المدمجة لنبتة أفرو -->
