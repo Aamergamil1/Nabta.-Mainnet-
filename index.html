@@ -1,169 +1,211 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Nabta Afro - سوق زراعي متكامل (Mainnet)</title>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <!-- Pi Network SDK -->
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
-      --primary: #8E44AD;
-      --primary-dark: #6F3C9B;
-      --secondary: #27ae60;
-      --secondary-dark: #1e8449;
-      --bg-light: #F8F9FA;
+      --primary: #6F3C9B;
+      --primary-dark: #542B78;
+      --secondary: #27AE60;
+      --secondary-dark: #1E8449;
+      --bg-color: #F4F5F7;
       --card-bg: #FFFFFF;
       --text-main: #2C3E50;
       --text-muted: #7F8C8D;
-      --chip-inactive: #E6E6FA;
-      --danger: #e74c3c;
-      --warning: #e67e22;
-      --border-color: #e6e8ec;
+      --border-color: #E0E4E8;
+      --danger: #E74C3C;
+      --warning: #F39C12;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: 'Cairo', sans-serif;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
     body {
-      background-color: #e9ecef;
+      background-color: var(--bg-color);
+      color: var(--text-main);
       display: flex;
       justify-content: center;
       min-height: 100vh;
+      padding-bottom: 76px;
+    }
+
+    body[dir="ltr"] {
+      text-align: left;
+    }
+
+    body[dir="rtl"] {
+      text-align: right;
     }
 
     .app-container {
       width: 100%;
       max-width: 440px;
-      background-color: var(--bg-light);
+      background-color: var(--bg-color);
       min-height: 100vh;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
       position: relative;
-      padding-bottom: 92px;
-      box-shadow: 0 0 25px rgba(0, 0, 0, 0.12);
       overflow-x: hidden;
     }
 
-    /* 1. الهيكل العلوي */
     .top-header {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
       position: sticky;
       top: 0;
       z-index: 100;
-      background-color: var(--primary);
-      color: #FFFFFF;
-      padding: 14px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 2px 10px rgba(142, 68, 173, 0.25);
+      box-shadow: 0 2px 8px rgba(111, 60, 155, 0.25);
     }
 
-    .top-header .logo {
-      font-size: 20px;
+    .logo {
+      font-size: 19px;
       font-weight: 800;
       letter-spacing: 0.4px;
+      cursor: pointer;
+    }
+
+    .header-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .notif-header-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 16px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      position: relative;
+    }
+
+    .notif-badge-pill {
+      background: var(--danger);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 1px 6px;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 17px;
+      text-align: center;
+    }
+
+    .notif-badge-pill.zero {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
+
+    .orders-badge {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 16px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
     }
 
     .back-btn {
-      position: absolute;
-      inset-inline-start: 14px;
-      background: rgba(255, 255, 255, 0.2);
-      border: none;
+      background: rgba(255, 255, 255, 0.18);
       color: #FFFFFF;
-      padding: 5px 11px;
-      border-radius: 20px;
+      border: none;
+      border-radius: 10px;
+      padding: 5px 10px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
       display: none;
-      z-index: 2;
-    }
-
-    .orders-badge {
-      position: absolute;
-      inset-inline-end: 14px;
-      background: rgba(255, 255, 255, 0.2);
-      color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
-      border-radius: 16px;
-      padding: 4px 10px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
     }
 
     .pi-wallet-bar {
-      background: #eafaf1;
-      border-bottom: 1px solid #c8ebd6;
-      padding: 8px 14px;
+      background: #1B2631;
+      color: #FFFFFF;
+      padding: 7px 16px;
+      font-size: 11.5px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      color: var(--secondary-dark);
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .pi-wallet-actions {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-shrink: 0;
     }
 
     .lang-select {
-      background: #ffffff;
-      color: var(--text-main);
-      border: 1px solid #b7e4c7;
-      border-radius: 10px;
+      background: #2C3E50;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
       padding: 3px 6px;
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
       outline: none;
     }
 
     .pi-connect-btn {
       background: var(--secondary);
-      color: #fff;
+      color: #FFFFFF;
       border: none;
-      border-radius: 12px;
-      padding: 4px 10px;
+      border-radius: 8px;
+      padding: 4px 9px;
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 700;
       cursor: pointer;
-      white-space: nowrap;
     }
 
-    /* بانر دعوة النشر الرئيسية */
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
     .publish-cta-banner {
-      margin: 10px 16px 2px;
-      background: linear-gradient(135deg, #14532d, #27ae60);
+      margin: 12px 16px 4px;
+      background: linear-gradient(135deg, #14532d, #1e8449);
       color: #ffffff;
-      border-radius: 15px;
-      padding: 11px 13px;
+      border-radius: 16px;
+      padding: 12px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      box-shadow: 0 4px 12px rgba(39, 174, 96, 0.24);
+      box-shadow: 0 4px 12px rgba(30, 132, 73, 0.22);
     }
 
     .publish-cta-title {
       font-size: 13px;
       font-weight: 800;
-      line-height: 1.25;
+      margin-bottom: 2px;
     }
 
     .publish-cta-sub {
       font-size: 10.5px;
       opacity: 0.92;
-      margin-top: 2px;
     }
 
     .publish-cta-btn {
@@ -171,85 +213,76 @@
       color: #14532d;
       border: none;
       border-radius: 11px;
-      padding: 7px 12px;
-      font-size: 11.5px;
+      padding: 8px 12px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
-      flex-shrink: 0;
     }
 
-    /* شريط البحث والفلترة */
     .search-wrapper {
+      padding: 10px 16px 6px;
       display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 12px 16px 8px;
+      gap: 8px;
     }
 
     .search-box {
       flex: 1;
+      background-color: var(--card-bg);
+      border-radius: 24px;
+      padding: 9px 14px;
       display: flex;
       align-items: center;
-      background: #FFFFFF;
-      border-radius: 25px;
-      padding: 9px 14px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      border: 1px solid #ececec;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid transparent;
     }
 
-    .search-box span {
-      margin-inline-end: 8px;
-      font-size: 16px;
+    .search-box:focus-within {
+      border-color: var(--primary);
     }
 
     .search-box input {
       border: none;
       outline: none;
-      width: 100%;
-      font-size: 13px;
-      color: var(--text-main);
       background: transparent;
+      width: 100%;
+      font-size: 13.5px;
+      color: var(--text-main);
     }
 
     .filter-btn {
       width: 42px;
       height: 42px;
       border-radius: 50%;
-      background-color: var(--primary);
-      color: #FFFFFF;
-      border: none;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
-      box-shadow: 0 3px 8px rgba(142, 68, 173, 0.3);
-      transition: transform 0.2s;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      color: var(--text-main);
       flex-shrink: 0;
     }
 
-    .filter-btn:active {
-      transform: scale(0.92);
-    }
-
-    /* لوحة التصفية المتقدمة المنسدلة */
     .filter-panel {
       display: none;
-      background: #FFFFFF;
-      margin: 6px 16px 12px;
-      padding: 14px;
+      background-color: var(--card-bg);
+      margin: 6px 16px 10px;
+      padding: 12px 14px;
       border-radius: 16px;
-      border: 1px solid #e2d4ec;
-      box-shadow: 0 4px 14px rgba(142, 68, 173, 0.1);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+      border: 1px solid var(--border-color);
     }
 
     .filter-panel.open {
       display: block;
-      animation: fadeIn 0.2s ease;
     }
 
     .filter-panel-title {
-      font-size: 13.5px;
+      font-size: 13px;
       font-weight: 800;
       color: var(--primary);
       margin-bottom: 10px;
@@ -261,8 +294,8 @@
     .filter-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
+      gap: 8px;
+      margin-bottom: 8px;
     }
 
     .filter-actions {
@@ -273,45 +306,42 @@
 
     .btn-apply-filter {
       flex: 1;
-      background: var(--primary);
+      background-color: var(--primary);
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 8px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-reset-filter {
-      background: #f1f3f5;
-      color: var(--text-main);
-      border: none;
-      border-radius: 10px;
-      padding: 8px 12px;
+      padding: 7px;
       font-size: 12px;
       font-weight: 700;
       cursor: pointer;
     }
 
-    /* 2. فئات التصفح الرئيسية */
+    .btn-reset-filter {
+      background-color: #ecf0f1;
+      color: var(--text-main);
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .section-title {
-      font-size: 16px;
+      padding: 10px 16px 6px;
+      font-size: 15px;
       font-weight: 800;
       color: var(--text-main);
-      padding: 10px 16px 8px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      justify-content: space-between;
     }
 
     .categories-strip {
       display: flex;
-      gap: 12px;
       overflow-x: auto;
-      padding: 8px 20px 12px;
-      scroll-padding-inline: 20px;
+      gap: 12px;
+      padding: 8px 16px 14px;
       scrollbar-width: none;
     }
 
@@ -320,220 +350,81 @@
     }
 
     .category-item {
-      flex: 0 0 74px;
       display: flex;
       flex-direction: column;
       align-items: center;
+      min-width: 68px;
       cursor: pointer;
-      transition: transform 0.25s ease;
-      user-select: none;
       position: relative;
     }
 
-    .category-item:hover, .category-item:active {
-      transform: translateY(-4px);
-    }
-
     .category-circle {
-      width: 64px;
-      height: 64px;
+      width: 58px;
+      height: 58px;
       border-radius: 50%;
-      background: linear-gradient(135deg, #8E44AD, #6F3C9B);
-      color: #FFFFFF;
+      background-color: var(--card-bg);
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 12px rgba(111, 60, 155, 0.28);
-      padding: 6px;
-      text-align: center;
-      border: 2.5px solid transparent;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+      margin-bottom: 6px;
+      border: 2px solid transparent;
     }
 
     .category-item.selected .category-circle {
       border-color: var(--secondary);
-      box-shadow: 0 0 0 3px rgba(39, 174, 96, 0.25);
+      background-color: #eafaf1;
     }
 
     .category-icon {
-      font-size: 23px;
-      line-height: 1.1;
+      font-size: 26px;
     }
 
     .category-label {
-      margin-top: 6px;
       font-size: 11.5px;
       font-weight: 700;
       color: var(--text-main);
       text-align: center;
-      white-space: nowrap;
     }
 
     .soon-tag {
-      font-size: 9px;
+      position: absolute;
+      top: -2px;
+      inset-inline-end: 2px;
+      background-color: var(--warning);
+      color: #FFFFFF;
+      font-size: 8.5px;
       font-weight: 800;
-      background: #fef5e7;
-      color: #b9770e;
-      border: 1px solid #fad7a0;
-      border-radius: 999px;
-      padding: 0 6px;
-      margin-top: 2px;
+      padding: 2px 5px;
+      border-radius: 8px;
     }
 
-    .category-item.selected .category-label {
-      color: var(--primary);
-      font-weight: 800;
-    }
-
-    /* شبكة المنتجات في صفين */
-    .products-two-col-grid,
-    .subpage-grid {
+    .products-two-col-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
       gap: 12px;
-      padding: 0 16px 20px;
-    }
-
-    .product-card {
-      background: var(--card-bg);
-      border-radius: 16px;
-      overflow: hidden;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.06);
-      display: flex;
-      flex-direction: column;
-      border: 1px solid #f0f0f0;
-    }
-
-    .product-img {
-      width: 100%;
-      height: 122px;
-      background: linear-gradient(135deg, #eafaf1, #f5eef8);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 46px;
-      overflow: hidden;
-    }
-
-    .product-img img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .product-info {
-      padding: 10px 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      flex: 1;
-    }
-
-    .product-name {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-main);
-      line-height: 1.3;
-    }
-
-    .product-meta-line {
-      font-size: 10.5px;
-      color: var(--text-muted);
-      line-height: 1.35;
-    }
-
-    .product-price {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--secondary);
-    }
-
-    .card-actions {
-      margin-top: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      padding-top: 4px;
-    }
-
-    .btn-buy {
-      background-color: var(--secondary);
-      color: #FFFFFF;
-      border: none;
-      border-radius: 10px;
-      padding: 7px 10px;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: center;
-      transition: background-color 0.2s, transform 0.1s;
-    }
-
-    .btn-buy:hover:not(:disabled) {
-      background-color: var(--secondary-dark);
-    }
-
-    .btn-buy:active:not(:disabled) {
-      transform: scale(0.97);
-    }
-
-    .btn-buy:disabled {
-      opacity: 0.65;
-      cursor: not-allowed;
-    }
-
-    .btn-details {
-      background-color: var(--primary);
-      color: #FFFFFF;
-      border: none;
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-size: 11.5px;
-      font-weight: 700;
-      cursor: pointer;
-      text-align: center;
-      transition: opacity 0.2s;
-    }
-
-    .btn-details:hover {
-      opacity: 0.9;
-    }
-
-    /* الصفحات الفرعية */
-    .page {
-      display: none;
-      animation: fadeIn 0.25s ease;
-    }
-
-    .page.active {
-      display: block;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+      padding: 4px 16px 16px;
     }
 
     .subpage-header {
-      padding: 16px 16px 8px;
+      padding: 14px 16px 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
     }
 
     .subpage-title {
-      font-size: 19px;
+      font-size: 17px;
       font-weight: 800;
       color: var(--primary);
     }
 
-    /* شريط الشيبس */
     .chips-bar {
       display: flex;
-      gap: 8px;
       overflow-x: auto;
-      padding: 8px 16px 14px;
+      gap: 8px;
+      padding: 6px 16px 12px;
       scrollbar-width: none;
     }
 
@@ -542,34 +433,124 @@
     }
 
     .chip {
-      flex: 0 0 auto;
-      padding: 7px 15px;
-      border-radius: 20px;
-      font-size: 12.5px;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1.5px solid transparent;
-      background-color: var(--chip-inactive);
+      background-color: var(--card-bg);
       color: var(--text-main);
-      transition: all 0.2s ease;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
     }
 
     .chip.active {
-      background-color: #FFFFFF;
-      color: var(--primary);
+      background-color: var(--primary);
+      color: #FFFFFF;
       border-color: var(--primary);
-      box-shadow: 0 2px 8px rgba(142, 68, 173, 0.2);
+    }
+
+    .subpage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 4px 16px 16px;
+    }
+
+    .product-card {
+      background-color: var(--card-bg);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #ECEFF2;
+    }
+
+    .product-img {
+      height: 112px;
+      background: linear-gradient(135deg, #f5eef8, #eafaf1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      overflow: hidden;
+    }
+
+    .product-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .product-info {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .product-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 3px;
+      line-height: 1.35;
+    }
+
+    .product-meta-line {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .product-price {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--secondary);
+      margin-bottom: 8px;
     }
 
     .community-meta {
       font-size: 11px;
-      color: var(--text-muted);
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 8px;
     }
 
-    /* بوابة التاجر */
+    .card-actions {
+      display: flex;
+      gap: 5px;
+      margin-top: auto;
+    }
+
+    .btn-buy {
+      flex: 1;
+      background-color: var(--secondary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-details {
+      flex: 1;
+      background-color: #F4ECF7;
+      color: var(--primary);
+      border: none;
+      border-radius: 9px;
+      padding: 6px 4px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .merchant-locked-card {
       background: var(--card-bg);
-      margin: 14px 16px;
+      margin: 18px 16px;
       padding: 20px 16px;
       border-radius: 18px;
       border: 1px solid var(--border-color);
@@ -577,7 +558,6 @@
       box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
     }
 
-    /* لوحة التاجر للمعتمدين */
     .merchant-kpis {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -796,7 +776,6 @@
     .btn-toggle-sm { background: #fef5e7; color: #b9770e; }
     .btn-del-sm { background: #fdedec; color: #c0392b; }
 
-    /* الزر العائم لإضافة منتج جديد (للتاجر المعتمد فقط) */
     .fab-add-btn {
       position: fixed;
       bottom: 76px;
@@ -998,7 +977,6 @@
       margin-bottom: 6px;
     }
 
-    /* النوافذ المنبثقة */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -1022,6 +1000,62 @@
       padding: 16px;
       max-height: 88vh;
       overflow-y: auto;
+    }
+
+    .welcome-modal-card {
+      background: linear-gradient(145deg, #14532d 0%, #27ae60 48%, #6F3C9B 100%);
+      color: #ffffff;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 16px 38px rgba(20, 83, 45, 0.38);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      text-align: center;
+    }
+
+    .welcome-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .welcome-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .welcome-text {
+      background: rgba(15, 23, 42, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      padding: 13px 12px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #f8fafc;
+      margin-bottom: 16px;
+      text-align: start;
+    }
+
+    .welcome-cta-btn {
+      width: 100%;
+      background: #ffffff;
+      color: #14532d;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
     }
 
     .modal-header {
@@ -1058,7 +1092,20 @@
       border: 1px solid #ececec;
     }
 
-    /* شريط التنقل السفلي الثابت */
+    .user-notif-item {
+      background: #f8f9fa;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .user-notif-item.unread {
+      border-color: var(--secondary);
+      background: #eafaf1;
+    }
+
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1097,14 +1144,18 @@
 <body>
 
 <div class="app-container">
-  <!-- 1. الهيكل العلوي الثابت -->
   <header class="top-header">
     <button class="back-btn" id="backBtn" onclick="navigateTo('home')">← عودة</button>
     <div class="logo">Nabta Afro</div>
-    <button class="orders-badge" id="ordersBadgeBtn" onclick="openOrdersModal()">🧾 <span id="ordersLabelText">طلباتي</span> (<span id="ordersCount">0</span>)</button>
+    <div class="header-right-actions">
+      <button class="notif-header-btn" id="userNotifBellBtn" type="button" onclick="openUserNotificationsModal()" title="الإشعارات">
+        <span>🔔</span>
+        <span class="notif-badge-pill zero" id="userNotifCount">0</span>
+      </button>
+      <button class="orders-badge" id="ordersBadgeBtn" onclick="openOrdersModal()">🧾 <span id="ordersLabelText">طلباتي</span> (<span id="ordersCount">0</span>)</button>
+    </div>
   </header>
 
-  <!-- شريط حالة محفظة Pi Mainnet واختيار اللغة -->
   <div class="pi-wallet-bar">
     <span id="piWalletStatus">🟢 شبكة Mainnet: غير متصل</span>
     <div class="pi-wallet-actions">
@@ -1121,10 +1172,10 @@
   <main id="page-home" class="page active">
     <div class="publish-cta-banner">
       <div>
-        <div class="publish-cta-title">🌱 انشر منتجك أو كن تاجراً على Mainnet</div>
-        <div class="publish-cta-sub">مراجعة المنتجات من الإدارة قبل النشر العام • عمولة المنصة 5%</div>
+        <div class="publish-cta-title" id="publishBannerTitle">🌱 انشر منتجك أو كن تاجراً على Mainnet</div>
+        <div class="publish-cta-sub" id="publishBannerSub">مراجعة المنتجات من الإدارة قبل النشر العام • عمولة المنصة 5%</div>
       </div>
-      <button type="button" class="publish-cta-btn" onclick="startSellerPublishFlow()">انشر منتجك</button>
+      <button type="button" class="publish-cta-btn" id="publishBannerBtn" onclick="startSellerPublishFlow()">انشر منتجك</button>
     </div>
 
     <div class="search-wrapper">
@@ -1174,7 +1225,6 @@
       </div>
     </div>
 
-    <!-- 2. فئات التصفح الرئيسية -->
     <div class="section-title">
       <span id="sectionsTitleText">أقسام السوق</span>
       <span id="allResetLinkText" style="font-size: 11.5px; color: var(--secondary); cursor: pointer;" onclick="resetFilters()">الكل</span>
@@ -1257,7 +1307,7 @@
     <div class="subpage-grid" id="grid-community"></div>
   </section>
 
-  <!-- ==================== لوحة التاجر الخاصة بكل يوزر ==================== -->
+  <!-- ==================== لوحة التاجر ==================== -->
   <section id="page-merchant" class="page">
     <div id="merchantLockedGate" class="merchant-locked-card">
       <div style="font-size:40px;margin-bottom:8px;">🏪</div>
@@ -1370,14 +1420,13 @@
         </div>
       </div>
 
-      <!-- زر صندوق الرسائل داخل لوحة التاجر -->
       <div class="merchant-panel-card">
         <div class="panel-card-header">
           <span class="panel-card-title">💬 صندوق رسائل المشترين</span>
           <button type="button" class="btn-mini-green" onclick="openInboxModal()">فتح المحادثات</button>
         </div>
         <div style="font-size:12px;color:var(--text-muted);">
-          استعرض رسائل المشترين حول منتجاتك (مثل بقر فريزيان) وردّ عليهم مباشرة.
+          استعرض رسائل المشترين حول منتجاتك وردّ عليهم مباشرة.
         </div>
       </div>
 
@@ -1399,10 +1448,8 @@
     </div>
   </section>
 
-  <!-- الزر العائم لإضافة منتج جديد (للتاجر المعتمد فقط) -->
   <button type="button" class="fab-add-btn" id="fabAddProduct" title="إضافة منتج جديد" onclick="startSellerPublishFlow()">+</button>
 
-  <!-- شريط التنقل السفلي الثابت -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="navigateTo('home')">
       <span>🏠</span><span id="navLabel-home">السوق</span>
@@ -1422,7 +1469,17 @@
   </nav>
 </div>
 
-<!-- نافذة شروط النشر والبيع قبل فتح الاستمارة المبسطة -->
+<!-- نافذة الترحيب الملونة للمستخدم الجديد (متعددة اللغات) -->
+<div class="modal-backdrop" id="welcomeUserModal" onclick="closeModalById('welcomeUserModal', event)">
+  <div class="welcome-modal-card" onclick="event.stopPropagation()">
+    <div class="welcome-badge" id="welcomeUserHandleBadge">@username</div>
+    <h3 class="welcome-title" id="welcomeModalTitleText">مرحباً بك في عائلة Nabta Afro 🌱</h3>
+    <div class="welcome-text" id="welcomeUserMessageBody"></div>
+    <button type="button" class="welcome-cta-btn" id="welcomeCtaBtnText" onclick="closeModalById('welcomeUserModal')">ابدأ التصفح الآن</button>
+  </div>
+</div>
+
+<!-- نافذة شروط النشر والبيع -->
 <div class="modal-backdrop" id="sellerTermsModal" onclick="closeModalById('sellerTermsModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -1560,7 +1617,7 @@
   </div>
 </div>
 
-<!-- نافذة تعديل منتج خاص بالمستخدم الحالي -->
+<!-- نافذة تعديل منتج -->
 <div class="modal-backdrop" id="editProductModal" onclick="closeModalById('editProductModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -1642,7 +1699,23 @@
   </div>
 </div>
 
-<!-- نافذة الدردشة مع البائع / المشتري -->
+<!-- نافذة إشعارات المستخدم -->
+<div class="modal-backdrop" id="userNotificationsModal" onclick="closeModalById('userNotificationsModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="userNotifModalTitle" style="font-size: 15.5px; font-weight: 800; color: var(--primary);">🔔 إشعاراتي</h3>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" class="btn-mini-outline" id="markAllNotifsBtn" onclick="markAllUserNotificationsRead()">قراءة الكل</button>
+        <button type="button" class="modal-close" onclick="closeModalById('userNotificationsModal')">✕</button>
+      </div>
+    </div>
+    <div id="userNotificationsList" style="max-height:320px;overflow-y:auto;">
+      <div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">لا توجد إشعارات حالياً.</div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة الدردشة -->
 <div class="modal-backdrop" id="chatModal" onclick="closeModalById('chatModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -1664,11 +1737,11 @@
   </div>
 </div>
 
-<!-- نافذة صندوق المحادثات (Inbox) -->
+<!-- نافذة صندوق المحادثات -->
 <div class="modal-backdrop" id="inboxModal" onclick="closeModalById('inboxModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
-      <h3 style="font-size:15.5px;font-weight:800;color:var(--primary);">💬 محادثاتي</h3>
+      <h3 id="inboxModalTitle" style="font-size:15.5px;font-weight:800;color:var(--primary);">💬 محادثاتي</h3>
       <button type="button" class="modal-close" onclick="closeModalById('inboxModal')">✕</button>
     </div>
     <div id="inboxThreadsList" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;">
@@ -1692,6 +1765,9 @@
       connectWallet: "ربط محفظة Pi",
       connected: "متصل",
       reconnect: "إعادة الربط",
+      publishBannerTitle: "🌱 انشر منتجك أو كن تاجراً على Mainnet",
+      publishBannerSub: "مراجعة المنتجات من الإدارة قبل النشر العام • عمولة المنصة 5%",
+      publishBannerBtn: "انشر منتجك",
       searchPlaceholder: "ابحث عن بذور، مواشي، أسمدة، أو موقع...",
       filterTitle: "تصفية المنتجات",
       close: "إغلاق ✕",
@@ -1807,14 +1883,461 @@
       editBtnSm: "تعديل",
       hideBtnSm: "إخفاء",
       showBtnSm: "إظهار",
-      deleteBtnSm: "حذف"
+      deleteBtnSm: "حذف",
+      userNotifModalTitle: "🔔 إشعاراتي",
+      markAllNotifsBtn: "قراءة الكل",
+      inboxModalTitle: "💬 محادثاتي",
+      welcomeNotifTitle: (u) => `🌿 أهلاً بك في نبتة أفرو يا @${u}!`,
+      welcomePopupTitle: "مرحباً بك في عائلة Nabta Afro 🌱",
+      welcomeCtaBtn: "ابدأ التصفح الآن",
+      welcomeBodyHtml: (u) => `أهلاً وسهلاً بك يا <strong>@${escapeHtml(u)}</strong> في <strong>نبتة أفرو (Nabta Afro)</strong> — سوقك الزراعي والحيواني المتكامل على شبكة <strong>Pi Mainnet</strong>.<br>يسعدنا انضمامك إلينا! يمكنك الآن تصفح المنتجات الزراعية والمواشي والمدخلات، مراسلة البائعين مباشرة، أو بدء بيع منتجاتك بكل أمان عبر نظام الضمان (<strong>Escrow</strong>).`,
+      welcomeBodyPlain: (u) => `أهلاً وسهلاً بك يا @${u} في نبتة أفرو (Nabta Afro) — سوقك الزراعي والحيواني المتكامل على شبكة Pi Mainnet. يسعدنا انضمامك إلينا! يمكنك الآن تصفح المنتجات الزراعية والمواشي والمدخلات، مراسلة البائعين مباشرة، أو بدء بيع منتجاتك بكل أمان عبر نظام الضمان (Escrow).`
+    },
+    en: {
+      pageTitle: "Nabta Afro - Agricultural Marketplace (Mainnet)",
+      back: "← Back",
+      orders: "My Orders",
+      walletDisconnected: "🟢 Mainnet: Disconnected",
+      walletBrowserHint: "🟢 Mainnet: Open in Pi Browser to connect",
+      walletConnectedPrefix: "🟢 Mainnet Connected: @",
+      connectWallet: "Connect Pi Wallet",
+      connected: "Connected",
+      reconnect: "Reconnect",
+      publishBannerTitle: "🌱 List Your Product or Become a Merchant on Mainnet",
+      publishBannerSub: "Admin review before public listing • 5% platform fee",
+      publishBannerBtn: "List Product",
+      searchPlaceholder: "Search seeds, livestock, inputs, or location...",
+      filterTitle: "Filter Products",
+      close: "Close ✕",
+      categoryLabel: "Category",
+      allCategories: "All Categories",
+      maxPriceLabel: "Max Price (π)",
+      maxPricePlaceholder: "e.g. 100",
+      locationLabel: "Location",
+      locationPlaceholder: "e.g. October Gardens, Fayoum...",
+      apply: "Apply",
+      reset: "Reset",
+      sectionsTitle: "Market Sections",
+      all: "All",
+      homeProductsTitle: "Marketplace Products",
+      subpagesLink: "Subcategories",
+      openSubpageArrow: "Open Subcategory ←",
+      searchResultsTitle: "Search & Filter Results",
+      noMatchingProducts: "No approved products match the current filters.",
+      noSubpageItems: "No approved items in this section yet.",
+      auctionsSoonNotice: "SOON — Auctions section is currently in development and will launch after testing.",
+      cat_plants: "Plants",
+      cat_animals: "Livestock",
+      cat_inputs: "Inputs",
+      cat_auctions: "Auctions",
+      cat_services: "Services",
+      cat_community: "Community",
+      sub_plants: "Plant Products 🌱",
+      sub_animals: "Livestock 🐄",
+      sub_inputs: "Agricultural Inputs 💧",
+      sub_auctions: "Auctions 📣 (SOON)",
+      sub_services: "Agricultural Services 🛠️",
+      sub_community: "Farmer Community 🤝",
+      nav_home: "Market",
+      nav_auctions: "Auctions (SOON)",
+      nav_services: "Services",
+      nav_merchant: "Merchant Hub",
+      nav_community: "Community",
+      buyBtn: "Buy with π",
+      detailsBtn: "Details",
+      readPostBtn: "Read Post",
+      priceField: "Price:",
+      availableField: "Available:",
+      locationField: "Location:",
+      subchipField: "Subcategory:",
+      defaultDesc: "Details available from the seller.",
+      buyModalTitle: "🛒 Pay with Pi Wallet (Mainnet)",
+      productField: "Product:",
+      unitPriceField: "Unit Price:",
+      locShortField: "Location:",
+      notSpecified: "Not specified",
+      networkField: "Network:",
+      networkValue: "Pi Mainnet (Live Payment)",
+      buyQtyLabel: "Quantity *",
+      buyAddressLabel: "Delivery Address *",
+      buyAddressPlaceholder: "e.g. Dahshur Housing, October Gardens",
+      buyTotalLabel: "Total Due (Mainnet):",
+      payPiBtn: "π Live Payment via Pi Mainnet",
+      ordersModalTitle: "🧾 Mainnet Orders History",
+      noOrders: "No purchase orders recorded yet.",
+      qtyShort: "Qty:",
+      addrShort: "Address:",
+      orderNumShort: "Order #:",
+      txRefShort: "Mainnet Ref:",
+      merchantTitle: "Merchant Dashboard 🏪",
+      addProdShortBtn: "Add Product",
+      uploadAvatarBtnText: "Upload Avatar",
+      editProfileToggleBtn: "Edit Profile",
+      labelStoreName: "Store / Merchant Name",
+      labelStoreCity: "Location",
+      saveProfileBtn: "Save Profile",
+      kpiTotalSalesLabel: "Total Sales",
+      kpiTotalSalesSub: "Recorded orders total",
+      kpiNewOrdersLabel: "New Orders",
+      kpiDisputeAlertSubPrefix: "Pending / Disputes:",
+      kpiEscrowLabel: "Escrow Held",
+      kpiEscrowSub: "Awaiting delivery confirmation",
+      kpiWithdrawableLabel: "Withdrawable",
+      withdrawBtnText: "Request Payout",
+      escrowQrTitle: "Delivery Confirmation & Escrow Release + QR",
+      labelEscrowCode: "Order # / Delivery Code",
+      labelEscrowAmount: "Release Amount (π)",
+      genQrBtnText: "Generate QR",
+      releaseEscrowBtnText: "Confirm Delivery & Release Escrow",
+      chart30dTitle: "Last 30 Days Sales Chart",
+      myProductsListTitle: "Manage My Products",
+      refreshMyProdsBtn: "Refresh",
+      addModalTitle: "Submit Product for Review",
+      chooseCategory: "Choose main category",
+      chooseSubchip: "Choose subcategory",
+      labelProdCategory: "Main Category *",
+      labelProdSubchip: "Subcategory *",
+      labelProdName: "Product Name *",
+      prodNamePlaceholder: "e.g. Premium Peanuts",
+      labelProdQty: "Quantity / Weight *",
+      prodQtyPlaceholder: "e.g. 50",
+      labelProdUnit: "Global Unit",
+      labelProdPrice: "Price (π) *",
+      prodPricePlaceholder: "e.g. 0.01",
+      auctionBoxTitle: "Live Auction Details",
+      labelAuctionStart: "Starting Price (π) *",
+      labelAuctionHours: "Duration (hours) *",
+      labelProdLocation: "Location *",
+      prodLocationPlaceholder: "e.g. October Gardens, Giza",
+      labelProdDesc: "Description *",
+      prodDescPlaceholder: "Describe quality, weight, or delivery terms...",
+      labelProdImages: "Product Photos (up to 5 compressed)",
+      uploadImgText: "Tap to select & auto-compress photos",
+      uploadImgSub: "Up to 5 photos • 10 photos & video in subscription plans",
+      publishBtn: "Submit for Review",
+      activeLabel: "Approved / Active",
+      pendingLabel: "Pending Review",
+      hiddenLabel: "Hidden",
+      editBtnSm: "Edit",
+      hideBtnSm: "Hide",
+      showBtnSm: "Show",
+      deleteBtnSm: "Delete",
+      userNotifModalTitle: "🔔 My Notifications",
+      markAllNotifsBtn: "Mark All Read",
+      inboxModalTitle: "💬 My Chats",
+      welcomeNotifTitle: (u) => `🌿 Welcome to Nabta Afro, @${u}!`,
+      welcomePopupTitle: "Welcome to the Nabta Afro Family 🌱",
+      welcomeCtaBtn: "Start Exploring Now",
+      welcomeBodyHtml: (u) => `Welcome, <strong>@${escapeHtml(u)}</strong>, to <strong>Nabta Afro</strong> — your agricultural and livestock marketplace on <strong>Pi Mainnet</strong>.<br>We are glad to have you here! Browse crops, livestock, and inputs, message sellers directly, or start selling safely with our <strong>Escrow</strong> protection.`,
+      welcomeBodyPlain: (u) => `Welcome, @${u}, to Nabta Afro — your agricultural and livestock marketplace on Pi Mainnet. We are glad to have you here! Browse crops, livestock, and inputs, message sellers directly, or start selling safely with our Escrow protection.`
+    },
+    zh: {
+      pageTitle: "Nabta Afro - 农业综合集市 (Mainnet)",
+      back: "← 返回",
+      orders: "我的订单",
+      walletDisconnected: "🟢 Mainnet：未连接",
+      walletBrowserHint: "🟢 Mainnet：请在 Pi Browser 中打开以连接",
+      walletConnectedPrefix: "🟢 Mainnet 已连接：@",
+      connectWallet: "连接 Pi 钱包",
+      connected: "已连接",
+      reconnect: "重新连接",
+      publishBannerTitle: "🌱 在 Mainnet 发布商品或成为商家",
+      publishBannerSub: "管理员审核后公开展示 • 平台服务费 5%",
+      publishBannerBtn: "发布商品",
+      searchPlaceholder: "搜索种子、牲畜、农资或地区...",
+      filterTitle: "筛选商品",
+      close: "关闭 ✕",
+      categoryLabel: "分类",
+      allCategories: "全部分类",
+      maxPriceLabel: "最高价格 (π)",
+      maxPricePlaceholder: "例如：100",
+      locationLabel: "地理位置",
+      locationPlaceholder: "例如：十月六日城花园、法尤姆...",
+      apply: "应用",
+      reset: "重置",
+      sectionsTitle: "市场板块",
+      all: "全部",
+      homeProductsTitle: "集市商品",
+      subpagesLink: "子分类",
+      openSubpageArrow: "打开子分类 ←",
+      searchResultsTitle: "搜索与筛选结果",
+      noMatchingProducts: "没有符合当前筛选条件的已审核商品。",
+      noSubpageItems: "该板块暂无已审核内容。",
+      auctionsSoonNotice: "SOON — 拍卖板块正在开发中，测试完成后将正式上线。",
+      cat_plants: "植物作物",
+      cat_animals: "牲畜养殖",
+      cat_inputs: "农业投入",
+      cat_auctions: "竞拍专场",
+      cat_services: "农业服务",
+      cat_community: "农业社区",
+      sub_plants: "植物类商品 🌱",
+      sub_animals: "牲畜类 🐄",
+      sub_inputs: "农业投入品 💧",
+      sub_auctions: "竞拍专场 📣 (SOON)",
+      sub_services: "农业服务 🛠️",
+      sub_community: "农户社区 🤝",
+      nav_home: "集市",
+      nav_auctions: "拍卖 (SOON)",
+      nav_services: "服务",
+      nav_merchant: "商家中心",
+      nav_community: "社区",
+      buyBtn: "使用 π 购买",
+      detailsBtn: "查看详情",
+      readPostBtn: "阅读帖子",
+      priceField: "价格：",
+      availableField: "库存：",
+      locationField: "位置：",
+      subchipField: "子分类：",
+      defaultDesc: "详情请咨询卖家。",
+      buyModalTitle: "🛒 使用 Pi 钱包支付 (Mainnet)",
+      productField: "商品：",
+      unitPriceField: "单价：",
+      locShortField: "位置：",
+      notSpecified: "未指定",
+      networkField: "网络：",
+      networkValue: "Pi Mainnet（真实支付）",
+      buyQtyLabel: "购买数量 *",
+      buyAddressLabel: "收货地址 *",
+      buyAddressPlaceholder: "例如：十月六日城花园代赫舒尔住宅区",
+      buyTotalLabel: "应付总额 (Mainnet)：",
+      payPiBtn: "π 通过 Pi Mainnet 真实支付",
+      ordersModalTitle: "🧾 Mainnet 订单记录",
+      noOrders: "暂无购买订单记录。",
+      qtyShort: "数量：",
+      addrShort: "地址：",
+      orderNumShort: "订单号：",
+      txRefShort: "Mainnet 凭证：",
+      merchantTitle: "商家工作台 🏪",
+      addProdShortBtn: "添加商品",
+      uploadAvatarBtnText: "上传头像",
+      editProfileToggleBtn: "编辑资料",
+      labelStoreName: "店铺 / 商家名称",
+      labelStoreCity: "地理位置",
+      saveProfileBtn: "保存资料",
+      kpiTotalSalesLabel: "销售总额",
+      kpiTotalSalesSub: "已记录订单总额",
+      kpiNewOrdersLabel: "新订单",
+      kpiDisputeAlertSubPrefix: "待处理 / 争议：",
+      kpiEscrowLabel: "托管资金",
+      kpiEscrowSub: "等待确认收货",
+      kpiWithdrawableLabel: "可提现金额",
+      withdrawBtnText: "申请提现",
+      escrowQrTitle: "确认收货释放托管 + QR",
+      labelEscrowCode: "订单号 / 核销码",
+      labelEscrowAmount: "释放金额 (π)",
+      genQrBtnText: "生成二维码",
+      releaseEscrowBtnText: "确认收货并释放托管",
+      chart30dTitle: "近 30 天销售趋势",
+      myProductsListTitle: "管理我的商品",
+      refreshMyProdsBtn: "刷新",
+      addModalTitle: "提交商品等待审核",
+      chooseCategory: "选择主分类",
+      chooseSubchip: "选择子分类",
+      labelProdCategory: "主分类 *",
+      labelProdSubchip: "子分类 *",
+      labelProdName: "商品名称 *",
+      prodNamePlaceholder: "例如：优质花生仁",
+      labelProdQty: "数量 / 重量 *",
+      prodQtyPlaceholder: "例如：50",
+      labelProdUnit: "国际计量单位",
+      labelProdPrice: "价格 (π) *",
+      prodPricePlaceholder: "例如：0.01",
+      auctionBoxTitle: "实时拍卖设置",
+      labelAuctionStart: "起拍价 (π) *",
+      labelAuctionHours: "拍卖时长（小时）*",
+      labelProdLocation: "地理位置 *",
+      prodLocationPlaceholder: "例如：吉扎十月六日城花园",
+      labelProdDesc: "商品描述 *",
+      prodDescPlaceholder: "填写品质、重量或交付说明...",
+      labelProdImages: "商品图片（最多 5 张压缩图）",
+      uploadImgText: "点击选择图片并自动压缩",
+      uploadImgSub: "最多 5 张图片 • 订阅套餐支持 10 张图片与视频",
+      publishBtn: "提交审核",
+      activeLabel: "已通过 / 上架",
+      pendingLabel: "审核中",
+      hiddenLabel: "已隐藏",
+      editBtnSm: "编辑",
+      hideBtnSm: "隐藏",
+      showBtnSm: "显示",
+      deleteBtnSm: "删除",
+      userNotifModalTitle: "🔔 我的通知",
+      markAllNotifsBtn: "全部已读",
+      inboxModalTitle: "💬 我的会话",
+      welcomeNotifTitle: (u) => `🌿 欢迎来到 Nabta Afro，@${u}！`,
+      welcomePopupTitle: "欢迎加入 Nabta Afro 大家庭 🌱",
+      welcomeCtaBtn: "立即开始浏览",
+      welcomeBodyHtml: (u) => `欢迎 <strong>@${escapeHtml(u)}</strong> 加入 <strong>Nabta Afro</strong> —— 位于 <strong>Pi Mainnet</strong> 的农业与畜牧综合集市。<br>很高兴认识你！你现在可以浏览农作物、牲畜和农资，直接与卖家沟通，或通过托管担保（<strong>Escrow</strong>）安全开启销售。`,
+      welcomeBodyPlain: (u) => `欢迎 @${u} 加入 Nabta Afro —— 位于 Pi Mainnet 的农业与畜牧综合集市。很高兴认识你！你现在可以浏览农作物、牲畜和农资，直接与卖家沟通，或通过托管担保（Escrow）安全开启销售。`
     }
   };
 
-  let currentLang = "ar";
+  function detectDeviceLanguage() {
+    try {
+      const saved = localStorage.getItem("nabta_lang");
+      if (saved && I18N[saved]) return saved;
+    } catch (_) {}
+
+    const candidates = [];
+    if (Array.isArray(navigator.languages)) candidates.push(...navigator.languages);
+    if (navigator.language) candidates.push(navigator.language);
+
+    for (const raw of candidates) {
+      const code = String(raw || "").trim().toLowerCase();
+      if (code.startsWith("zh")) return "zh";
+      if (code.startsWith("en")) return "en";
+      if (code.startsWith("ar")) return "ar";
+    }
+    return "ar";
+  }
+
+  let currentLang = detectDeviceLanguage();
 
   function t(key) {
     return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+  }
+
+  function applyLanguageUI() {
+    const isRtl = currentLang === "ar";
+    document.documentElement.lang = currentLang;
+    document.documentElement.dir = isRtl ? "rtl" : "ltr";
+    document.body.dir = isRtl ? "rtl" : "ltr";
+    document.title = t("pageTitle");
+
+    const langSelect = document.getElementById("langSelect");
+    if (langSelect) langSelect.value = currentLang;
+
+    const setText = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    const setPlaceholder = (id, val) => {
+      const el = document.getElementById(id);
+      if (el) el.placeholder = val;
+    };
+
+    setText("backBtn", t("back"));
+    setText("ordersLabelText", t("orders"));
+    setText("piConnectBtn", piAuthenticatedUser ? t("connected") : t("connectWallet"));
+    setText("piWalletStatus", piAuthenticatedUser
+      ? `${t("walletConnectedPrefix")}${piAuthenticatedUser}`
+      : t("walletDisconnected"));
+
+    setText("publishBannerTitle", t("publishBannerTitle"));
+    setText("publishBannerSub", t("publishBannerSub"));
+    setText("publishBannerBtn", t("publishBannerBtn"));
+
+    setPlaceholder("searchInput", t("searchPlaceholder"));
+    setText("filterPanelTitleText", t("filterTitle"));
+    setText("filterCloseText", t("close"));
+    setText("filterCatLabel", t("categoryLabel"));
+    setText("filterPriceLabel", t("maxPriceLabel"));
+    setPlaceholder("filterMaxPrice", t("maxPricePlaceholder"));
+    setText("filterLocLabel", t("locationLabel"));
+    setPlaceholder("filterLocation", t("locationPlaceholder"));
+    setText("btnApplyFilter", t("apply"));
+    setText("btnResetFilter", t("reset"));
+    setText("sectionsTitleText", t("sectionsTitle"));
+    setText("allResetLinkText", t("all"));
+
+    const filterCatSelect = document.getElementById("filterCategory");
+    if (filterCatSelect && filterCatSelect.options.length >= 5) {
+      filterCatSelect.options[0].text = t("allCategories");
+      filterCatSelect.options[1].text = `🌱 ${t("cat_plants")}`;
+      filterCatSelect.options[2].text = `🐄 ${t("cat_animals")}`;
+      filterCatSelect.options[3].text = `💧 ${t("cat_inputs")}`;
+      filterCatSelect.options[4].text = `🛠️ ${t("cat_services")}`;
+    }
+
+    ["plants", "animals", "inputs", "auctions", "services", "community"].forEach((cat) => {
+      setText(`catLabel-${cat}`, t(`cat_${cat}`));
+    });
+    ["plants", "animals", "inputs", "auctions", "services", "community"].forEach((sub) => {
+      setText(`subTitle-${sub}`, t(`sub_${sub}`));
+    });
+    ["home", "auctions", "services", "merchant", "community"].forEach((nav) => {
+      setText(`navLabel-${nav}`, t(`nav_${nav}`));
+    });
+
+    setText("buyModalTitle", t("buyModalTitle"));
+    setText("buyQtyLabel", t("buyQtyLabel"));
+    setText("buyAddressLabel", t("buyAddressLabel"));
+    setPlaceholder("buyAddress", t("buyAddressPlaceholder"));
+    setText("buyTotalLabel", t("buyTotalLabel"));
+    setText("piPaySubmitBtn", t("payPiBtn"));
+    setText("ordersModalTitle", t("ordersModalTitle"));
+
+    setText("merchantPageTitle", t("merchantTitle"));
+    setText("addProdShortBtn", t("addProdShortBtn"));
+    setText("uploadAvatarBtnText", t("uploadAvatarBtnText"));
+    setText("editProfileToggleBtn", t("editProfileToggleBtn"));
+    setText("labelStoreName", t("labelStoreName"));
+    setText("labelStoreCity", t("labelStoreCity"));
+    setText("saveProfileBtn", t("saveProfileBtn"));
+    setText("kpiTotalSalesLabel", t("kpiTotalSalesLabel"));
+    setText("kpiTotalSalesSub", t("kpiTotalSalesSub"));
+    setText("kpiNewOrdersLabel", t("kpiNewOrdersLabel"));
+    setText("kpiEscrowLabel", t("kpiEscrowLabel"));
+    setText("kpiEscrowSub", t("kpiEscrowSub"));
+    setText("kpiWithdrawableLabel", t("kpiWithdrawableLabel"));
+    setText("withdrawBtnText", t("withdrawBtnText"));
+    setText("escrowQrTitle", t("escrowQrTitle"));
+    setText("labelEscrowCode", t("labelEscrowCode"));
+    setText("labelEscrowAmount", t("labelEscrowAmount"));
+    setText("genQrBtnText", t("genQrBtnText"));
+    setText("releaseEscrowBtn", t("releaseEscrowBtnText"));
+    setText("chart30dTitle", t("chart30dTitle"));
+    setText("refreshMyProdsBtn", t("refreshMyProdsBtn"));
+
+    setText("addModalTitle", t("addModalTitle"));
+    setText("labelProdCategory", t("labelProdCategory"));
+    setText("labelProdSubchip", t("labelProdSubchip"));
+    setText("labelProdName", t("labelProdName"));
+    setPlaceholder("prodName", t("prodNamePlaceholder"));
+    setText("labelProdQty", t("labelProdQty"));
+    setPlaceholder("prodQty", t("prodQtyPlaceholder"));
+    setText("labelProdUnit", t("labelProdUnit"));
+    setText("labelProdPrice", t("labelProdPrice"));
+    setPlaceholder("prodPrice", t("prodPricePlaceholder"));
+    setText("auctionBoxTitle", t("auctionBoxTitle"));
+    setText("labelAuctionStart", t("labelAuctionStart"));
+    setText("labelAuctionHours", t("labelAuctionHours"));
+    setText("labelProdLocation", t("labelProdLocation"));
+    setPlaceholder("prodLocation", t("prodLocationPlaceholder"));
+    setText("labelProdDesc", t("labelProdDesc"));
+    setPlaceholder("prodDesc", t("prodDescPlaceholder"));
+    setText("labelProdImages", t("labelProdImages"));
+    setText("uploadImgText", t("uploadImgText"));
+    setText("uploadImgSub", t("uploadImgSub"));
+    setText("publishSubmitBtn", t("publishBtn"));
+
+    setText("userNotifModalTitle", t("userNotifModalTitle"));
+    setText("markAllNotifsBtn", t("markAllNotifsBtn"));
+    setText("inboxModalTitle", t("inboxModalTitle"));
+    setText("welcomeModalTitleText", t("welcomePopupTitle"));
+    setText("welcomeCtaBtnText", t("welcomeCtaBtn"));
+
+    const activeHandle = getCurrentUserHandle();
+    const welcomeModal = document.getElementById("welcomeUserModal");
+    if (activeHandle && welcomeModal && welcomeModal.classList.contains("open")) {
+      openWelcomePopupForUser(activeHandle);
+    }
+  }
+
+  function setLanguage(lang, persist = true) {
+    if (!I18N[lang]) return;
+    currentLang = lang;
+    if (persist) {
+      try {
+        localStorage.setItem("nabta_lang", lang);
+      } catch (_) {}
+    }
+    applyLanguageUI();
+    renderMerchantKpis();
+    renderMerchantProductsList();
+    applyFilters();
+    if (activePage !== "home" && activePage !== "merchant" && activePage !== "auctions") {
+      initSubpage(activePage);
+    }
   }
 
   function normalizeHandle(val) {
@@ -1893,6 +2416,8 @@
   let currentBuyingItem = null;
   let userOrders = [];
   let merchantOrders = [];
+  let userNotifications = [];
+  let userUnreadNotificationsCount = 0;
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
 
@@ -1917,8 +2442,7 @@
   }
 
   function isCurrentUserAdmin() {
-    const handle = getCurrentUserHandle();
-    return handle === ADMIN_HANDLE;
+    return getCurrentUserHandle() === ADMIN_HANDLE;
   }
 
   function getMerchantApprovedStorageKey(handle) {
@@ -2223,6 +2747,16 @@
         })
       }).catch(() => null);
 
+      await triggerNotification({
+        recipientUsername: ADMIN_HANDLE,
+        actorUsername: seller,
+        notifType: "withdrawal",
+        title: `💳 طلب سحب جديد من @${seller}`,
+        body: `قيمة طلب السحب: ${formatPi(avail)} على شبكة Mainnet`,
+        targetTab: "finance",
+        referenceId: seller
+      });
+
       merchantStats.withdrawnPi = Number(((merchantStats.withdrawnPi || 0) + avail).toFixed(4));
       recalculateMerchantSummaryFromOrders(merchantOrders);
       alert(`تم تسجيل طلب سحب بقيمة ${formatPi(avail)} بنجاح.`);
@@ -2310,8 +2844,22 @@
         render30DaysSalesChart();
       }
 
+      const buyerHandle = normalizeHandle(matchedOrder?.buyer_username || "");
+      const actorHandle = getCurrentUserHandle();
+      if (buyerHandle && buyerHandle !== actorHandle) {
+        await triggerNotification({
+          recipientUsername: buyerHandle,
+          actorUsername: actorHandle,
+          notifType: "escrow_released",
+          title: `✅ (${code})`,
+          body: `${code}`,
+          targetTab: "escrow",
+          referenceId: code
+        });
+      }
+
       generateOrderQr();
-      alert(`تم تأكيد التسليم وتحرير الضمان للطلب ${code}.`);
+      alert(`${code}`);
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -2453,7 +3001,7 @@
     if (countEl) countEl.textContent = list.length;
 
     if (!list.length) {
-      container.innerHTML = `<div style="text-align:center;padding:14px;color:var(--text-muted);font-size:12px;">لا توجد منتجات منشورة باسم @${escapeHtml(currentUser)} بعد.</div>`;
+      container.innerHTML = `<div style="text-align:center;padding:14px;color:var(--text-muted);font-size:12px;">0</div>`;
       return;
     }
 
@@ -2599,15 +3147,15 @@
   function normalizeDbOrder(row) {
     const amountPi = Number(row.amount_pi ?? 0) || 0;
     const createdDate = row.created_at
-      ? new Date(row.created_at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+      ? new Date(row.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
       : "";
     return {
       id: row.id ? String(row.id) : "ORD",
       shortId: row.id ? String(row.id).slice(0, 8) : "ORD",
       txId: row.txid || row.payment_id || "MAINNET-TX",
-      productName: row.product_name || "طلب شراء",
+      productName: row.product_name || "Order",
       qty: row.quantity || 1,
-      address: row.notes || "عنوان مسجل",
+      address: row.notes || "",
       totalText: `${amountPi} π`,
       status: row.status || "pending_escrow",
       time: createdDate
@@ -2668,6 +3216,183 @@
     await Promise.all([loadProductsFromApi(), loadMerchantOrdersAndSummary()]);
   }
 
+  /* ================= نظام الإشعارات والترحيب الدائم متعدد اللغات ================= */
+  async function triggerNotification({
+    recipientUsername,
+    actorUsername = "",
+    notifType = "general",
+    title,
+    body,
+    targetTab = "overview",
+    referenceId = null
+  }) {
+    const recipient = normalizeHandle(recipientUsername);
+    const actor = normalizeHandle(actorUsername);
+    if (!recipient || !title || !body) return;
+
+    await fetch("/api/notifications", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        recipient_username: recipient,
+        actor_username: actor || null,
+        notif_type: notifType,
+        title,
+        body,
+        target_tab: targetTab,
+        reference_id: referenceId
+      })
+    }).catch(() => null);
+  }
+
+  function openWelcomePopupForUser(handle) {
+    const clean = normalizeHandle(handle);
+    if (!clean) return;
+
+    const badge = document.getElementById("welcomeUserHandleBadge");
+    const titleEl = document.getElementById("welcomeModalTitleText");
+    const msgBox = document.getElementById("welcomeUserMessageBody");
+    const ctaBtn = document.getElementById("welcomeCtaBtnText");
+    const modal = document.getElementById("welcomeUserModal");
+
+    if (badge) badge.textContent = `@${clean}`;
+    if (titleEl) titleEl.textContent = t("welcomePopupTitle");
+    if (msgBox) msgBox.innerHTML = t("welcomeBodyHtml")(clean);
+    if (ctaBtn) ctaBtn.textContent = t("welcomeCtaBtn");
+    if (modal) modal.classList.add("open");
+  }
+
+  async function triggerWelcomeForNewUser(handle) {
+    const clean = normalizeHandle(handle);
+    if (!clean) return;
+
+    const storageKey = `nabta_welcome_sent_${clean}`;
+    let alreadyWelcomed = false;
+    try {
+      alreadyWelcomed = localStorage.getItem(storageKey) === "1";
+    } catch (_) {}
+
+    if (alreadyWelcomed) return;
+
+    try {
+      localStorage.setItem(storageKey, "1");
+    } catch (_) {}
+
+    openWelcomePopupForUser(clean);
+
+    await triggerNotification({
+      recipientUsername: clean,
+      actorUsername: ADMIN_HANDLE,
+      notifType: "welcome",
+      title: t("welcomeNotifTitle")(clean),
+      body: t("welcomeBodyPlain")(clean),
+      targetTab: "overview",
+      referenceId: "welcome"
+    });
+
+    await loadUserNotifications();
+  }
+
+  function renderUserNotificationBadge() {
+    const badge = document.getElementById("userNotifCount");
+    if (!badge) return;
+    const count = Number(userUnreadNotificationsCount || 0);
+    badge.textContent = String(count);
+    badge.classList.toggle("zero", count <= 0);
+  }
+
+  async function loadUserNotifications() {
+    const me = getCurrentUserHandle();
+    if (!me) {
+      userNotifications = [];
+      userUnreadNotificationsCount = 0;
+      renderUserNotificationBadge();
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/notifications?user=${encodeURIComponent(me)}&limit=25`);
+      const data = await res.json().catch(() => ({}));
+      if (res.ok && data.success && Array.isArray(data.notifications)) {
+        userNotifications = data.notifications;
+        userUnreadNotificationsCount = typeof data.unread_count === "number"
+          ? data.unread_count
+          : userNotifications.filter(n => n && n.is_read === false).length;
+        renderUserNotificationBadge();
+        renderUserNotificationsModalList();
+      }
+    } catch (_) {}
+  }
+
+  function renderUserNotificationsModalList() {
+    const box = document.getElementById("userNotificationsList");
+    if (!box) return;
+
+    const me = getCurrentUserHandle();
+    if (!me) {
+      box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">@${escapeHtml(t("connectWallet"))}</div>`;
+      return;
+    }
+
+    if (!userNotifications.length) {
+      box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">0</div>`;
+      return;
+    }
+
+    box.innerHTML = userNotifications.map((n) => {
+      const unread = n.is_read === false;
+      const timeStr = n.created_at
+        ? new Date(n.created_at).toLocaleString([], { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
+        : "";
+      return `
+        <div class="user-notif-item ${unread ? "unread" : ""}" onclick="handleUserNotificationClick('${escapeHtml(String(n.id || ""))}', '${escapeHtml(String(n.notif_type || ""))}', '${escapeHtml(String(n.actor_username || ""))}', '${escapeHtml(String(n.reference_id || ""))}')">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:3px;">
+            <strong style="font-size:12.5px;color:var(--text-main);">${unread ? "🟢 " : ""}${escapeHtml(n.title || "")}</strong>
+            <span style="font-size:10px;color:var(--text-muted);">${escapeHtml(timeStr)}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--text-muted);line-height:1.45;">${escapeHtml(n.body || "")}</div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  async function handleUserNotificationClick(id, notifType, actorUsername, referenceId) {
+    const me = getCurrentUserHandle();
+    if (id && me) {
+      await fetch("/api/notifications", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, user: me })
+      }).catch(() => null);
+      await loadUserNotifications();
+    }
+
+    closeModalById("userNotificationsModal");
+
+    if (notifType === "message" && actorUsername) {
+      openChatModal({ peerHandle: actorUsername, productId: referenceId || "" });
+    } else if (notifType === "order" || notifType === "escrow_released") {
+      openOrdersModal();
+    }
+  }
+
+  async function markAllUserNotificationsRead() {
+    const me = getCurrentUserHandle();
+    if (!me) return;
+    await fetch("/api/notifications", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ user: me, mark_all: true })
+    }).catch(() => null);
+    await loadUserNotifications();
+  }
+
+  function openUserNotificationsModal() {
+    renderUserNotificationsModalList();
+    document.getElementById("userNotificationsModal").classList.add("open");
+    loadUserNotifications();
+  }
+
   (function initPiSDK() {
     if (window.Pi && typeof window.Pi.init === "function") {
       try { window.Pi.init({ version: "2.0", sandbox: false }); } catch (e) {}
@@ -2688,7 +3413,7 @@
     const auth = await window.Pi.authenticate(scopes, handleIncompletePayment);
     const rawUsername = normalizeHandle(auth?.user?.username || "");
     if (!rawUsername) {
-      throw new Error("تعذر قراءة اسم المستخدم من حساب Pi.");
+      throw new Error("Pi username missing.");
     }
     piAuthenticatedUser = rawUsername;
     setCurrentUserHandle(rawUsername);
@@ -2709,7 +3434,8 @@
       loadMerchantProfileFromStorage();
       syncAdminVisibility();
       renderMerchantProductsList();
-      await Promise.all([loadOrdersFromApi(), loadMerchantOrdersAndSummary()]);
+      await Promise.all([loadOrdersFromApi(), loadMerchantOrdersAndSummary(), loadUserNotifications()]);
+      await triggerWelcomeForNewUser(piAuthenticatedUser);
     } catch (err) {
       statusEl.textContent = t("walletBrowserHint");
       btnEl.textContent = t("reconnect");
@@ -2747,8 +3473,8 @@
           ${item.location ? `<div class="product-meta-line">📍 ${escapeHtml(item.location)}${item.qty ? ` | ${escapeHtml(item.qty)}` : ''}</div>` : ''}
           <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${escapeHtml(item.priceText)}</div>
           <div class="card-actions">
-            ${canBuy ? `<button type="button" class="btn-buy" onclick="openBuyModal('${encoded}')">🛒 ${buyLabel}</button>` : ''}
-            <button type="button" class="btn-details" onclick="openProductModal('${encoded}')">${detailsLabel}</button>
+            ${canBuy ? `<button type="button" class="btn-buy" onclick="openBuyModal('${encoded}')">🛒 ${escapeHtml(buyLabel)}</button>` : ''}
+            <button type="button" class="btn-details" onclick="openProductModal('${encoded}')">${escapeHtml(detailsLabel)}</button>
           </div>
         </div>
       </div>
@@ -2929,7 +3655,7 @@
     const sellerForChat = normalizeHandle(item.sellerUsername || "");
     const currentMe = getCurrentUserHandle();
     const chatBtnHTML = (!item.isCommunity && sellerForChat && sellerForChat !== currentMe)
-      ? `<button type="button" class="btn-details" style="width:100%;padding:9px;margin-top:8px;font-size:12.5px;" onclick="closeModalById('productModal'); openChatModal({ peerHandle: '${escapeHtml(sellerForChat)}', productId: '${escapeHtml(String(item.id || ""))}', productName: '${escapeHtml(item.name || "")}' });">💬 مراسلة البائع (@${escapeHtml(sellerForChat)})</button>`
+      ? `<button type="button" class="btn-details" style="width:100%;padding:9px;margin-top:8px;font-size:12.5px;" onclick="closeModalById('productModal'); openChatModal({ peerHandle: '${escapeHtml(sellerForChat)}', productId: '${escapeHtml(String(item.id || ""))}', productName: '${escapeHtml(item.name || "")}' });">💬 @${escapeHtml(sellerForChat)}</button>`
       : "";
 
     document.getElementById("modalBody").innerHTML = `
@@ -2957,17 +3683,10 @@
     const peer = normalizeHandle(peerHandle);
 
     if (!me) {
-      alert("يرجى ربط محفظة Pi أو تسجيل يوزر حسابك أولاً لبدء الدردشة.");
+      alert(t("walletDisconnected"));
       return;
     }
-    if (!peer) {
-      alert("تعذر تحديد هوية الطرف الآخر في المحادثة.");
-      return;
-    }
-    if (me === peer) {
-      alert("لا يمكنك إرسال رسالة لنفس الحساب.");
-      return;
-    }
+    if (!peer || me === peer) return;
 
     activeChatContext = {
       peerHandle: peer,
@@ -2975,10 +3694,8 @@
       productName: productName || ""
     };
 
-    document.getElementById("chatModalTitle").textContent = `💬 محادثة @${peer}`;
-    document.getElementById("chatModalSubtitle").textContent = productName
-      ? `بخصوص: ${productName}`
-      : `حسابك: @${me}`;
+    document.getElementById("chatModalTitle").textContent = `💬 @${peer}`;
+    document.getElementById("chatModalSubtitle").textContent = productName || `@${me}`;
 
     document.getElementById("chatModal").classList.add("open");
     fetchAndRenderChatMessages();
@@ -3008,14 +3725,14 @@
       if (!res.ok || !data.ok || !Array.isArray(data.messages)) return;
 
       if (!data.messages.length) {
-        box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">لا توجد رسائل بعد. ابدأ المحادثة الآن.</div>`;
+        box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">...</div>`;
         return;
       }
 
       box.innerHTML = data.messages.map((m) => {
         const isMine = normalizeHandle(m.sender_username) === me;
         const timeStr = m.created_at
-          ? new Date(m.created_at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+          ? new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
           : "";
         return `
           <div style="
@@ -3064,12 +3781,23 @@
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || "تعذر إرسال الرسالة.");
+        throw new Error(data.error || "Send failed");
       }
+
+      await triggerNotification({
+        recipientUsername: peer,
+        actorUsername: me,
+        notifType: "message",
+        title: `💬 @${me}`,
+        body: activeChatContext.productName ? `${activeChatContext.productName}: ${text}` : text,
+        targetTab: "overview",
+        referenceId: activeChatContext.productId || null
+      });
+
       input.value = "";
       await fetchAndRenderChatMessages();
     } catch (err) {
-      alert(err?.message || "حدث خطأ أثناء إرسال الرسالة.");
+      alert(err?.message || "Error");
     } finally {
       btn.disabled = false;
     }
@@ -3078,13 +3806,13 @@
   async function openInboxModal() {
     const me = getCurrentUserHandle();
     if (!me) {
-      alert("يرجى ربط محفظة Pi أو تسجيل يوزر حسابك أولاً لعرض الرسائل.");
+      alert(t("walletDisconnected"));
       return;
     }
 
     document.getElementById("inboxModal").classList.add("open");
     const listEl = document.getElementById("inboxThreadsList");
-    listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">جاري تحميل المحادثات...</div>`;
+    listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">...</div>`;
 
     try {
       const res = await fetch(`/api/messages?user=${encodeURIComponent(me)}`);
@@ -3092,7 +3820,7 @@
       const rows = Array.isArray(data.messages) ? data.messages : [];
 
       if (!rows.length) {
-        listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">لا توجد محادثات واردة أو صادرة بعد.</div>`;
+        listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">0</div>`;
         return;
       }
 
@@ -3114,7 +3842,7 @@
       const threads = Array.from(threadsMap.values());
       listEl.innerHTML = threads.map((th) => `
         <button type="button" style="
-          text-align:right;
+          text-align:start;
           background:#f8f9fa;
           border:1px solid #e2e6ea;
           border-radius:12px;
@@ -3132,7 +3860,7 @@
         </button>
       `).join("");
     } catch (_) {
-      listEl.innerHTML = `<div style="text-align:center;color:var(--danger);font-size:12px;padding:16px;">تعذر تحميل المحادثات حالياً.</div>`;
+      listEl.innerHTML = `<div style="text-align:center;color:var(--danger);font-size:12px;padding:16px;">Error</div>`;
     }
   }
 
@@ -3180,6 +3908,32 @@
     if (!res.ok || !data.ok) {
       throw new Error(data.error || "Failed to record order in database.");
     }
+
+    const sellerHandle = normalizeHandle(currentBuyingItem?.sellerUsername || "");
+    const orderRef = data.order?.id ? String(data.order.id) : (txid || paymentId || null);
+
+    if (sellerHandle && sellerHandle !== buyerHandle) {
+      await triggerNotification({
+        recipientUsername: sellerHandle,
+        actorUsername: buyerHandle,
+        notifType: "order",
+        title: `🛒 ${currentBuyingItem.name}`,
+        body: `${qty} • ${totalNum} π`,
+        targetTab: "escrow",
+        referenceId: orderRef
+      });
+    }
+
+    await triggerNotification({
+      recipientUsername: ADMIN_HANDLE,
+      actorUsername: buyerHandle,
+      notifType: "order",
+      title: `🛡️ ${totalNum} π`,
+      body: `@${buyerHandle} -> @${sellerHandle || "-"} (${currentBuyingItem.name})`,
+      targetTab: "escrow",
+      referenceId: orderRef
+    });
+
     return data.order;
   }
 
@@ -3286,6 +4040,7 @@
       payBtn.disabled = false;
       payBtn.textContent = t("payPiBtn");
       closeModalById("buyModal");
+      await loadUserNotifications();
       alert(`${totalLabel}`);
     } catch (err) {
       if (err?.message !== "CANCELLED") {
@@ -3455,7 +4210,7 @@
     const activeUser = normalizeHandle(piAuthenticatedUser) || enteredHandle;
 
     if (!activeUser) {
-      alert("يرجى إدخال يوزر حسابك أو ربط محفظة Pi أولاً.");
+      alert(t("walletDisconnected"));
       return;
     }
 
@@ -3516,6 +4271,16 @@
         throw new Error(data.error || "Failed to submit product for review.");
       }
 
+      await triggerNotification({
+        recipientUsername: ADMIN_HANDLE,
+        actorUsername: activeUser,
+        notifType: "product_review",
+        title: `🌱 ${name}`,
+        body: `@${activeUser} (${storeName}) • ${priceText}`,
+        targetTab: "moderation",
+        referenceId: data.product?.id ? String(data.product.id) : null
+      });
+
       merchantProfile.storeName = storeName;
       merchantProfile.city = location;
       try {
@@ -3532,7 +4297,7 @@
       renderMerchantProfile();
 
       await loadProductsFromApi();
-      alert(`تم إرسال طلب النشر باسم @${activeUser} وهو الآن قيد مراجعة الإدارة ولن يظهر في الرئيسية إلا بعد الاعتماد.`);
+      alert(`@${activeUser} (${t("pendingLabel")})`);
     } catch (err) {
       alert(err?.message || "Publish error.");
     } finally {
@@ -3582,6 +4347,7 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  applyLanguageUI();
   loadSellerStateFromStorage();
   loadMerchantProfileFromStorage();
   syncAdminVisibility();
@@ -3591,12 +4357,13 @@
   applyFilters();
   loadProductsFromApi();
   loadOrdersFromApi();
+  loadUserNotifications();
   if (isApprovedMerchant) {
     loadMerchantOrdersAndSummary();
   }
 </script>
 
-<!-- القائمة الجانبية المدمجة لنبتة أفرو (تظهر رابط لوحة الإدارة لـ aamergamil فقط) -->
+<!-- القائمة الجانبية المدمجة لنبتة أفرو -->
 <script>
 (function () {
   if (window.__NABTA_SIDEBAR_LOADED__) return;
