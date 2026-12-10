@@ -2740,6 +2740,17 @@
     } catch (err) {
       console.warn("Failed to load merchant orders:", err);
     }
+
+    try {
+      const wRes = await fetch(`/api/withdrawals?merchant=${encodeURIComponent(seller)}`);
+      const wData = await wRes.json().catch(() => ({}));
+      if (wRes.ok && wData.ok && Array.isArray(wData.withdrawals)) {
+        merchantStats.withdrawnPi = wData.withdrawals
+          .filter(w => String(w.status || "").toLowerCase() !== "rejected" && String(w.status || "").toLowerCase() !== "cancelled")
+          .reduce((sum, w) => sum + (Number(w.amount_pi || 0) || 0), 0);
+      }
+    } catch (_) {}
+
     recalculateMerchantSummaryFromOrders(merchantOrders);
   }
 
