@@ -1259,7 +1259,6 @@
 
   <!-- ==================== لوحة التاجر الخاصة بكل يوزر ==================== -->
   <section id="page-merchant" class="page">
-    <!-- بوابة للمستخدم غير المعتمد كتاجر أو غير المتصل -->
     <div id="merchantLockedGate" class="merchant-locked-card">
       <div style="font-size:40px;margin-bottom:8px;">🏪</div>
       <h2 style="font-size:16.5px;font-weight:800;color:var(--primary);margin-bottom:6px;">لوحة التاجر الخاصة بحسابك</h2>
@@ -1272,14 +1271,12 @@
       </div>
     </div>
 
-    <!-- محتوى لوحة التاجر الخاصة بالمستخدم المعتمد فقط -->
     <div id="merchantApprovedContent" style="display:none;">
       <div class="subpage-header">
         <h2 class="subpage-title" id="merchantPageTitle">لوحة التاجر 🏪</h2>
         <button type="button" class="btn-mini-green" onclick="startSellerPublishFlow()">+ <span id="addProdShortBtn">إضافة منتج</span></button>
       </div>
 
-      <!-- الملف الشخصي للتاجر -->
       <div class="merchant-panel-card">
         <div class="profile-box">
           <div class="profile-avatar" id="merchantAvatarBox">🏪</div>
@@ -1309,7 +1306,6 @@
         </form>
       </div>
 
-      <!-- بطاقات الإحصائيات (4 كروت) -->
       <div class="merchant-kpis">
         <div class="kpi-card">
           <div class="kpi-top">
@@ -1348,7 +1344,6 @@
         </div>
       </div>
 
-      <!-- تأكيد التسليم وتحرير الضمان + كود QR -->
       <div class="merchant-panel-card">
         <div class="panel-card-header">
           <span class="panel-card-title" id="escrowQrTitle">تأكيد التسليم وتحرير الضمان + QR</span>
@@ -1375,7 +1370,6 @@
         </div>
       </div>
 
-      <!-- مخطط مبيعات آخر 30 يوم -->
       <div class="merchant-panel-card">
         <div class="panel-card-header">
           <span class="panel-card-title" id="chart30dTitle">مخطط مبيعات آخر 30 يوم</span>
@@ -1384,7 +1378,6 @@
         <div class="chart-30d" id="sales30dChart"></div>
       </div>
 
-      <!-- إدارة المنتجات الخاصة بالمستخدم الحالي فقط -->
       <div class="merchant-panel-card">
         <div class="panel-card-header">
           <span class="panel-card-title" id="myProductsListTitle">إدارة منتجاتي (<span id="merchantCount">0</span>)</span>
@@ -1637,6 +1630,28 @@
   </div>
 </div>
 
+<!-- نافذة الدردشة مع البائع / المشتري -->
+<div class="modal-backdrop" id="chatModal" onclick="closeModalById('chatModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h3 id="chatModalTitle" style="font-size: 15px; font-weight: 800; color: var(--primary);">💬 محادثة</h3>
+        <div id="chatModalSubtitle" style="font-size: 11px; color: var(--text-muted);"></div>
+      </div>
+      <button type="button" class="modal-close" onclick="closeModalById('chatModal')">✕</button>
+    </div>
+
+    <div id="chatMessagesBox" style="background:#f8f9fa;border:1px solid #e6e8ec;border-radius:12px;padding:10px;height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+      <div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">لا توجد رسائل بعد. ابدأ المحادثة الآن.</div>
+    </div>
+
+    <form id="chatSendForm" onsubmit="handleSendChatMessage(event)" style="display:flex;gap:8px;">
+      <input type="text" id="chatMessageInput" class="form-control" placeholder="اكتب رسالتك هنا..." required style="flex:1;">
+      <button type="submit" id="chatSendBtn" class="btn-mini-green" style="padding:0 14px;">إرسال</button>
+    </form>
+  </div>
+</div>
+
 <script>
   const PLATFORM_COMMISSION_RATE = 0.05; // عمولة المنصة 5%
   const ADMIN_HANDLE = "aamergamil";
@@ -1770,10 +1785,6 @@
       deleteBtnSm: "حذف"
     }
   };
-
-  function detectDeviceLanguage() {
-    return "ar";
-  }
 
   let currentLang = "ar";
 
@@ -2890,6 +2901,12 @@
       ? `<button type="button" class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 ${escapeHtml(t("buyBtn"))} (${escapeHtml(item.priceText)})</button>`
       : "";
 
+    const sellerForChat = normalizeHandle(item.sellerUsername || "");
+    const currentMe = getCurrentUserHandle();
+    const chatBtnHTML = (!item.isCommunity && sellerForChat && sellerForChat !== currentMe)
+      ? `<button type="button" class="btn-details" style="width:100%;padding:9px;margin-top:8px;font-size:12.5px;" onclick="closeModalById('productModal'); openChatModal({ peerHandle: '${escapeHtml(sellerForChat)}', productId: '${escapeHtml(String(item.id || ""))}', productName: '${escapeHtml(item.name || "")}' });">💬 مراسلة البائع (@${escapeHtml(sellerForChat)})</button>`
+      : "";
+
     document.getElementById("modalBody").innerHTML = `
       ${galleryHTML}
       <p style="margin-bottom:6px;"><strong>${escapeHtml(t("priceField"))}</strong> <span style="color:var(--secondary);font-weight:800;">${escapeHtml(item.priceText)}</span></p>
@@ -2898,8 +2915,139 @@
       ${item.chip ? `<p style="margin-bottom:6px;"><strong>${escapeHtml(t("subchipField"))}</strong> ${escapeHtml(item.chip)}</p>` : ""}
       <p style="margin-top:8px;padding:10px;background:#f8f9fa;border-radius:10px;">${escapeHtml(item.desc || t("defaultDesc"))}</p>
       ${buyBtnHTML}
+      ${chatBtnHTML}
     `;
     document.getElementById("productModal").classList.add("open");
+  }
+
+  let activeChatContext = {
+    peerHandle: "",
+    productId: "",
+    productName: ""
+  };
+  let chatPollTimer = null;
+
+  function openChatModal({ peerHandle, productId = "", productName = "" }) {
+    const me = getCurrentUserHandle();
+    const peer = normalizeHandle(peerHandle);
+
+    if (!me) {
+      alert("يرجى ربط محفظة Pi أو تسجيل يوزر حسابك أولاً لبدء الدردشة.");
+      return;
+    }
+    if (!peer) {
+      alert("تعذر تحديد هوية الطرف الآخر في المحادثة.");
+      return;
+    }
+    if (me === peer) {
+      alert("لا يمكنك إرسال رسالة لنفس الحساب.");
+      return;
+    }
+
+    activeChatContext = {
+      peerHandle: peer,
+      productId: productId ? String(productId) : "",
+      productName: productName || ""
+    };
+
+    document.getElementById("chatModalTitle").textContent = `💬 محادثة @${peer}`;
+    document.getElementById("chatModalSubtitle").textContent = productName
+      ? `بخصوص: ${productName}`
+      : `حسابك: @${me}`;
+
+    document.getElementById("chatModal").classList.add("open");
+    fetchAndRenderChatMessages();
+
+    if (chatPollTimer) clearInterval(chatPollTimer);
+    chatPollTimer = setInterval(() => {
+      const modal = document.getElementById("chatModal");
+      if (modal && modal.classList.contains("open")) {
+        fetchAndRenderChatMessages();
+      } else if (chatPollTimer) {
+        clearInterval(chatPollTimer);
+      }
+    }, 5000);
+  }
+
+  async function fetchAndRenderChatMessages() {
+    const me = getCurrentUserHandle();
+    const peer = activeChatContext.peerHandle;
+    const box = document.getElementById("chatMessagesBox");
+    if (!me || !peer || !box) return;
+
+    try {
+      const params = new URLSearchParams({ user: me, peer });
+      const res = await fetch(`/api/messages?${params.toString()}`);
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok || !data.ok || !Array.isArray(data.messages)) return;
+
+      if (!data.messages.length) {
+        box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">لا توجد رسائل بعد. ابدأ المحادثة الآن.</div>`;
+        return;
+      }
+
+      box.innerHTML = data.messages.map((m) => {
+        const isMine = normalizeHandle(m.sender_username) === me;
+        const timeStr = m.created_at
+          ? new Date(m.created_at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
+          : "";
+        return `
+          <div style="
+            align-self: ${isMine ? "flex-start" : "flex-end"};
+            max-width: 82%;
+            background: ${isMine ? "#8E44AD" : "#ffffff"};
+            color: ${isMine ? "#ffffff" : "#2C3E50"};
+            border: ${isMine ? "none" : "1px solid #e0e4e8"};
+            border-radius: 12px;
+            padding: 8px 10px;
+            font-size: 12.5px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+          ">
+            <div>${escapeHtml(m.message_text || "")}</div>
+            <div style="font-size:9.5px;opacity:0.75;margin-top:3px;text-align:left;">${escapeHtml(timeStr)}</div>
+          </div>
+        `;
+      }).join("");
+
+      box.scrollTop = box.scrollHeight;
+    } catch (_) {}
+  }
+
+  async function handleSendChatMessage(event) {
+    event.preventDefault();
+    const me = getCurrentUserHandle();
+    const peer = activeChatContext.peerHandle;
+    const input = document.getElementById("chatMessageInput");
+    const btn = document.getElementById("chatSendBtn");
+    const text = (input?.value || "").trim();
+
+    if (!me || !peer || !text) return;
+
+    btn.disabled = true;
+    try {
+      const res = await fetch("/api/messages", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          sender_username: me,
+          receiver_username: peer,
+          message_text: text,
+          product_id: activeChatContext.productId || null,
+          product_name: activeChatContext.productName || null
+        })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || "تعذر إرسال الرسالة.");
+      }
+      input.value = "";
+      await fetchAndRenderChatMessages();
+    } catch (err) {
+      alert(err?.message || "حدث خطأ أثناء إرسال الرسالة.");
+    } finally {
+      btn.disabled = false;
+    }
   }
 
   function openBuyModal(encodedItem) {
