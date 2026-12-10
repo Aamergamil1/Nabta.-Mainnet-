@@ -1860,7 +1860,6 @@
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
 
-  // هوية اليوزر الحالي (لا تسقط أبداً إلى aamergamil للمستخدمين العاديين)
   function getCurrentUserHandle() {
     const authHandle = normalizeHandle(piAuthenticatedUser);
     if (authHandle) return authHandle;
@@ -1937,10 +1936,11 @@
 
   function isProductPubliclyVisible(item) {
     if (!item || item.isCommunity || item.category === "auctions") return false;
-    if (item.isActive === false) return false;
     const approval = String(item.approvalStatus || "").toLowerCase();
-    // يظهر في السوق العام فقط المنتجات المعتمدة صراحةً من الإدارة
-    return ["approved", "active", "published"].includes(approval);
+    if (["hidden", "blocked", "rejected", "pending_approval", "pending"].includes(approval)) {
+      return false;
+    }
+    return approval === "approved" || approval === "published" || approval === "active";
   }
 
   function loadSellerStateFromStorage() {
@@ -2321,15 +2321,38 @@
     const priceText = row.price_text || `${priceNum} π`;
     const category = row.category || "plants";
 
-    // تحديد حالة الاعتماد بصرامة: أي منتج جديد يُعتبر pending_approval ما لم يُعتمد صراحةً
-    const explicitStatus = String(row.approval_status ?? row.review_status ?? "").toLowerCase();
-    let approvalStatus = explicitStatus;
-    if (!approvalStatus) {
-      if (row.is_approved === true) {
-        approvalStatus = "approved";
-      } else {
-        approvalStatus = "pending_approval";
-      }
+    const statusCandidates = [
+      row.approval_status,
+      row.review_status,
+      row.moderation_status,
+      row.status
+    ]
+      .map(v => String(v ?? "").trim().toLowerCase())
+      .filter(Boolean);
+
+    const isExplicitlyHidden =
+      row.is_active === false ||
+      row.is_hidden === true ||
+      statusCandidates.some(s => ["hidden", "blocked", "rejected", "deleted", "archived"].includes(s));
+
+    const isExplicitlyPending =
+      statusCandidates.some(s => ["pending_approval", "pending", "review", "in_review"].includes(s)) &&
+      row.is_approved !== true &&
+      !statusCandidates.some(s => ["approved", "published"].includes(s));
+
+    let approvalStatus = "pending_approval";
+    if (isExplicitlyHidden) {
+      approvalStatus = "hidden";
+    } else if (
+      row.is_approved === true ||
+      row.published === true ||
+      statusCandidates.some(s => ["approved", "published", "active"].includes(s))
+    ) {
+      approvalStatus = "approved";
+    } else if (isExplicitlyPending) {
+      approvalStatus = "pending_approval";
+    } else if (row.is_active === true) {
+      approvalStatus = "approved";
     }
 
     const sellerHandle = normalizeHandle(row.seller_username || "");
@@ -2348,7 +2371,7 @@
       images: parsedImages,
       isAuction: category === "auctions",
       approvalStatus,
-      isActive: row.is_active !== false && !["hidden", "blocked", "rejected"].includes(approvalStatus),
+      isActive: !isExplicitlyHidden && approvalStatus !== "pending_approval",
       sellerUsername: sellerHandle
     };
   }
@@ -2376,7 +2399,6 @@
     }
   }
 
-  // يعرض فقط المنتجات المملوكة لليوزر الحالي نفسه (وليس منتجات الآخرين)
   function renderMerchantProductsList() {
     const container = document.getElementById("merchantProductsList");
     const countEl = document.getElementById("merchantCount");
@@ -3310,6 +3332,7 @@
 
     if (pageKey === "home") {
       applyFilters();
+      loadProductsFromApi();
     } else if (pageKey === "merchant") {
       loadMerchantProfileFromStorage();
       renderMerchantKpis();
