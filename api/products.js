@@ -1,7 +1,7 @@
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, DELETE, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization, x-admin-username");
 
   if (req.method === "OPTIONS") {
     return res.status(200).end();
@@ -27,13 +27,20 @@ export default async function handler(req, res) {
 
   const tableEndpoint = `${supabaseUrl}/rest/v1/products`;
 
+  function normalizeHandle(val) {
+    return String(val ?? "")
+      .trim()
+      .replace(/^@+/, "")
+      .toLowerCase();
+  }
+
   // دالة مساعدة لتنفيذ الطلب وحذف أي عمود غير موجود في جدول Supabase تلقائياً وإعادة المحاولة
   async function sendWithColumnFallback(url, method, initialPayload) {
     let payload = initialPayload ? { ...initialPayload } : null;
     let lastResponse = null;
     let lastData = null;
 
-    for (let attempt = 0; attempt < 15; attempt++) {
+    for (let attempt = 0; attempt < 20; attempt++) {
       const options = { method, headers };
       if (payload && method !== "GET" && method !== "DELETE") {
         options.body = JSON.stringify(payload);
@@ -46,8 +53,12 @@ export default async function handler(req, res) {
         return { response: lastResponse, data: lastData, payload };
       }
 
-      const errMsg = String(lastData?.message || lastData?.details || "");
-      const match = errMsg.match(/Could not find the '([^']+)' column/i);
+      const errMsg = String(lastData?.message || lastData?.details || lastData?.hint || "");
+      const match =
+        errMsg.match(/Could not find the '([^']+)' column/i) ||
+        errMsg.match(/column "([^"]+)" of relation "products" does not exist/i) ||
+        errMsg.match(/column products\.([a-zA-Z0-9_]+) does not exist/i);
+
       if (match && match[1] && payload && Object.prototype.hasOwnProperty.call(payload, match[1])) {
         delete payload[match[1]];
         continue;
@@ -63,11 +74,9 @@ export default async function handler(req, res) {
     // 1) جلب المنتجات (GET)
     if (req.method === "GET") {
       const { category, chip, seller, all } = req.query;
+      const includeAll = all === "true";
       const params = new URLSearchParams();
 
-      if (all !== "true") {
-        params.set("is_active", "eq.true");
-      }
       if (category && category !== "all" && category !== "الكل") {
         params.set("category", `eq.${category}`);
       }
@@ -75,7 +84,7 @@ export default async function handler(req, res) {
         params.set("chip", `eq.${chip}`);
       }
       if (seller) {
-        params.set("seller_username", `eq.${seller}`);
+        params.set("seller_username", `eq.${normalizeHandle(seller)}`);
       }
       params.set("order", "created_at.desc");
 
@@ -83,9 +92,11 @@ export default async function handler(req, res) {
       let response = await fetch(url, { method: "GET", headers });
       let data = await response.json().catch(() => ({}));
 
-      // في حال لم يكن عمود is_active أو created_at موجوداً، نجرب جلب الجدول مباشرة كاحتياطي
+      // احتياطي في حال عدم وجود عمود created_at
       if (!response.ok) {
-        const fallbackUrl = `${tableEndpoint}?select=*`;
+        const fallbackParams = new URLSearchParams(params);
+        fallbackParams.delete("order");
+        const fallbackUrl = `${tableEndpoint}?${fallbackParams.toString()}`;
         response = await fetch(fallbackUrl, { method: "GET", headers });
         data = await response.json().catch(() => ({}));
       }
@@ -98,13 +109,45 @@ export default async function handler(req, res) {
         });
       }
 
+      let rows = Array.isArray(data) ? data : [];
+
+      // للعرض العام (عندما لا يكون all=true): استبعاد غير المعتمد أو المعلق أو المحجوب
+      if (!includeAll) {
+        rows = rows.filter((row) => {
+          if (row.is_active === false || row.is_hidden === true) return false;
+          const statusVal = String(
+            row.approval_status ?? row.review_status ?? row.moderation_status ?? ""
+          )
+            .trim()
+            .toLowerCase();
+
+          if (["hidden", "blocked", "rejected", "pending_approval", "pending", "review"].includes(statusVal)) {
+            return false;
+          }
+          if (statusVal === "approved" || statusVal === "published" || statusVal === "active") {
+            return true;
+          }
+          if (row.is_approved === true) {
+            return true;
+          }
+          // إذا لم يكن في الجدول عمود approval_status ولا is_approved، نعتمد على is_active !== false
+          const hasApprovalField =
+            row.approval_status !== undefined ||
+            row.review_status !== undefined ||
+            row.moderation_status !== undefined ||
+            row.is_approved !== undefined;
+
+          return !hasApprovalField && row.is_active !== false;
+        });
+      }
+
       return res.status(200).json({
         ok: true,
-        products: Array.isArray(data) ? data : [],
+        products: rows,
       });
     }
 
-    // 2) إضافة منتج جديد (POST)
+    // 2) إضافة منتج جديد (POST) — يبدأ قيد المراجعة ولا يُنشر للعامة قبل الاعتماد
     if (req.method === "POST") {
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
 
@@ -113,6 +156,14 @@ export default async function handler(req, res) {
         return res.status(400).json({
           ok: false,
           error: "Product name is required",
+        });
+      }
+
+      const sellerHandle = normalizeHandle(body.seller_username || "");
+      if (!sellerHandle) {
+        return res.status(400).json({
+          ok: false,
+          error: "seller_username is required",
         });
       }
 
@@ -158,8 +209,12 @@ export default async function handler(req, res) {
         description: body.description ? String(body.description).trim() : null,
         photo_url: photoUrl,
         images: imagesArray,
-        seller_username: String(body.seller_username || "aamergamil").trim(),
-        is_active: body.is_active !== undefined ? Boolean(body.is_active) : true,
+        seller_username: sellerHandle,
+        store_name: body.store_name ? String(body.store_name).trim() : null,
+        approval_status: "pending_approval",
+        review_status: "pending_approval",
+        is_approved: false,
+        is_active: false,
       };
 
       const { response, data } = await sendWithColumnFallback(tableEndpoint, "POST", payload);
@@ -179,7 +234,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // 3) تعديل منتج أو تعطيله (PATCH)
+    // 3) تعديل منتج أو اعتماده أو حجبه (PATCH)
     if (req.method === "PATCH") {
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
       const id = body.id || req.query.id;
@@ -204,13 +259,42 @@ export default async function handler(req, res) {
         "photo_url",
         "images",
         "seller_username",
+        "store_name",
         "is_active",
+        "is_approved",
+        "approval_status",
+        "review_status",
+        "moderation_reason",
       ];
 
       const updatePayload = {};
       for (const key of allowedFields) {
         if (body[key] !== undefined) {
           updatePayload[key] = body[key];
+        }
+      }
+
+      if (updatePayload.seller_username) {
+        updatePayload.seller_username = normalizeHandle(updatePayload.seller_username);
+      }
+
+      const normalizedApproval = String(
+        updatePayload.approval_status ?? updatePayload.review_status ?? ""
+      )
+        .trim()
+        .toLowerCase();
+
+      if (normalizedApproval === "approved" || updatePayload.is_approved === true) {
+        updatePayload.approval_status = "approved";
+        updatePayload.review_status = "approved";
+        updatePayload.is_approved = true;
+        if (updatePayload.is_active === undefined) {
+          updatePayload.is_active = true;
+        }
+      } else if (["hidden", "blocked", "rejected"].includes(normalizedApproval)) {
+        updatePayload.is_approved = false;
+        if (updatePayload.is_active === undefined) {
+          updatePayload.is_active = false;
         }
       }
 
