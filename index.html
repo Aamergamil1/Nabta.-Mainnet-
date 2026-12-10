@@ -288,6 +288,7 @@
       cursor: pointer;
       transition: transform 0.25s ease;
       user-select: none;
+      position: relative;
     }
 
     .category-item:hover, .category-item:active {
@@ -327,6 +328,17 @@
       color: var(--text-main);
       text-align: center;
       white-space: nowrap;
+    }
+
+    .soon-tag {
+      font-size: 9px;
+      font-weight: 800;
+      background: #fef5e7;
+      color: #b9770e;
+      border: 1px solid #fad7a0;
+      border-radius: 999px;
+      padding: 0 6px;
+      margin-top: 2px;
     }
 
     .category-item.selected .category-label {
@@ -1069,7 +1081,6 @@
             <option value="plants">🌱 النباتات</option>
             <option value="animals">🐄 الحيوانات</option>
             <option value="inputs">💧 المدخلات</option>
-            <option value="auctions">📣 المزادات</option>
             <option value="services">🛠️ الخدمات</option>
           </select>
         </div>
@@ -1110,9 +1121,10 @@
         <span class="category-label" id="catLabel-inputs">المدخلات</span>
       </div>
 
-      <div class="category-item" id="cat-btn-auctions" onclick="filterHomeByCategory('auctions')">
+      <div class="category-item" id="cat-btn-auctions" onclick="showAuctionsSoonNotice()">
         <div class="category-circle"><span class="category-icon">📣</span></div>
         <span class="category-label" id="catLabel-auctions">المزادات</span>
+        <span class="soon-tag">SOON</span>
       </div>
 
       <div class="category-item" id="cat-btn-services" onclick="filterHomeByCategory('services')">
@@ -1154,9 +1166,8 @@
   </section>
 
   <section id="page-auctions" class="page">
-    <div class="subpage-header"><h2 class="subpage-title" id="subTitle-auctions">المزادات 📣</h2></div>
-    <div class="chips-bar" id="chips-auctions"></div>
-    <div class="subpage-grid" id="grid-auctions"></div>
+    <div class="subpage-header"><h2 class="subpage-title" id="subTitle-auctions">المزادات 📣 (SOON)</h2></div>
+    <div style="padding:24px 16px;text-align:center;color:var(--text-muted);" id="auctionsSoonPageBox">SOON</div>
   </section>
 
   <section id="page-services" class="page">
@@ -1301,8 +1312,8 @@
     <button class="nav-item active" id="nav-home" onclick="navigateTo('home')">
       <span>🏠</span><span id="navLabel-home">السوق</span>
     </button>
-    <button class="nav-item" id="nav-auctions" onclick="navigateTo('auctions')">
-      <span>📣</span><span id="navLabel-auctions">المزادات</span>
+    <button class="nav-item" id="nav-auctions" onclick="showAuctionsSoonNotice()">
+      <span>📣</span><span id="navLabel-auctions">المزادات (SOON)</span>
     </button>
     <button class="nav-item" id="nav-services" onclick="navigateTo('services')">
       <span>🛠️</span><span id="navLabel-services">الخدمات</span>
@@ -1332,7 +1343,7 @@
           <option value="plants">🌱 النباتات</option>
           <option value="animals">🐄 الحيوانات</option>
           <option value="inputs">💧 المدخلات</option>
-          <option value="auctions">📣 المزادات</option>
+          <option value="auctions">📣 المزادات (SOON)</option>
           <option value="services">🛠️ الخدمات</option>
         </select>
       </div>
@@ -1534,6 +1545,7 @@
       searchResultsTitle: "نتائج البحث والتصفية",
       noMatchingProducts: "لا توجد منتجات مطابقة للتصفية الحالية.",
       noSubpageItems: "لا توجد عناصر في هذا القسم حالياً.",
+      auctionsSoonNotice: "SOON — قريباً: قسم المزادات قيد التطوير حالياً وسيتم إطلاقه بعد اختباره في تطبيق Test.",
       cat_plants: "النباتات",
       cat_animals: "الحيوانات",
       cat_inputs: "المدخلات",
@@ -1543,11 +1555,11 @@
       sub_plants: "المنتجات النباتية 🌱",
       sub_animals: "الحيوانات 🐄",
       sub_inputs: "المدخلات 💧",
-      sub_auctions: "المزادات 📣",
+      sub_auctions: "المزادات 📣 (SOON)",
       sub_services: "الخدمات الزراعية 🛠️",
       sub_community: "المجتمع الزراعي 🤝",
       nav_home: "السوق",
-      nav_auctions: "المزادات",
+      nav_auctions: "المزادات (SOON)",
       nav_services: "الخدمات",
       nav_merchant: "لوحة التاجر",
       nav_community: "المجتمع",
@@ -1660,6 +1672,7 @@
       searchResultsTitle: "Search & Filter Results",
       noMatchingProducts: "No products match the current filters.",
       noSubpageItems: "No items in this section yet.",
+      auctionsSoonNotice: "SOON: Auctions is under development and will launch after testing in the Test app.",
       cat_plants: "Plants",
       cat_animals: "Livestock",
       cat_inputs: "Inputs",
@@ -1669,11 +1682,11 @@
       sub_plants: "Plant Products 🌱",
       sub_animals: "Livestock 🐄",
       sub_inputs: "Agricultural Inputs 💧",
-      sub_auctions: "Auctions 📣",
+      sub_auctions: "Auctions 📣 (SOON)",
       sub_services: "Agricultural Services 🛠️",
       sub_community: "Agro Community 🤝",
       nav_home: "Market",
-      nav_auctions: "Auctions",
+      nav_auctions: "Auctions (SOON)",
       nav_services: "Services",
       nav_merchant: "Merchant",
       nav_community: "Community",
@@ -1786,6 +1799,7 @@
       searchResultsTitle: "搜索与筛选结果",
       noMatchingProducts: "没有符合当前筛选条件的商品。",
       noSubpageItems: "该分类下暂无内容。",
+      auctionsSoonNotice: "SOON：竞拍板块正在开发中，将在测试应用验证后上线。",
       cat_plants: "植物作物",
       cat_animals: "畜牧养殖",
       cat_inputs: "农业投入",
@@ -1795,11 +1809,11 @@
       sub_plants: "植物与作物 🌱",
       sub_animals: "畜牧养殖 🐄",
       sub_inputs: "农业投入品 💧",
-      sub_auctions: "竞拍专场 📣",
+      sub_auctions: "竞拍专场 📣 (SOON)",
       sub_services: "农业服务 🛠️",
       sub_community: "农业社区 🤝",
       nav_home: "市集",
-      nav_auctions: "竞拍",
+      nav_auctions: "竞拍 (SOON)",
       nav_services: "服务",
       nav_merchant: "商家中心",
       nav_community: "社区",
@@ -1908,6 +1922,10 @@
     return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
   }
 
+  function showAuctionsSoonNotice() {
+    alert(t("auctionsSoonNotice"));
+  }
+
   function applyTranslations() {
     const isRtl = currentLang === "ar";
     document.documentElement.lang = currentLang;
@@ -1928,6 +1946,7 @@
 
     setText("backBtn", t("back"));
     setText("ordersLabelText", t("orders"));
+    setText("auctionsSoonPageBox", t("auctionsSoonNotice"));
 
     const statusEl = document.getElementById("piWalletStatus");
     const connectBtn = document.getElementById("piConnectBtn");
@@ -1947,13 +1966,12 @@
     setText("filterCatLabel", t("categoryLabel"));
 
     const filterCatSelect = document.getElementById("filterCategory");
-    if (filterCatSelect && filterCatSelect.options.length >= 6) {
+    if (filterCatSelect && filterCatSelect.options.length >= 5) {
       filterCatSelect.options[0].textContent = t("allCategories");
       filterCatSelect.options[1].textContent = `🌱 ${t("cat_plants")}`;
       filterCatSelect.options[2].textContent = `🐄 ${t("cat_animals")}`;
       filterCatSelect.options[3].textContent = `💧 ${t("cat_inputs")}`;
-      filterCatSelect.options[4].textContent = `📣 ${t("cat_auctions")}`;
-      filterCatSelect.options[5].textContent = `🛠️ ${t("cat_services")}`;
+      filterCatSelect.options[4].textContent = `🛠️ ${t("cat_services")}`;
     }
 
     setText("filterPriceLabel", t("maxPriceLabel"));
@@ -2028,7 +2046,7 @@
       prodCatSelect.options[1].textContent = `🌱 ${t("cat_plants")}`;
       prodCatSelect.options[2].textContent = `🐄 ${t("cat_animals")}`;
       prodCatSelect.options[3].textContent = `💧 ${t("cat_inputs")}`;
-      prodCatSelect.options[4].textContent = `📣 ${t("cat_auctions")}`;
+      prodCatSelect.options[4].textContent = `📣 ${t("cat_auctions")} (SOON)`;
       prodCatSelect.options[5].textContent = `🛠️ ${t("cat_services")}`;
     }
 
@@ -2056,7 +2074,7 @@
     }
     applyTranslations();
     applyFilters();
-    if (activePage !== "home" && activePage !== "merchant") {
+    if (activePage !== "home" && activePage !== "merchant" && activePage !== "auctions") {
       initSubpage(activePage);
     }
   }
@@ -2132,22 +2150,6 @@
       sellerUsername: "aamergamil"
     },
     {
-      id: 401,
-      name: "مزاد محصول حبوب موسمي",
-      priceNum: 2.0,
-      priceText: "2 π",
-      category: "auctions",
-      chip: "المزادات الحية النشطة",
-      timer: "متبقي: 24 ساعة",
-      qty: "2 طن",
-      location: "الخرطوم",
-      desc: "مزاد مباشر على محصول حبوب مفروز وجاهز للتسليم.",
-      photo: "https://images.unsplash.com/photo-1574323347407-f5e1ad6d020b?auto=format&fit=crop&w=600&q=75",
-      isAuction: true,
-      isActive: true,
-      sellerUsername: "aamergamil"
-    },
-    {
       id: 501,
       name: "تأجير جرار ومعدات حرث زراعي",
       priceNum: 0.3,
@@ -2189,7 +2191,6 @@
     community: ["مناقشات المزارعين", "تجارب وقصص نجاح", "أسعار السوق اليوم", "التعاونيات والمبادرات"]
   };
 
-  // الوحدات العالمية المقترحة تلقائياً حسب الصنف الرئيسي والفرعي
   const recommendedUnitBySubchip = {
     "البذور والحبوب": "ton",
     "الفواكه والخضروات": "kg",
@@ -2203,9 +2204,6 @@
     "معدات الري": "unit",
     "الأدوات الزراعية": "unit",
     "تقنيات الزراعة": "unit",
-    "المزادات الحية النشطة": "ton",
-    "المزادات القادمة": "ton",
-    "المزادات المنتهية": "ton",
     "النقل والشحن الزراعي": "ton",
     "الاستشارات والمهندسين": "day",
     "تأجير المعدات": "day",
@@ -2219,7 +2217,6 @@
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
 
-  // بيانات مالية ولوحة التاجر
   let merchantStats = {
     totalSalesPi: 12.5,
     newOrdersCount: 3,
@@ -2329,7 +2326,6 @@
     const holder = document.getElementById("qrSvgHolder");
     const caption = document.getElementById("qrCaptionText");
 
-    // توليد شبكة QR بصرية بسيطة ومحددة بناءً على نص الطلب
     let hash = 0;
     for (let i = 0; i < payload.length; i++) {
       hash = ((hash << 5) - hash) + payload.charCodeAt(i);
@@ -2436,7 +2432,9 @@
       const res = await fetch("/api/products?all=true");
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok && Array.isArray(data.products)) {
-        const dbProducts = data.products.map(normalizeDbProduct);
+        const dbProducts = data.products
+          .map(normalizeDbProduct)
+          .filter(p => p.category !== "auctions");
         const communityItems = defaultCatalogItems.filter(i => i.isCommunity);
         catalogItems = [...dbProducts, ...communityItems];
 
@@ -2447,7 +2445,7 @@
 
         renderMerchantProductsList();
         applyFilters();
-        if (activePage !== "home" && activePage !== "merchant") {
+        if (activePage !== "home" && activePage !== "merchant" && activePage !== "auctions") {
           initSubpage(activePage);
         }
       }
@@ -2669,7 +2667,7 @@
   function buildProductCardHTML(item) {
     const encoded = encodeURIComponent(JSON.stringify(item));
     const canBuy = !item.isCommunity;
-    const buyLabel = item.isAuction ? t("bidBtn") : t("buyBtn");
+    const buyLabel = t("buyBtn");
     const detailsLabel = item.isCommunity ? t("readPostBtn") : t("detailsBtn");
 
     return `
@@ -2678,7 +2676,6 @@
         <div class="product-info">
           <div class="product-name">${escapeHtml(item.name)}</div>
           ${item.location ? `<div class="product-meta-line">📍 ${escapeHtml(item.location)}${item.qty ? ` | ${escapeHtml(item.qty)}` : ''}</div>` : ''}
-          ${item.isAuction && item.timer ? `<span class="auction-timer">⏳ ${escapeHtml(item.timer)}</span>` : ''}
           <div class="${item.isCommunity ? 'community-meta' : 'product-price'}">${escapeHtml(item.priceText)}</div>
           <div class="card-actions">
             ${canBuy ? `<button type="button" class="btn-buy" onclick="openBuyModal('${encoded}')">🛒 ${buyLabel}</button>` : ''}
@@ -2690,6 +2687,10 @@
   }
 
   function filterHomeByCategory(catKey) {
+    if (catKey === "auctions") {
+      showAuctionsSoonNotice();
+      return;
+    }
     const selectEl = document.getElementById("filterCategory");
     if (!selectEl) return;
     selectEl.value = selectEl.value === catKey ? "all" : catKey;
@@ -2701,7 +2702,7 @@
     const selectEl = document.getElementById("filterCategory");
     const selectedCat = selectEl ? selectEl.value : "all";
     document.querySelectorAll(".category-item").forEach(el => el.classList.remove("selected"));
-    if (selectedCat && selectedCat !== "all") {
+    if (selectedCat && selectedCat !== "all" && selectedCat !== "auctions") {
       const activeEl = document.getElementById(`cat-btn-${selectedCat}`);
       if (activeEl) activeEl.classList.add("selected");
     }
@@ -2710,7 +2711,7 @@
   function openSelectedSubpage() {
     const selectEl = document.getElementById("filterCategory");
     const selectedCat = selectEl ? selectEl.value : "all";
-    if (selectedCat !== "all" && subpagesChips[selectedCat]) {
+    if (selectedCat !== "all" && selectedCat !== "auctions" && subpagesChips[selectedCat]) {
       navigateTo(selectedCat);
     } else {
       navigateTo("plants");
@@ -2769,7 +2770,7 @@
     }
 
     const filtered = catalogItems.filter(item => {
-      if (item.isCommunity || item.isActive === false) return false;
+      if (item.isCommunity || item.isActive === false || item.category === "auctions") return false;
       const matchSearch = !q ||
         String(item.name || "").toLowerCase().includes(q) ||
         String(item.desc || "").toLowerCase().includes(q) ||
@@ -2794,6 +2795,10 @@
   }
 
   function initSubpage(pageKey) {
+    if (pageKey === "auctions") {
+      showAuctionsSoonNotice();
+      return;
+    }
     const chips = subpagesChips[pageKey] || [];
     const selectedChip = activeChipByPage[pageKey] || chips[0];
     activeChipByPage[pageKey] = selectedChip;
@@ -3039,7 +3044,6 @@
     }
   }
 
-  // الزر العائم ونموذج إضافة منتج (حد 5 صور مضغوطة + تخصيص المزادات)
   const MAX_IMAGES = 5;
   let compressedImages = [];
 
@@ -3051,11 +3055,17 @@
   }
 
   function handleCategoryModeChange() {
-    const cat = document.getElementById("prodCategory").value;
-    const isAuction = cat === "auctions";
+    const catSelect = document.getElementById("prodCategory");
+    let cat = catSelect.value;
 
-    document.getElementById("standardSaleFields").style.display = isAuction ? "none" : "block";
-    document.getElementById("auctionOnlyFields").style.display = isAuction ? "block" : "none";
+    if (cat === "auctions") {
+      showAuctionsSoonNotice();
+      cat = "plants";
+      catSelect.value = "plants";
+    }
+
+    document.getElementById("standardSaleFields").style.display = "block";
+    document.getElementById("auctionOnlyFields").style.display = "none";
 
     const subSelect = document.getElementById("prodSubchip");
     const chips = subpagesChips[cat] || [];
@@ -3153,28 +3163,19 @@
 
     const name = document.getElementById("prodName").value.trim();
     const category = document.getElementById("prodCategory").value;
+    if (!category || category === "auctions") {
+      showAuctionsSoonNotice();
+      return;
+    }
+
     const chip = document.getElementById("prodSubchip").value;
     const qty = document.getElementById("prodQty").value;
     const unit = document.getElementById("prodUnit").value;
     const location = document.getElementById("prodLocation").value.trim();
     const desc = document.getElementById("prodDesc").value.trim();
-    const isAuction = category === "auctions";
-
-    let priceNum = 0;
-    let priceText = "";
-    let finalDesc = desc;
-
-    if (isAuction) {
-      priceNum = parseFloat(document.getElementById("auctionStartPrice").value);
-      const hours = parseInt(document.getElementById("auctionDurationHours").value || "24", 10);
-      if (!name || !category || !chip || !qty || isNaN(priceNum) || !location || !desc) return;
-      priceText = `${priceNum} π`;
-      finalDesc = `${desc} | Auction: ${hours}h`;
-    } else {
-      priceNum = parseFloat(document.getElementById("prodPrice").value);
-      if (!name || !category || !chip || !qty || isNaN(priceNum) || !location || !desc) return;
-      priceText = category === "services" && unit === "day" ? `${priceNum} π / day` : `${priceNum} π`;
-    }
+    const priceNum = parseFloat(document.getElementById("prodPrice").value);
+    if (!name || !category || !chip || !qty || isNaN(priceNum) || !location || !desc) return;
+    const priceText = category === "services" && unit === "day" ? `${priceNum} π / day` : `${priceNum} π`;
 
     const submitBtn = document.getElementById("publishSubmitBtn");
     submitBtn.disabled = true;
@@ -3197,7 +3198,7 @@
           price_num: priceNum,
           price_text: priceText,
           location,
-          description: finalDesc,
+          description: desc,
           photo_url: photoUrl,
           images: imagesUrls,
           seller_username: sellerUsername,
@@ -3227,6 +3228,11 @@
   }
 
   function navigateTo(pageKey) {
+    if (pageKey === "auctions") {
+      showAuctionsSoonNotice();
+      return;
+    }
+
     activePage = pageKey;
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
     document.getElementById(`page-${pageKey}`).classList.add("active");
