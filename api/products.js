@@ -25,6 +25,40 @@ export default async function handler(req, res) {
     Prefer: "return=representation",
   };
 
+  const tableEndpoint = `${supabaseUrl}/rest/v1/products`;
+
+  // دالة مساعدة لتنفيذ الطلب وحذف أي عمود غير موجود في جدول Supabase تلقائياً وإعادة المحاولة
+  async function sendWithColumnFallback(url, method, initialPayload) {
+    let payload = initialPayload ? { ...initialPayload } : null;
+    let lastResponse = null;
+    let lastData = null;
+
+    for (let attempt = 0; attempt < 15; attempt++) {
+      const options = { method, headers };
+      if (payload && method !== "GET" && method !== "DELETE") {
+        options.body = JSON.stringify(payload);
+      }
+
+      lastResponse = await fetch(url, options);
+      lastData = await lastResponse.json().catch(() => ({}));
+
+      if (lastResponse.ok) {
+        return { response: lastResponse, data: lastData, payload };
+      }
+
+      const errMsg = String(lastData?.message || lastData?.details || "");
+      const match = errMsg.match(/Could not find the '([^']+)' column/i);
+      if (match && match[1] && payload && Object.prototype.hasOwnProperty.call(payload, match[1])) {
+        delete payload[match[1]];
+        continue;
+      }
+
+      break;
+    }
+
+    return { response: lastResponse, data: lastData, payload };
+  }
+
   try {
     // 1) جلب المنتجات (GET)
     if (req.method === "GET") {
@@ -45,9 +79,16 @@ export default async function handler(req, res) {
       }
       params.set("order", "created_at.desc");
 
-      const url = `${supabaseUrl}/rest/v1/products?${params.toString()}`;
-      const response = await fetch(url, { method: "GET", headers });
-      const data = await response.json();
+      let url = `${tableEndpoint}?${params.toString()}`;
+      let response = await fetch(url, { method: "GET", headers });
+      let data = await response.json().catch(() => ({}));
+
+      // في حال لم يكن عمود is_active أو created_at موجوداً، نجرب جلب الجدول مباشرة كاحتياطي
+      if (!response.ok) {
+        const fallbackUrl = `${tableEndpoint}?select=*`;
+        response = await fetch(fallbackUrl, { method: "GET", headers });
+        data = await response.json().catch(() => ({}));
+      }
 
       if (!response.ok) {
         return res.status(response.status).json({
@@ -83,8 +124,7 @@ export default async function handler(req, res) {
           : 0;
 
       const priceNum = Number.isFinite(rawPrice) && rawPrice >= 0 ? rawPrice : 0;
-      const priceText =
-        String(body.price_text || "").trim() || `${priceNum} π`;
+      const priceText = String(body.price_text || "").trim() || `${priceNum} π`;
 
       let imagesArray = [];
       if (Array.isArray(body.images)) {
@@ -113,6 +153,7 @@ export default async function handler(req, res) {
         qty_label: String(body.qty_label || "1 وحدة").trim(),
         price_num: priceNum,
         price_text: priceText,
+        price: priceNum,
         location: body.location ? String(body.location).trim() : null,
         description: body.description ? String(body.description).trim() : null,
         photo_url: photoUrl,
@@ -121,19 +162,12 @@ export default async function handler(req, res) {
         is_active: body.is_active !== undefined ? Boolean(body.is_active) : true,
       };
 
-      const url = `${supabaseUrl}/rest/v1/products`;
-      const response = await fetch(url, {
-        method: "POST",
-        headers,
-        body: JSON.stringify(payload),
-      });
+      const { response, data } = await sendWithColumnFallback(tableEndpoint, "POST", payload);
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        return res.status(response.status).json({
+      if (!response || !response.ok) {
+        return res.status(response?.status || 500).json({
           ok: false,
-          error: data.message || "Failed to insert product",
+          error: data?.message || "Failed to insert product",
           details: data,
         });
       }
@@ -164,6 +198,7 @@ export default async function handler(req, res) {
         "qty_label",
         "price_num",
         "price_text",
+        "price",
         "location",
         "description",
         "photo_url",
@@ -185,19 +220,13 @@ export default async function handler(req, res) {
         updatePayload.price_text = `${num} π`;
       }
 
-      const url = `${supabaseUrl}/rest/v1/products?id=eq.${encodeURIComponent(id)}`;
-      const response = await fetch(url, {
-        method: "PATCH",
-        headers,
-        body: JSON.stringify(updatePayload),
-      });
+      const url = `${tableEndpoint}?id=eq.${encodeURIComponent(id)}`;
+      const { response, data } = await sendWithColumnFallback(url, "PATCH", updatePayload);
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        return res.status(response.status).json({
+      if (!response || !response.ok) {
+        return res.status(response?.status || 500).json({
           ok: false,
-          error: data.message || "Failed to update product",
+          error: data?.message || "Failed to update product",
           details: data,
         });
       }
@@ -212,7 +241,7 @@ export default async function handler(req, res) {
     // 4) حذف منتج (DELETE)
     if (req.method === "DELETE") {
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
-      const id = req.query.id || body.id;
+      const id = body.id || req.query.id;
 
       if (!id) {
         return res.status(400).json({
@@ -221,7 +250,7 @@ export default async function handler(req, res) {
         });
       }
 
-      const url = `${supabaseUrl}/rest/v1/products?id=eq.${encodeURIComponent(id)}`;
+      const url = `${tableEndpoint}?id=eq.${encodeURIComponent(id)}`;
       const response = await fetch(url, {
         method: "DELETE",
         headers,
