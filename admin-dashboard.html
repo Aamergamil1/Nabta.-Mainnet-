@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لوحة إدارة نبتة أفرو — Mainnet</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
       --bg: #0f172a;
@@ -45,6 +46,15 @@
       flex-wrap: wrap;
       gap: 8px;
       align-items: center;
+    }
+    .admin-badge {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #e2e8f0;
     }
     input, select, button {
       border-radius: 10px;
@@ -153,6 +163,27 @@
       border: 1px solid var(--border);
       background: var(--card-2);
     }
+    .gate-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .gate-card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: #f87171;
+    }
+    .gate-card p {
+      margin: 0 auto 16px;
+      max-width: 520px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    #adminWorkspace { display: none; }
   </style>
 </head>
 <body>
@@ -160,88 +191,110 @@
     <div class="topbar">
       <div class="brand">
         <h1>لوحة إدارة نبتة أفرو (MAINNET)</h1>
-        <p id="adminStatusText">جاهز للاتصال بقاعدة بيانات الماينت</p>
+        <p id="adminStatusText">جاري التحقق من هوية المدير @aamergamil...</p>
       </div>
       <div class="admin-controls">
         <a href="./index.html" style="text-decoration:none;background:#334155;color:#fff;padding:9px 12px;border-radius:10px;font-size:13px;font-weight:600;">🏠 السوق</a>
-        <input id="adminInput" type="text" value="aamergamil" placeholder="اسم المدير / المشرف" />
-        <button id="refreshBtn" type="button">تحديث البيانات</button>
+        <span class="admin-badge" id="verifiedUserBadge">غير موثق</span>
+        <button id="authAdminBtn" class="secondary" type="button">تحقق بحساب Pi</button>
+        <button id="refreshBtn" type="button" disabled>تحديث البيانات</button>
       </div>
     </div>
 
     <div id="alertBox" class="alert"></div>
 
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="overview" type="button">النظرة العامة</button>
-      <button class="tab-btn" data-tab="moderation" type="button">المنتجات والمراجعة (<span id="pendingModCountBadge">0</span>)</button>
-      <button class="tab-btn" data-tab="users" type="button">التجار والمستخدمون</button>
-      <button class="tab-btn" data-tab="escrow" type="button">الطلبات والضمان</button>
-      <button class="tab-btn" data-tab="finance" type="button">المالية والنزاعات</button>
+    <div id="accessDeniedGate" class="gate-card">
+      <h2>⛔ صلاحية الدخول مقيدة</h2>
+      <p id="gateMessageText">
+        هذه اللوحة مخصصة حصراً للمدير المعتمد <strong>@aamergamil</strong> بعد تأكيد الهوية عبر حساب Pi. أي حساب آخر أو جلسة غير موثقة لا يمكنه الاطلاع على بيانات الإدارة.
+      </p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button id="gateAuthBtn" type="button">تأكيد الهوية عبر Pi (@aamergamil)</button>
+        <a href="./index.html" style="text-decoration:none;background:#334155;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;font-weight:600;">العودة إلى السوق</a>
+      </div>
     </div>
 
-    <!-- تبويب 1: النظرة العامة -->
-    <section id="tab-overview" class="tab-content">
-      <div class="kpis" id="kpisGrid"></div>
-      <div class="panel">
-        <h2>آخر إجراءات الإدارة (Audit Logs)</h2>
-        <div class="table-wrap" id="logsBox"></div>
+    <div id="adminWorkspace">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="overview" type="button">النظرة العامة</button>
+        <button class="tab-btn" data-tab="moderation" type="button">المنتجات والمراجعة (<span id="pendingModCountBadge">0</span>)</button>
+        <button class="tab-btn" data-tab="users" type="button">التجار والمستخدمون</button>
+        <button class="tab-btn" data-tab="escrow" type="button">الطلبات والضمان</button>
+        <button class="tab-btn" data-tab="finance" type="button">المالية والنزاعات</button>
       </div>
-    </section>
 
-    <!-- تبويب 2: مراجعة المنتجات، الموافقة، الحجب، والحذف -->
-    <section id="tab-moderation" class="tab-content" style="display:none;">
-      <div class="panel">
-        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
-          <h2 style="margin:0;">مراجعة طلبات نشر المنتجات وحجب/حذف المخالفات</h2>
-          <select id="moderationFilterSelect" onchange="renderModerationProducts()">
-            <option value="all">كل المنتجات</option>
-            <option value="pending">بانتظار الموافقة (قيد المراجعة)</option>
-            <option value="approved">المعتمدة والظاهرة في الرئيسية</option>
-            <option value="hidden">المحجوبة / الموقوفة</option>
-          </select>
+      <!-- تبويب 1: النظرة العامة -->
+      <section id="tab-overview" class="tab-content">
+        <div class="kpis" id="kpisGrid"></div>
+        <div class="panel">
+          <h2>آخر إجراءات الإدارة (Audit Logs)</h2>
+          <div class="table-wrap" id="logsBox"></div>
         </div>
-        <div class="table-wrap" id="moderationBox"></div>
-      </div>
-    </section>
+      </section>
 
-    <!-- تبويب 3: التجار والمستخدمون -->
-    <section id="tab-users" class="tab-content" style="display:none;">
-      <div class="panel">
-        <h2>قائمة التجار المسجلين في الماينت</h2>
-        <div class="table-wrap" id="merchantsBox"></div>
-      </div>
-    </section>
+      <!-- تبويب 2: مراجعة المنتجات، الموافقة، الحجب، والحذف -->
+      <section id="tab-moderation" class="tab-content" style="display:none;">
+        <div class="panel">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <h2 style="margin:0;">مراجعة طلبات نشر المنتجات وحجب/حذف المخالفات</h2>
+            <select id="moderationFilterSelect" onchange="renderModerationProducts()">
+              <option value="all">كل المنتجات</option>
+              <option value="pending">بانتظار الموافقة (قيد المراجعة)</option>
+              <option value="approved">المعتمدة والظاهرة في الرئيسية</option>
+              <option value="hidden">المحجوبة / الموقوفة</option>
+            </select>
+          </div>
+          <div class="table-wrap" id="moderationBox"></div>
+        </div>
+      </section>
 
-    <!-- تبويب 4: الطلبات والضمان -->
-    <section id="tab-escrow" class="tab-content" style="display:none;">
-      <div class="panel">
-        <h2>طلبات الضمان (Escrow Orders)</h2>
-        <div class="table-wrap" id="ordersBox"></div>
-      </div>
-    </section>
+      <!-- تبويب 3: التجار والمستخدمون -->
+      <section id="tab-users" class="tab-content" style="display:none;">
+        <div class="panel">
+          <h2>قائمة التجار المسجلين في الماينت</h2>
+          <div class="table-wrap" id="merchantsBox"></div>
+        </div>
+      </section>
 
-    <!-- تبويب 5: المالية والنزاعات -->
-    <section id="tab-finance" class="tab-content" style="display:none;">
-      <div class="panel">
-        <h2>طلبات السحب (Withdrawals)</h2>
-        <div class="table-wrap" id="withdrawalsBox"></div>
-      </div>
-      <div class="panel">
-        <h2>النزاعات والطلبات المعلقة</h2>
-        <div class="table-wrap" id="disputesBox"></div>
-      </div>
-    </section>
+      <!-- تبويب 4: الطلبات والضمان -->
+      <section id="tab-escrow" class="tab-content" style="display:none;">
+        <div class="panel">
+          <h2>طلبات الضمان (Escrow Orders)</h2>
+          <div class="table-wrap" id="ordersBox"></div>
+        </div>
+      </section>
+
+      <!-- تبويب 5: المالية والنزاعات -->
+      <section id="tab-finance" class="tab-content" style="display:none;">
+        <div class="panel">
+          <h2>طلبات السحب (Withdrawals)</h2>
+          <div class="table-wrap" id="withdrawalsBox"></div>
+        </div>
+        <div class="panel">
+          <h2>النزاعات والطلبات المعلقة</h2>
+          <div class="table-wrap" id="disputesBox"></div>
+        </div>
+      </section>
+    </div>
   </div>
 
   <script>
+    const REQUIRED_ADMIN_USERNAME = "aamergamil";
+
     const state = {
       data: null,
       products: [],
       activeTab: "overview",
-      busy: false
+      busy: false,
+      verifiedUsername: "",
+      isAuthorized: false
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function normalizeHandle(val) {
+      return String(val ?? "").trim().replace(/^@+/, "").toLowerCase();
+    }
 
     function escapeHtml(val) {
       return String(val ?? "")
@@ -264,19 +317,98 @@
       box.textContent = "";
     }
 
+    function applyAccessState(authorized, handle = "", reasonText = "") {
+      const cleanHandle = normalizeHandle(handle);
+      const allowed = Boolean(authorized && cleanHandle === REQUIRED_ADMIN_USERNAME);
+
+      state.isAuthorized = allowed;
+      state.verifiedUsername = allowed ? cleanHandle : "";
+
+      $("accessDeniedGate").style.display = allowed ? "none" : "block";
+      $("adminWorkspace").style.display = allowed ? "block" : "none";
+      $("refreshBtn").disabled = !allowed || state.busy;
+
+      if (allowed) {
+        $("verifiedUserBadge").textContent = `@${REQUIRED_ADMIN_USERNAME}`;
+        $("adminStatusText").textContent = `متصل كمدير موثق: @${REQUIRED_ADMIN_USERNAME} — Mainnet`;
+      } else {
+        state.data = null;
+        state.products = [];
+        $("verifiedUserBadge").textContent = cleanHandle ? `@${cleanHandle} (غير مصرح)` : "غير موثق";
+        $("adminStatusText").textContent = "تم حجب اللوحة — الدخول مقصور على @aamergamil فقط";
+        if (reasonText) {
+          $("gateMessageText").textContent = reasonText;
+        }
+      }
+    }
+
+    async function authenticateAdminViaPi(interactive = false) {
+      if (state.busy) return;
+      clearAlert();
+
+      if (!window.Pi || typeof window.Pi.authenticate !== "function") {
+        applyAccessState(
+          false,
+          "",
+          "يلزم فتح الصفحة داخل Pi Browser وتأكيد تسجيل الدخول بحساب @aamergamil للوصول إلى لوحة الإدارة."
+        );
+        if (interactive) {
+          showAlert("لم يتم اكتشاف Pi SDK. افتح الصفحة داخل Pi Browser.", "error");
+        }
+        return;
+      }
+
+      try {
+        if (window.Pi && typeof window.Pi.init === "function") {
+          try { window.Pi.init({ version: "2.0", sandbox: false }); } catch (_) {}
+        }
+
+        const auth = await window.Pi.authenticate(["username"], () => {});
+        const username = normalizeHandle(auth?.user?.username || "");
+
+        if (username !== REQUIRED_ADMIN_USERNAME) {
+          applyAccessState(
+            false,
+            username,
+            `الحساب الحالي (@${username || "غير معروف"}) لا يملك صلاحية الوصول إلى لوحة الإدارة. الدخول مخصص لـ @aamergamil فقط.`
+          );
+          showAlert("هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة.", "error");
+          return;
+        }
+
+        applyAccessState(true, username);
+        await loadOverview();
+      } catch (err) {
+        applyAccessState(
+          false,
+          "",
+          "تعذر تأكيد هوية المدير عبر حساب Pi. يرجى المحاولة مرة أخرى بحساب @aamergamil."
+        );
+        if (interactive) {
+          showAlert(err?.message || "فشل التحقق من حساب Pi", "error");
+        }
+      }
+    }
+
     function getAdminUsername() {
-      return String($("adminInput").value || "aamergamil").trim().replace(/^@+/, "").toLowerCase();
+      if (!state.isAuthorized || state.verifiedUsername !== REQUIRED_ADMIN_USERNAME) {
+        throw new Error("صلاحية الإدارة غير مفعلة لحساب @aamergamil.");
+      }
+      return REQUIRED_ADMIN_USERNAME;
     }
 
     function setBusy(isBusy) {
       state.busy = isBusy;
-      $("refreshBtn").disabled = isBusy;
+      $("refreshBtn").disabled = !state.isAuthorized || isBusy;
+      $("authAdminBtn").disabled = isBusy;
+      $("gateAuthBtn").disabled = isBusy;
       document.querySelectorAll("button[data-action-btn]").forEach((b) => {
         b.disabled = isBusy;
       });
     }
 
     function switchTab(tabName) {
+      if (!state.isAuthorized) return;
       state.activeTab = tabName;
       document.querySelectorAll(".tab-btn").forEach((btn) => {
         btn.classList.toggle("active", btn.dataset.tab === tabName);
@@ -324,10 +456,17 @@
     async function loadOverview() {
       if (state.busy) return;
       clearAlert();
-      setBusy(true);
 
-      const adminUser = getAdminUsername();
-      $("adminStatusText").textContent = `جاري التحقق من @${adminUser} وتحميل بيانات الماينت...`;
+      let adminUser = "";
+      try {
+        adminUser = getAdminUsername();
+      } catch (err) {
+        applyAccessState(false, "", err.message);
+        return;
+      }
+
+      setBusy(true);
+      $("adminStatusText").textContent = `جاري تحميل بيانات الماينت للمدير @${adminUser}...`;
 
       try {
         const res = await fetch(`/api/admin/overview?admin=${encodeURIComponent(adminUser)}`, {
@@ -335,9 +474,19 @@
         });
         const json = await res.json().catch(() => ({}));
 
-        if (!res.ok || !json.success) {
-          $("adminStatusText").textContent = "تعذر الدخول للوحة الإدارة";
+        if (res.status === 401 || res.status === 403 || !res.ok || !json.success) {
+          const serverRoleHandle = normalizeHandle(json?.admin?.username || "");
+          if (res.status === 401 || res.status === 403 || (serverRoleHandle && serverRoleHandle !== REQUIRED_ADMIN_USERNAME)) {
+            applyAccessState(false, serverRoleHandle, json.error || "غير مصرح بالوصول إلى لوحة الإدارة.");
+          }
           showAlert(json.error || "فشل تحميل بيانات الإدارة", "error");
+          return;
+        }
+
+        const verifiedServerHandle = normalizeHandle(json?.admin?.username || adminUser);
+        if (verifiedServerHandle !== REQUIRED_ADMIN_USERNAME) {
+          applyAccessState(false, verifiedServerHandle, "الهوية الموثقة لا تطابق @aamergamil.");
+          showAlert("غير مصرح بالوصول إلى لوحة الإدارة.", "error");
           return;
         }
 
@@ -358,9 +507,8 @@
         }
         state.products = productsList;
 
-        const role = json.admin?.role || "admin";
-        const handle = json.admin?.username || adminUser;
-        $("adminStatusText").textContent = `متصل كمدير: @${handle} (${role}) — Mainnet`;
+        const role = json.admin?.role || "super_admin";
+        $("adminStatusText").textContent = `متصل كمدير: @${REQUIRED_ADMIN_USERNAME} (${role}) — Mainnet`;
         renderAll();
       } catch (err) {
         $("adminStatusText").textContent = "خطأ في الاتصال بالخادم";
@@ -371,11 +519,18 @@
     }
 
     async function runProductModeration(action, productId, extra = {}) {
-      if (state.busy) return;
+      if (state.busy || !state.isAuthorized) return;
       clearAlert();
-      setBusy(true);
 
-      const adminUser = getAdminUsername();
+      let adminUser = "";
+      try {
+        adminUser = getAdminUsername();
+      } catch (_) {
+        applyAccessState(false, "");
+        return;
+      }
+
+      setBusy(true);
       try {
         let res = await fetch("/api/admin/action", {
           method: "POST",
@@ -393,11 +548,17 @@
         });
         let json = await res.json().catch(() => ({}));
 
+        if (res.status === 401 || res.status === 403) {
+          applyAccessState(false, "");
+          showAlert(json.error || "غير مصرح بتنفيذ هذا الإجراء.", "error");
+          return;
+        }
+
         if (!res.ok || !json.success) {
           if (action === "approve_product") {
             res = await fetch("/api/products", {
               method: "PATCH",
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "application/json", "x-admin-username": adminUser },
               body: JSON.stringify({
                 id: productId,
                 approval_status: "approved",
@@ -408,7 +569,7 @@
           } else if (action === "hide_product") {
             res = await fetch("/api/products", {
               method: "PATCH",
-              headers: { "Content-Type": "application/json" },
+              headers: { "Content-Type": "application/json", "x-admin-username": adminUser },
               body: JSON.stringify({
                 id: productId,
                 approval_status: "hidden",
@@ -419,7 +580,8 @@
             });
           } else if (action === "delete_product") {
             res = await fetch(`/api/products?id=${encodeURIComponent(productId)}`, {
-              method: "DELETE"
+              method: "DELETE",
+              headers: { "x-admin-username": adminUser }
             });
           }
           json = await res.json().catch(() => ({}));
@@ -440,21 +602,30 @@
     }
 
     function handleHideProduct(id) {
+      if (!state.isAuthorized) return;
       const reason = prompt("اكتب سبب حجب المنتج (اختياري):") || "مخالفة شروط النشر";
       runProductModeration("hide_product", id, { reason: reason.trim() });
     }
 
     function handleDeleteProduct(id) {
+      if (!state.isAuthorized) return;
       if (!confirm("هل أنت متأكد من حذف هذا المنتج نهائياً؟")) return;
       runProductModeration("delete_product", id, { reason: "حذف منتج مخالف" });
     }
 
     async function runAdminAction(payload) {
-      if (state.busy) return;
+      if (state.busy || !state.isAuthorized) return;
       clearAlert();
-      setBusy(true);
 
-      const adminUser = getAdminUsername();
+      let adminUser = "";
+      try {
+        adminUser = getAdminUsername();
+      } catch (_) {
+        applyAccessState(false, "");
+        return;
+      }
+
+      setBusy(true);
       try {
         const res = await fetch("/api/admin/action", {
           method: "POST",
@@ -468,6 +639,13 @@
           })
         });
         const json = await res.json().catch(() => ({}));
+
+        if (res.status === 401 || res.status === 403) {
+          applyAccessState(false, "");
+          showAlert(json.error || "غير مصرح بتنفيذ هذا الإجراء.", "error");
+          return;
+        }
+
         if (!res.ok || !json.success) {
           showAlert(json.error || "فشل تنفيذ الإجراء الإداري", "error");
           return;
@@ -484,7 +662,7 @@
 
     function renderAll() {
       const d = state.data;
-      if (!d) return;
+      if (!d || !state.isAuthorized) return;
 
       const pendingCount = state.products.filter(p => getProductModerationState(p).key === "pending").length;
       const badgeEl = $("pendingModCountBadge");
@@ -658,6 +836,7 @@
     }
 
     function handleRejectWithdrawal(id) {
+      if (!state.isAuthorized) return;
       const reason = prompt("اكتب سبب رفض طلب السحب:");
       if (!reason || !reason.trim()) {
         showAlert("يجب إدخال سبب الرفض.", "error");
@@ -722,8 +901,13 @@
       `;
     }
 
+    $("authAdminBtn").addEventListener("click", () => authenticateAdminViaPi(true));
+    $("gateAuthBtn").addEventListener("click", () => authenticateAdminViaPi(true));
     $("refreshBtn").addEventListener("click", loadOverview);
-    window.addEventListener("DOMContentLoaded", loadOverview);
+    window.addEventListener("DOMContentLoaded", () => {
+      applyAccessState(false, "");
+      authenticateAdminViaPi(false);
+    });
   </script>
 </body>
 </html>
