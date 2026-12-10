@@ -1370,6 +1370,17 @@
         </div>
       </div>
 
+      <!-- زر صندوق الرسائل داخل لوحة التاجر -->
+      <div class="merchant-panel-card">
+        <div class="panel-card-header">
+          <span class="panel-card-title">💬 صندوق رسائل المشترين</span>
+          <button type="button" class="btn-mini-green" onclick="openInboxModal()">فتح المحادثات</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);">
+          استعرض رسائل المشترين حول منتجاتك (مثل بقر فريزيان) وردّ عليهم مباشرة.
+        </div>
+      </div>
+
       <div class="merchant-panel-card">
         <div class="panel-card-header">
           <span class="panel-card-title" id="chart30dTitle">مخطط مبيعات آخر 30 يوم</span>
@@ -1426,6 +1437,7 @@
       <li>الالتزام بنظام الضمان (Escrow) وتسليم الطلبات المتفق عليها، مع خصم عمولة المنصة <strong>5%</strong> عند تحرير المستحقات.</li>
       <li>يخضع كل منتج جديد لمراجعة الإدارة أو المشرفين قبل ظهوره للعامة في الصفحة الرئيسية.</li>
       <li>يحق للإدارة حجب أو حذف أي منتج مخالف للقوانين أو شروط المنصة فوراً.</li>
+      <li>تُحتفظ بسجلات الرسائل داخل المنصة لأغراض فضّ النزاعات وحماية المستخدمين والامتثال القانوني وفق سياسة الخصوصية.</li>
     </ul>
     <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:12px;cursor:pointer;">
       <input type="checkbox" id="agreeSellerTermsCheckbox">
@@ -1649,6 +1661,19 @@
       <input type="text" id="chatMessageInput" class="form-control" placeholder="اكتب رسالتك هنا..." required style="flex:1;">
       <button type="submit" id="chatSendBtn" class="btn-mini-green" style="padding:0 14px;">إرسال</button>
     </form>
+  </div>
+</div>
+
+<!-- نافذة صندوق المحادثات (Inbox) -->
+<div class="modal-backdrop" id="inboxModal" onclick="closeModalById('inboxModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size:15.5px;font-weight:800;color:var(--primary);">💬 محادثاتي</h3>
+      <button type="button" class="modal-close" onclick="closeModalById('inboxModal')">✕</button>
+    </div>
+    <div id="inboxThreadsList" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;">
+      <div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">جاري تحميل المحادثات...</div>
+    </div>
   </div>
 </div>
 
@@ -3047,6 +3072,67 @@
       alert(err?.message || "حدث خطأ أثناء إرسال الرسالة.");
     } finally {
       btn.disabled = false;
+    }
+  }
+
+  async function openInboxModal() {
+    const me = getCurrentUserHandle();
+    if (!me) {
+      alert("يرجى ربط محفظة Pi أو تسجيل يوزر حسابك أولاً لعرض الرسائل.");
+      return;
+    }
+
+    document.getElementById("inboxModal").classList.add("open");
+    const listEl = document.getElementById("inboxThreadsList");
+    listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">جاري تحميل المحادثات...</div>`;
+
+    try {
+      const res = await fetch(`/api/messages?user=${encodeURIComponent(me)}`);
+      const data = await res.json().catch(() => ({}));
+      const rows = Array.isArray(data.messages) ? data.messages : [];
+
+      if (!rows.length) {
+        listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">لا توجد محادثات واردة أو صادرة بعد.</div>`;
+        return;
+      }
+
+      const threadsMap = new Map();
+      for (const m of rows) {
+        const s = normalizeHandle(m.sender_username);
+        const r = normalizeHandle(m.receiver_username);
+        const peer = s === me ? r : s;
+        if (!peer) continue;
+        threadsMap.set(peer, {
+          peer,
+          productId: m.product_id || "",
+          productName: m.product_name || "",
+          lastText: m.message_text || "",
+          createdAt: m.created_at || ""
+        });
+      }
+
+      const threads = Array.from(threadsMap.values());
+      listEl.innerHTML = threads.map((th) => `
+        <button type="button" style="
+          text-align:right;
+          background:#f8f9fa;
+          border:1px solid #e2e6ea;
+          border-radius:12px;
+          padding:10px 12px;
+          cursor:pointer;
+          display:flex;
+          flex-direction:column;
+          gap:3px;
+        " onclick="closeModalById('inboxModal'); openChatModal({ peerHandle: '${escapeHtml(th.peer)}', productId: '${escapeHtml(th.productId)}', productName: '${escapeHtml(th.productName)}' });">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--primary);font-size:13px;">@${escapeHtml(th.peer)}</strong>
+            ${th.productName ? `<span style="font-size:10.5px;color:var(--secondary);font-weight:700;">${escapeHtml(th.productName)}</span>` : ""}
+          </div>
+          <div style="font-size:12px;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(th.lastText)}</div>
+        </button>
+      `).join("");
+    } catch (_) {
+      listEl.innerHTML = `<div style="text-align:center;color:var(--danger);font-size:12px;padding:16px;">تعذر تحميل المحادثات حالياً.</div>`;
     }
   }
 
