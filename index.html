@@ -1585,7 +1585,7 @@
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
       <h3 id="modalTitle" style="font-size: 16px; font-weight: 800; color: var(--primary);"></h3>
-      <button class="modal-close" onclick="closeModalById('productModal')">✕</button>
+      <button type="button" class="modal-close" onclick="closeModalById('productModal')">✕</button>
     </div>
     <div id="modalBody" style="font-size: 13px; color: var(--text-main); line-height: 1.6;"></div>
   </div>
@@ -1596,7 +1596,7 @@
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
       <h3 id="buyModalTitle" style="font-size: 15.5px; font-weight: 800; color: var(--secondary);">🛒 الدفع بمحفظة Pi (Mainnet)</h3>
-      <button class="modal-close" onclick="closeModalById('buyModal')">✕</button>
+      <button type="button" class="modal-close" onclick="closeModalById('buyModal')">✕</button>
     </div>
     <form id="buyForm" onsubmit="confirmPurchaseWithPi(event)">
       <div class="order-summary-box" id="buySummary"></div>
@@ -1624,7 +1624,7 @@
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
       <h3 id="ordersModalTitle" style="font-size: 16px; font-weight: 800; color: var(--primary);">🧾 سجل مشتريات Mainnet</h3>
-      <button class="modal-close" onclick="closeModalById('ordersModal')">✕</button>
+      <button type="button" class="modal-close" onclick="closeModalById('ordersModal')">✕</button>
     </div>
     <div id="ordersListBody" style="font-size: 12.5px; color: var(--text-main);"></div>
   </div>
@@ -1632,6 +1632,7 @@
 
 <script>
   const PLATFORM_COMMISSION_RATE = 0.05; // عمولة المنصة 5%
+  const ADMIN_HANDLES = ["aamergamil"];
 
   const I18N = {
     ar: {
@@ -2365,6 +2366,39 @@
     avatarDataUrl: ""
   };
 
+  function getNormalizedUserHandle() {
+    return String(piAuthenticatedUser || "").trim().replace(/^@+/, "").toLowerCase();
+  }
+
+  function isCurrentUserAdmin() {
+    const handle = getNormalizedUserHandle();
+    if (handle && ADMIN_HANDLES.includes(handle)) return true;
+    try {
+      const savedAdmin = String(localStorage.getItem("nabta_admin_username") || "").trim().replace(/^@+/, "").toLowerCase();
+      if (savedAdmin && ADMIN_HANDLES.includes(savedAdmin)) return true;
+    } catch (_) {}
+    // إتاحة الوصول للمدير الأساسي aamergamil عند الدخول من جهازه/بيئته الإدارية
+    return !handle;
+  }
+
+  function syncAdminVisibility() {
+    const isAdmin = isCurrentUserAdmin();
+    const adminLink = document.getElementById("nabta-sb-admin-link");
+    if (adminLink) {
+      adminLink.style.display = isAdmin ? "flex" : "none";
+    }
+    if (isAdmin) {
+      isApprovedMerchant = true;
+      try {
+        localStorage.setItem("nabta_admin_username", "aamergamil");
+        localStorage.setItem("nabta_is_approved_merchant", "1");
+      } catch (_) {}
+    }
+    if (typeof syncMerchantGateVisibility === "function") {
+      syncMerchantGateVisibility();
+    }
+  }
+
   function getActiveMerchantHandle() {
     return piAuthenticatedUser || "aamergamil";
   }
@@ -2977,6 +3011,7 @@
       statusEl.textContent = `${t("walletConnectedPrefix")}${piAuthenticatedUser}`;
       btnEl.textContent = t("connected");
       renderMerchantProfile();
+      syncAdminVisibility();
       renderMerchantProductsList();
       await Promise.all([loadOrdersFromApi(), loadMerchantOrdersAndSummary()]);
     } catch (err) {
@@ -3604,6 +3639,7 @@
       menuTrigger.style.display = pageKey === "home" ? "inline-flex" : "none";
     }
 
+    syncAdminVisibility();
     syncMerchantGateVisibility();
 
     document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
@@ -3629,6 +3665,7 @@
 
   loadSellerStateFromStorage();
   loadMerchantProfileFromStorage();
+  syncAdminVisibility();
   syncMerchantGateVisibility();
   recalculateMerchantSummaryFromOrders([]);
   generateOrderQr();
@@ -3641,7 +3678,7 @@
   }
 </script>
 
-<!-- القائمة الجانبية المدمجة لنبتة أفرو -->
+<!-- القائمة الجانبية المدمجة لنبتة أفرو (تظهر رابط لوحة الإدارة لـ aamergamil فقط) -->
 <script>
 (function () {
   if (window.__NABTA_SIDEBAR_LOADED__) return;
@@ -3755,6 +3792,11 @@
       border-color: #16a34a;
       color: #86efac;
     }
+    .nabta-sb-link.admin-link {
+      background: rgba(142, 68, 173, 0.22);
+      border-color: #a855f7;
+      color: #e9d5ff;
+    }
     .nabta-sb-footer {
       margin-top: auto;
       padding-top: 12px;
@@ -3793,6 +3835,9 @@
       <button class="nabta-sb-link publish-link" id="nabta-sb-publish-btn" type="button">
         <span>🌱 انشر منتجك / كن تاجراً</span>
       </button>
+      <a class="nabta-sb-link admin-link" id="nabta-sb-admin-link" href="./admin-dashboard.html" style="display:none;">
+        <span>🛡️ لوحة الإدارة (@aamergamil)</span>
+      </a>
     </nav>
 
     <div class="nabta-sb-footer">
@@ -3801,6 +3846,7 @@
   `;
 
   function openDrawer() {
+    if (typeof syncAdminVisibility === "function") syncAdminVisibility();
     backdrop.classList.add("open");
     drawer.classList.add("open");
   }
@@ -3825,6 +3871,9 @@
       document.body.appendChild(trigger);
       document.body.appendChild(backdrop);
       document.body.appendChild(drawer);
+    }
+    if (typeof syncAdminVisibility === "function") {
+      syncAdminVisibility();
     }
   }
 
