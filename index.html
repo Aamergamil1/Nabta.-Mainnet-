@@ -566,7 +566,7 @@
       color: var(--text-muted);
     }
 
-    /* بوابة التاجر غير المعتمد */
+    /* بوابة التاجر */
     .merchant-locked-card {
       background: var(--card-bg);
       margin: 14px 16px;
@@ -1119,7 +1119,6 @@
 
   <!-- ==================== الصفحة الرئيسية ==================== -->
   <main id="page-home" class="page active">
-    <!-- دعوة واضحة للمتصفح/التاجر لبدء النشر بعد الموافقة على الشروط -->
     <div class="publish-cta-banner">
       <div>
         <div class="publish-cta-title">🌱 انشر منتجك أو كن تاجراً على Mainnet</div>
@@ -1258,19 +1257,22 @@
     <div class="subpage-grid" id="grid-community"></div>
   </section>
 
-  <!-- ==================== لوحة التاجر ==================== -->
+  <!-- ==================== لوحة التاجر الخاصة بكل يوزر ==================== -->
   <section id="page-merchant" class="page">
-    <!-- بوابة للمتصفح أو المشتري العادي غير المعتمد كتاجر -->
+    <!-- بوابة للمستخدم غير المعتمد كتاجر أو غير المتصل -->
     <div id="merchantLockedGate" class="merchant-locked-card">
       <div style="font-size:40px;margin-bottom:8px;">🏪</div>
-      <h2 style="font-size:16.5px;font-weight:800;color:var(--primary);margin-bottom:6px;">حساب التاجر ونشر المنتجات</h2>
+      <h2 style="font-size:16.5px;font-weight:800;color:var(--primary);margin-bottom:6px;">لوحة التاجر الخاصة بحسابك</h2>
       <p style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin-bottom:14px;">
-        محتويات وأدوات لوحة التاجر مخصصة للتجار المعتمدين فقط. إذا كنت ترغب في عرض منتجاتك أو أن تصبح تاجراً، اضغط على زر <strong>انشر منتجك</strong> للموافقة على الشروط وإرسال طلبك للمراجعة.
+        كل مستخدم لديه لوحة تاجر مستقلة خاصة بحسابه ومنتجاته فقط. اضغط على <strong>ربط محفظة Pi</strong> أو <strong>انشر منتجك</strong> للموافقة على الشروط وإرسال طلبك للمراجعة.
       </p>
-      <button type="button" class="btn-submit" onclick="startSellerPublishFlow()">انشر منتجك أو كن تاجراً</button>
+      <div style="display:flex;gap:8px;flex-direction:column;">
+        <button type="button" class="btn-submit" onclick="startSellerPublishFlow()">انشر منتجك أو كن تاجراً</button>
+        <button type="button" class="btn-details" style="padding:9px;" onclick="connectPiMainnet()">ربط محفظة Pi الخاصة بي</button>
+      </div>
     </div>
 
-    <!-- محتوى لوحة التاجر الكامل (يظهر للتاجر المعتمد فقط) -->
+    <!-- محتوى لوحة التاجر الخاصة بالمستخدم المعتمد فقط -->
     <div id="merchantApprovedContent" style="display:none;">
       <div class="subpage-header">
         <h2 class="subpage-title" id="merchantPageTitle">لوحة التاجر 🏪</h2>
@@ -1282,8 +1284,8 @@
         <div class="profile-box">
           <div class="profile-avatar" id="merchantAvatarBox">🏪</div>
           <div style="flex:1;min-width:0;">
-            <div style="font-size:14px;font-weight:800;color:var(--text-main);" id="merchantProfileNameDisplay">مزرعة نبتة أفرو</div>
-            <div style="font-size:11px;color:var(--text-muted);" id="merchantProfileMetaDisplay">@aamergamil • حدائق أكتوبر</div>
+            <div style="font-size:14px;font-weight:800;color:var(--text-main);" id="merchantProfileNameDisplay">متجري الزراعي</div>
+            <div style="font-size:11px;color:var(--text-muted);" id="merchantProfileMetaDisplay">@user • الموقع</div>
             <div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
               <label class="btn-mini-outline" for="profilePhotoInput">
                 📷 <span id="uploadAvatarBtnText">رفع صورة الملف</span>
@@ -1382,7 +1384,7 @@
         <div class="chart-30d" id="sales30dChart"></div>
       </div>
 
-      <!-- إدارة المنتجات الحالية للتاجر -->
+      <!-- إدارة المنتجات الخاصة بالمستخدم الحالي فقط -->
       <div class="merchant-panel-card">
         <div class="panel-card-header">
           <span class="panel-card-title" id="myProductsListTitle">إدارة منتجاتي (<span id="merchantCount">0</span>)</span>
@@ -1452,6 +1454,11 @@
       <div class="form-group">
         <label class="form-label" for="sellerDisplayName"><span>اسم المتجر أو البائع *</span></label>
         <input type="text" id="sellerDisplayName" class="form-control" placeholder="مثال: مزرعة الخير الزراعية" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="sellerHandleInput"><span>يوزر حسابك (Pi Username) *</span></label>
+        <input type="text" id="sellerHandleInput" class="form-control" placeholder="مثال: mohamed_agro" required>
       </div>
 
       <div class="form-group">
@@ -1548,7 +1555,7 @@
   </div>
 </div>
 
-<!-- نافذة تعديل منتج حالي -->
+<!-- نافذة تعديل منتج خاص بالمستخدم الحالي -->
 <div class="modal-backdrop" id="editProductModal" onclick="closeModalById('editProductModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -1632,7 +1639,7 @@
 
 <script>
   const PLATFORM_COMMISSION_RATE = 0.05; // عمولة المنصة 5%
-  const ADMIN_HANDLES = ["aamergamil"];
+  const ADMIN_HANDLE = "aamergamil";
 
   const I18N = {
     ar: {
@@ -1662,8 +1669,8 @@
       subpagesLink: "الأقسام الفرعية",
       openSubpageArrow: "فتح القسم الفرعي ←",
       searchResultsTitle: "نتائج البحث والتصفية",
-      noMatchingProducts: "لا توجد منتجات مطابقة للتصفية الحالية.",
-      noSubpageItems: "لا توجد عناصر في هذا القسم حالياً.",
+      noMatchingProducts: "لا توجد منتجات معتمدة مطابقة للتصفية الحالية.",
+      noSubpageItems: "لا توجد عناصر معتمدة في هذا القسم حالياً.",
       auctionsSoonNotice: "SOON — قريباً: قسم المزادات قيد التطوير حالياً وسيتم إطلاقه بعد اختباره.",
       cat_plants: "النباتات",
       cat_animals: "الحيوانات",
@@ -1708,7 +1715,7 @@
       addrShort: "العنوان:",
       orderNumShort: "رقم الطلب:",
       txRefShort: "مرجع Mainnet:",
-      merchantTitle: "لوحة التاجر 🏪",
+      merchantTitle: "لوحة التاجر الخاصة 🏪",
       addProdShortBtn: "إضافة منتج",
       uploadAvatarBtnText: "رفع صورة الملف",
       editProfileToggleBtn: "تعديل الملف",
@@ -1761,284 +1768,21 @@
       hideBtnSm: "إخفاء",
       showBtnSm: "إظهار",
       deleteBtnSm: "حذف"
-    },
-    en: {
-      pageTitle: "Nabta Afro - Agricultural Marketplace (Mainnet)",
-      back: "← Back",
-      orders: "Orders",
-      walletDisconnected: "🟢 Mainnet: Disconnected",
-      walletBrowserHint: "🟢 Mainnet: Open in Pi Browser to connect",
-      walletConnectedPrefix: "🟢 Mainnet Connected: @",
-      connectWallet: "Connect Pi Wallet",
-      connected: "Connected",
-      reconnect: "Reconnect",
-      searchPlaceholder: "Search seeds, livestock, inputs, or location...",
-      filterTitle: "Filter Products",
-      close: "Close ✕",
-      categoryLabel: "Category",
-      allCategories: "All Categories",
-      maxPriceLabel: "Max Price (π)",
-      maxPricePlaceholder: "e.g. 100",
-      locationLabel: "Location",
-      locationPlaceholder: "e.g. October Gardens, Fayoum...",
-      apply: "Apply",
-      reset: "Reset",
-      sectionsTitle: "Market Categories",
-      all: "All",
-      homeProductsTitle: "Marketplace Products",
-      subpagesLink: "Subcategories",
-      openSubpageArrow: "Open Subcategory ←",
-      searchResultsTitle: "Search & Filter Results",
-      noMatchingProducts: "No products match the current filters.",
-      noSubpageItems: "No items in this section yet.",
-      auctionsSoonNotice: "SOON: Auctions is currently under development and will launch after testing.",
-      cat_plants: "Plants",
-      cat_animals: "Livestock",
-      cat_inputs: "Inputs",
-      cat_auctions: "Auctions",
-      cat_services: "Services",
-      cat_community: "Community",
-      sub_plants: "Plant Products 🌱",
-      sub_animals: "Livestock 🐄",
-      sub_inputs: "Agricultural Inputs 💧",
-      sub_auctions: "Auctions 📣 (SOON)",
-      sub_services: "Agricultural Services 🛠️",
-      sub_community: "Agro Community 🤝",
-      nav_home: "Market",
-      nav_auctions: "Auctions (SOON)",
-      nav_services: "Services",
-      nav_merchant: "Merchant",
-      nav_community: "Community",
-      buyBtn: "Buy with π",
-      detailsBtn: "View Details",
-      readPostBtn: "Read Topic",
-      priceField: "Price:",
-      availableField: "Available:",
-      locationField: "Location:",
-      subchipField: "Subcategory:",
-      defaultDesc: "Details available from the seller.",
-      buyModalTitle: "🛒 Pay with Pi Wallet (Mainnet)",
-      productField: "Product:",
-      unitPriceField: "Unit Price:",
-      locShortField: "Location:",
-      notSpecified: "Not specified",
-      networkField: "Network:",
-      networkValue: "Pi Mainnet (Real Payment)",
-      buyQtyLabel: "Quantity *",
-      buyAddressLabel: "Delivery Address *",
-      buyAddressPlaceholder: "e.g. Dahshour Housing, October Gardens",
-      buyTotalLabel: "Total Due (Mainnet):",
-      payPiBtn: "π Pay Real via Pi Mainnet",
-      ordersModalTitle: "🧾 Mainnet Purchase History",
-      noOrders: "No purchase orders recorded yet.",
-      qtyShort: "Qty:",
-      addrShort: "Address:",
-      orderNumShort: "Order #:",
-      txRefShort: "Mainnet Ref:",
-      merchantTitle: "Merchant Dashboard 🏪",
-      addProdShortBtn: "Add Listing",
-      uploadAvatarBtnText: "Upload Avatar",
-      editProfileToggleBtn: "Edit Profile",
-      labelStoreName: "Store / Merchant Name",
-      labelStoreCity: "Location",
-      saveProfileBtn: "Save Profile",
-      kpiTotalSalesLabel: "Total Sales",
-      kpiTotalSalesSub: "Recorded orders volume",
-      kpiNewOrdersLabel: "New Orders",
-      kpiDisputeAlertSubPrefix: "Pending / Disputes:",
-      kpiEscrowLabel: "Escrow Held",
-      kpiEscrowSub: "Awaiting delivery confirmation",
-      kpiWithdrawableLabel: "Withdrawable",
-      withdrawBtnText: "Withdraw",
-      escrowQrTitle: "Delivery Confirmation, Escrow Release & QR",
-      labelEscrowCode: "Order ID / Delivery Code",
-      labelEscrowAmount: "Release Amount (π)",
-      genQrBtnText: "Generate QR",
-      releaseEscrowBtnText: "Confirm & Release Escrow",
-      chart30dTitle: "Last 30 Days Sales Chart",
-      myProductsListTitle: "My Listings",
-      refreshMyProdsBtn: "Refresh",
-      addModalTitle: "Submit Listing for Review",
-      chooseCategory: "Select Category",
-      chooseSubchip: "Select Subcategory",
-      labelProdCategory: "Main Category *",
-      labelProdSubchip: "Subcategory *",
-      labelProdName: "Product Name *",
-      prodNamePlaceholder: "e.g. Premium Roasted Peanuts",
-      labelProdQty: "Quantity / Weight *",
-      prodQtyPlaceholder: "e.g. 50",
-      labelProdUnit: "Global Measurement Unit",
-      labelProdPrice: "Price (π) *",
-      prodPricePlaceholder: "e.g. 0.01",
-      auctionBoxTitle: "Live Auction Details",
-      labelAuctionStart: "Starting Bid (π) *",
-      labelAuctionHours: "Duration (Hours) *",
-      labelProdLocation: "Location *",
-      prodLocationPlaceholder: "e.g. October Gardens, Giza",
-      labelProdDesc: "Description *",
-      prodDescPlaceholder: "Write quality details, weight, or delivery terms...",
-      labelProdImages: "Product Photos (up to 5 compressed)",
-      uploadImgText: "Tap to select & auto-compress photos",
-      uploadImgSub: "Up to 5 photos • 10 photos & video in subscription plans",
-      publishBtn: "Submit for Review",
-      activeLabel: "Approved",
-      pendingLabel: "Pending Review",
-      hiddenLabel: "Hidden",
-      editBtnSm: "Edit",
-      hideBtnSm: "Hide",
-      showBtnSm: "Show",
-      deleteBtnSm: "Delete"
-    },
-    zh: {
-      pageTitle: "Nabta Afro - 综合农业市集 (Mainnet)",
-      back: "← 返回",
-      orders: "我的订单",
-      walletDisconnected: "🟢 Mainnet：未连接",
-      walletBrowserHint: "🟢 Mainnet：请在 Pi Browser 中打开以连接",
-      walletConnectedPrefix: "🟢 Mainnet 已连接：@",
-      connectWallet: "连接 Pi 钱包",
-      connected: "已连接",
-      reconnect: "重新连接",
-      searchPlaceholder: "搜索种子、牲畜、农资或地区...",
-      filterTitle: "筛选商品",
-      close: "关闭 ✕",
-      categoryLabel: "分类",
-      allCategories: "全部分类",
-      maxPriceLabel: "最高价格 (π)",
-      maxPricePlaceholder: "例如：100",
-      locationLabel: "地理位置",
-      locationPlaceholder: "例如：十月六日城、法尤姆...",
-      apply: "应用",
-      reset: "重置",
-      sectionsTitle: "市集板块",
-      all: "全部",
-      homeProductsTitle: "市集商品",
-      subpagesLink: "子分类",
-      openSubpageArrow: "打开子分类 ←",
-      searchResultsTitle: "搜索与筛选结果",
-      noMatchingProducts: "没有符合当前筛选条件的商品。",
-      noSubpageItems: "该分类下暂无内容。",
-      auctionsSoonNotice: "SOON：竞拍板块正在开发中，将在测试完成后上线。",
-      cat_plants: "植物作物",
-      cat_animals: "畜牧养殖",
-      cat_inputs: "农业投入",
-      cat_auctions: "实时竞拍",
-      cat_services: "农业服务",
-      cat_community: "农业社区",
-      sub_plants: "植物与作物 🌱",
-      sub_animals: "畜牧养殖 🐄",
-      sub_inputs: "农业投入品 💧",
-      sub_auctions: "竞拍专场 📣 (SOON)",
-      sub_services: "农业服务 🛠️",
-      sub_community: "农业社区 🤝",
-      nav_home: "市集",
-      nav_auctions: "竞拍 (SOON)",
-      nav_services: "服务",
-      nav_merchant: "商家中心",
-      nav_community: "社区",
-      buyBtn: "使用 π 购买",
-      detailsBtn: "查看详情",
-      readPostBtn: "阅读话题",
-      priceField: "价格：",
-      availableField: "库存：",
-      locationField: "位置：",
-      subchipField: "子分类：",
-      defaultDesc: "详情可向卖家咨询。",
-      buyModalTitle: "🛒 使用 Pi 钱包支付 (Mainnet)",
-      productField: "商品：",
-      unitPriceField: "单价：",
-      locShortField: "位置：",
-      notSpecified: "未指定",
-      networkField: "网络：",
-      networkValue: "Pi Mainnet（真实支付）",
-      buyQtyLabel: "购买数量 *",
-      buyAddressLabel: "收货地址 *",
-      buyAddressPlaceholder: "例如：十月六日城德赫舒尔",
-      buyTotalLabel: "应付总额 (Mainnet)：",
-      payPiBtn: "π 通过 Pi Mainnet 真实支付",
-      ordersModalTitle: "🧾 Mainnet 购买记录",
-      noOrders: "暂无购买订单记录。",
-      qtyShort: "数量：",
-      addrShort: "地址：",
-      orderNumShort: "订单号：",
-      txRefShort: "Mainnet 凭证：",
-      merchantTitle: "商家中心 🏪",
-      addProdShortBtn: "发布商品",
-      uploadAvatarBtnText: "上传头像",
-      editProfileToggleBtn: "编辑资料",
-      labelStoreName: "店铺 / 商家名称",
-      labelStoreCity: "地理位置",
-      saveProfileBtn: "保存资料",
-      kpiTotalSalesLabel: "累计销售额",
-      kpiTotalSalesSub: "已记录订单总额",
-      kpiNewOrdersLabel: "新订单",
-      kpiDisputeAlertSubPrefix: "待处理 / 争议：",
-      kpiEscrowLabel: "托管冻结余额",
-      kpiEscrowSub: "等待确认收货",
-      kpiWithdrawableLabel: "可提现余额",
-      withdrawBtnText: "申请提现",
-      escrowQrTitle: "确认交付、释放托管与 QR 码",
-      labelEscrowCode: "订单号 / 交付码",
-      labelEscrowAmount: "释放金额 (π)",
-      genQrBtnText: "生成 QR 码",
-      releaseEscrowBtnText: "确认交付并释放托管",
-      chart30dTitle: "近 30 天销售走势",
-      myProductsListTitle: "我的商品管理",
-      refreshMyProdsBtn: "刷新",
-      addModalTitle: "提交商品审核",
-      chooseCategory: "选择主分类",
-      chooseSubchip: "选择子分类",
-      labelProdCategory: "主分类 *",
-      labelProdSubchip: "子分类 *",
-      labelProdName: "商品名称 *",
-      prodNamePlaceholder: "例如：精选烤花生",
-      labelProdQty: "数量 / 重量 *",
-      prodQtyPlaceholder: "例如：50",
-      labelProdUnit: "国际计量单位",
-      labelProdPrice: "价格 (π) *",
-      prodPricePlaceholder: "例如：0.01",
-      auctionBoxTitle: "竞拍专场设置",
-      labelAuctionStart: "起拍价 (π) *",
-      labelAuctionHours: "竞拍时长（小时）*",
-      labelProdLocation: "地理位置 *",
-      prodLocationPlaceholder: "例如：吉萨十月六日城",
-      labelProdDesc: "商品描述 *",
-      prodDescPlaceholder: "填写品质说明、重量或交付条件...",
-      labelProdImages: "商品图片（最多 5 张自动压缩）",
-      uploadImgText: "点击选择图片并自动压缩",
-      uploadImgSub: "最多 5 张 • 10 张图片与视频归入订阅套餐",
-      publishBtn: "提交审核",
-      activeLabel: "已通过",
-      pendingLabel: "待审核",
-      hiddenLabel: "已隐藏",
-      editBtnSm: "编辑",
-      hideBtnSm: "隐藏",
-      showBtnSm: "上架",
-      deleteBtnSm: "删除"
     }
   };
 
   function detectDeviceLanguage() {
-    const saved = localStorage.getItem("nabta_lang");
-    if (saved && I18N[saved]) return saved;
-
-    const candidates = Array.isArray(navigator.languages) && navigator.languages.length
-      ? navigator.languages
-      : [navigator.language || "ar"];
-
-    for (const lang of candidates) {
-      const lower = String(lang || "").toLowerCase();
-      if (lower.startsWith("ar")) return "ar";
-      if (lower.startsWith("zh")) return "zh";
-      if (lower.startsWith("en")) return "en";
-    }
-    return "en";
+    return "ar";
   }
 
-  let currentLang = detectDeviceLanguage();
+  let currentLang = "ar";
 
   function t(key) {
     return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+  }
+
+  function normalizeHandle(val) {
+    return String(val ?? "").trim().replace(/^@+/, "").toLowerCase();
   }
 
   function formatPi(val) {
@@ -2049,156 +1793,6 @@
 
   function showAuctionsSoonNotice() {
     alert(t("auctionsSoonNotice"));
-  }
-
-  function applyTranslations() {
-    const isRtl = currentLang === "ar";
-    document.documentElement.lang = currentLang;
-    document.documentElement.dir = isRtl ? "rtl" : "ltr";
-    document.title = t("pageTitle");
-
-    const langSelect = document.getElementById("langSelect");
-    if (langSelect) langSelect.value = currentLang;
-
-    const setText = (id, text) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = text;
-    };
-    const setPlaceholder = (id, text) => {
-      const el = document.getElementById(id);
-      if (el) el.placeholder = text;
-    };
-
-    setText("backBtn", t("back"));
-    setText("ordersLabelText", t("orders"));
-    setText("auctionsSoonPageBox", t("auctionsSoonNotice"));
-
-    const statusEl = document.getElementById("piWalletStatus");
-    const connectBtn = document.getElementById("piConnectBtn");
-    if (statusEl) {
-      if (piAuthenticatedUser) {
-        statusEl.textContent = `${t("walletConnectedPrefix")}${piAuthenticatedUser}`;
-        if (connectBtn) connectBtn.textContent = t("connected");
-      } else {
-        statusEl.textContent = t("walletDisconnected");
-        if (connectBtn) connectBtn.textContent = t("connectWallet");
-      }
-    }
-
-    setPlaceholder("searchInput", t("searchPlaceholder"));
-    setText("filterPanelTitleText", t("filterTitle"));
-    setText("filterCloseText", t("close"));
-    setText("filterCatLabel", t("categoryLabel"));
-
-    const filterCatSelect = document.getElementById("filterCategory");
-    if (filterCatSelect && filterCatSelect.options.length >= 5) {
-      filterCatSelect.options[0].textContent = t("allCategories");
-      filterCatSelect.options[1].textContent = `🌱 ${t("cat_plants")}`;
-      filterCatSelect.options[2].textContent = `🐄 ${t("cat_animals")}`;
-      filterCatSelect.options[3].textContent = `💧 ${t("cat_inputs")}`;
-      filterCatSelect.options[4].textContent = `🛠️ ${t("cat_services")}`;
-    }
-
-    setText("filterPriceLabel", t("maxPriceLabel"));
-    setPlaceholder("filterMaxPrice", t("maxPricePlaceholder"));
-    setText("filterLocLabel", t("locationLabel"));
-    setPlaceholder("filterLocation", t("locationPlaceholder"));
-    setText("btnApplyFilter", t("apply"));
-    setText("btnResetFilter", t("reset"));
-
-    setText("sectionsTitleText", t("sectionsTitle"));
-    setText("allResetLinkText", t("all"));
-
-    ["plants", "animals", "inputs", "auctions", "services", "community"].forEach(k => {
-      setText(`catLabel-${k}`, t(`cat_${k}`));
-      setText(`subTitle-${k}`, t(`sub_${k}`));
-    });
-
-    ["home", "auctions", "services", "merchant", "community"].forEach(k => {
-      setText(`navLabel-${k}`, t(`nav_${k}`));
-    });
-
-    setText("merchantPageTitle", t("merchantTitle"));
-    setText("addProdShortBtn", t("addProdShortBtn"));
-    setText("uploadAvatarBtnText", t("uploadAvatarBtnText"));
-    setText("editProfileToggleBtn", t("editProfileToggleBtn"));
-    setText("labelStoreName", t("labelStoreName"));
-    setText("labelStoreCity", t("labelStoreCity"));
-    setText("saveProfileBtn", t("saveProfileBtn"));
-    setText("kpiTotalSalesLabel", t("kpiTotalSalesLabel"));
-    setText("kpiTotalSalesSub", t("kpiTotalSalesSub"));
-    setText("kpiNewOrdersLabel", t("kpiNewOrdersLabel"));
-    setText("kpiEscrowLabel", t("kpiEscrowLabel"));
-    setText("kpiEscrowSub", t("kpiEscrowSub"));
-    setText("kpiWithdrawableLabel", t("kpiWithdrawableLabel"));
-    setText("withdrawBtnText", t("withdrawBtnText"));
-    setText("escrowQrTitle", t("escrowQrTitle"));
-    setText("labelEscrowCode", t("labelEscrowCode"));
-    setText("labelEscrowAmount", t("labelEscrowAmount"));
-    setText("genQrBtnText", t("genQrBtnText"));
-    setText("releaseEscrowBtnText", t("releaseEscrowBtnText"));
-    setText("chart30dTitle", t("chart30dTitle"));
-    setText("myProductsListTitle", t("myProductsListTitle"));
-    setText("refreshMyProdsBtn", t("refreshMyProdsBtn"));
-
-    setText("addModalTitle", t("addModalTitle"));
-    setText("labelProdCategory", t("labelProdCategory"));
-    setText("labelProdSubchip", t("labelProdSubchip"));
-    setText("labelProdName", t("labelProdName"));
-    setPlaceholder("prodName", t("prodNamePlaceholder"));
-    setText("labelProdQty", t("labelProdQty"));
-    setPlaceholder("prodQty", t("prodQtyPlaceholder"));
-    setText("labelProdUnit", t("labelProdUnit"));
-    setText("labelProdPrice", t("labelProdPrice"));
-    setPlaceholder("prodPrice", t("prodPricePlaceholder"));
-    setText("auctionBoxTitle", t("auctionBoxTitle"));
-    setText("labelAuctionStart", t("labelAuctionStart"));
-    setText("labelAuctionHours", t("labelAuctionHours"));
-    setText("labelProdLocation", t("labelProdLocation"));
-    setPlaceholder("prodLocation", t("prodLocationPlaceholder"));
-    setText("labelProdDesc", t("labelProdDesc"));
-    setPlaceholder("prodDesc", t("prodDescPlaceholder"));
-    setText("labelProdImages", t("labelProdImages"));
-    setText("uploadImgText", t("uploadImgText"));
-    setText("uploadImgSub", t("uploadImgSub"));
-
-    const prodCatSelect = document.getElementById("prodCategory");
-    if (prodCatSelect && prodCatSelect.options.length >= 6) {
-      prodCatSelect.options[0].textContent = t("chooseCategory");
-      prodCatSelect.options[1].textContent = `🌱 ${t("cat_plants")}`;
-      prodCatSelect.options[2].textContent = `🐄 ${t("cat_animals")}`;
-      prodCatSelect.options[3].textContent = `💧 ${t("cat_inputs")}`;
-      prodCatSelect.options[4].textContent = `📣 ${t("cat_auctions")} (SOON)`;
-      prodCatSelect.options[5].textContent = `🛠️ ${t("cat_services")}`;
-    }
-
-    const publishBtn = document.getElementById("publishSubmitBtn");
-    if (publishBtn && !publishBtn.disabled) publishBtn.textContent = t("publishBtn");
-
-    setText("buyModalTitle", t("buyModalTitle"));
-    setText("buyQtyLabel", t("buyQtyLabel"));
-    setText("buyAddressLabel", t("buyAddressLabel"));
-    setPlaceholder("buyAddress", t("buyAddressPlaceholder"));
-    setText("buyTotalLabel", t("buyTotalLabel"));
-
-    const payBtn = document.getElementById("piPaySubmitBtn");
-    if (payBtn && !payBtn.disabled) payBtn.textContent = t("payPiBtn");
-
-    renderMerchantKpis();
-    renderMerchantProductsList();
-  }
-
-  function setLanguage(lang, persist = true) {
-    if (!I18N[lang]) return;
-    currentLang = lang;
-    if (persist) {
-      try { localStorage.setItem("nabta_lang", lang); } catch (_) {}
-    }
-    applyTranslations();
-    applyFilters();
-    if (activePage !== "home" && activePage !== "merchant" && activePage !== "auctions") {
-      initSubpage(activePage);
-    }
   }
 
   function escapeHtml(val) {
@@ -2212,86 +1806,6 @@
 
   const defaultCatalogItems = [
     {
-      id: 101,
-      name: "فول سوداني نقاوة محمص",
-      priceNum: 0.01,
-      priceText: "0.01 π",
-      category: "plants",
-      chip: "البذور والحبوب",
-      qty: "100 كجم",
-      location: "حدائق أكتوبر",
-      desc: "فول سوداني نقاوة ممتازة مفروز بعناية وجاهز للشحن.",
-      photo: "https://images.unsplash.com/photo-1589927986089-35812388d1f4?auto=format&fit=crop&w=600&q=75",
-      images: [],
-      approvalStatus: "approved",
-      isActive: true,
-      sellerUsername: "aamergamil"
-    },
-    {
-      id: 102,
-      name: "طماطم مزرعة طازجة",
-      priceNum: 0.02,
-      priceText: "0.02 π",
-      category: "plants",
-      chip: "الفواكه والخضروات",
-      qty: "50 كجم",
-      location: "الفيوم",
-      desc: "محصول طماطم مزرعة طازج عالي الجودة.",
-      photo: "https://images.unsplash.com/photo-1592924357228-91a4daadcfea?auto=format&fit=crop&w=600&q=75",
-      images: [],
-      approvalStatus: "approved",
-      isActive: true,
-      sellerUsername: "aamergamil"
-    },
-    {
-      id: 201,
-      name: "أبقار ومواشي مرعى طبيعي",
-      priceNum: 1.5,
-      priceText: "1.5 π",
-      category: "animals",
-      chip: "الماشية (أبقار، أغنام)",
-      qty: "3 رأس",
-      location: "الجيزة",
-      desc: "مواشي بصحة ممتازة وتغذية طبيعية من المزرعة.",
-      photo: "https://images.unsplash.com/photo-1500595046743-cd271d694d30?auto=format&fit=crop&w=600&q=75",
-      images: [],
-      approvalStatus: "approved",
-      isActive: true,
-      sellerUsername: "aamergamil"
-    },
-    {
-      id: 301,
-      name: "منظومة ري بالتنقيط للمزارع",
-      priceNum: 0.25,
-      priceText: "0.25 π",
-      category: "inputs",
-      chip: "معدات الري",
-      qty: "12 وحدة",
-      location: "النوبارية",
-      desc: "معدات ري موفرة للمياه لتوزيع منتظم على المحاصيل.",
-      photo: "https://images.unsplash.com/photo-1563514227147-6d2ff665a6a0?auto=format&fit=crop&w=600&q=75",
-      images: [],
-      approvalStatus: "approved",
-      isActive: true,
-      sellerUsername: "aamergamil"
-    },
-    {
-      id: 501,
-      name: "تأجير جرار ومعدات حرث زراعي",
-      priceNum: 0.3,
-      priceText: "0.3 π / يوم",
-      category: "services",
-      chip: "تأجير المعدات",
-      qty: "1 يوم",
-      location: "الجيزة",
-      desc: "خدمة حرث وتجهيز الأراضي الزراعية بمعدات حديثة.",
-      photo: "https://images.unsplash.com/photo-1530836369250-ef72a3f5cda8?auto=format&fit=crop&w=600&q=75",
-      images: [],
-      approvalStatus: "approved",
-      isActive: true,
-      sellerUsername: "aamergamil"
-    },
-    {
       id: 601,
       name: "أفضل موعد لزراعة القمح هذا الموسم؟",
       priceNum: 0,
@@ -2304,7 +1818,7 @@
       isCommunity: true,
       approvalStatus: "approved",
       isActive: true,
-      sellerUsername: "aamergamil"
+      sellerUsername: ADMIN_HANDLE
     }
   ];
 
@@ -2346,6 +1860,61 @@
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
 
+  // هوية اليوزر الحالي (لا تسقط أبداً إلى aamergamil للمستخدمين العاديين)
+  function getCurrentUserHandle() {
+    const authHandle = normalizeHandle(piAuthenticatedUser);
+    if (authHandle) return authHandle;
+
+    try {
+      const savedUser = normalizeHandle(localStorage.getItem("nabta_current_user_handle") || "");
+      if (savedUser) return savedUser;
+    } catch (_) {}
+
+    return "";
+  }
+
+  function setCurrentUserHandle(handle) {
+    const clean = normalizeHandle(handle);
+    if (!clean) return;
+    try {
+      localStorage.setItem("nabta_current_user_handle", clean);
+    } catch (_) {}
+  }
+
+  function isCurrentUserAdmin() {
+    const handle = getCurrentUserHandle();
+    return handle === ADMIN_HANDLE;
+  }
+
+  function getMerchantApprovedStorageKey(handle) {
+    const clean = normalizeHandle(handle);
+    return clean ? `nabta_merchant_approved_${clean}` : "";
+  }
+
+  function isUserApprovedMerchant(handle) {
+    const clean = normalizeHandle(handle);
+    if (!clean) return false;
+    if (clean === ADMIN_HANDLE) return true;
+    try {
+      return localStorage.getItem(getMerchantApprovedStorageKey(clean)) === "1";
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function setUserApprovedMerchant(handle, approved = true) {
+    const clean = normalizeHandle(handle);
+    if (!clean) return;
+    try {
+      const key = getMerchantApprovedStorageKey(clean);
+      if (approved) {
+        localStorage.setItem(key, "1");
+      } else {
+        localStorage.removeItem(key);
+      }
+    } catch (_) {}
+  }
+
   let hasAcceptedSellerTerms = false;
   let isApprovedMerchant = false;
 
@@ -2361,24 +1930,29 @@
   let sales30DaysData = new Array(30).fill(0);
 
   let merchantProfile = {
-    storeName: "مزرعة نبتة أفرو",
-    city: "حدائق أكتوبر، الجيزة",
+    storeName: "",
+    city: "",
     avatarDataUrl: ""
   };
 
-  function getNormalizedUserHandle() {
-    return String(piAuthenticatedUser || "").trim().replace(/^@+/, "").toLowerCase();
+  function isProductPubliclyVisible(item) {
+    if (!item || item.isCommunity || item.category === "auctions") return false;
+    if (item.isActive === false) return false;
+    const approval = String(item.approvalStatus || "").toLowerCase();
+    // يظهر في السوق العام فقط المنتجات المعتمدة صراحةً من الإدارة
+    return ["approved", "active", "published"].includes(approval);
   }
 
-  function isCurrentUserAdmin() {
-    const handle = getNormalizedUserHandle();
-    if (handle && ADMIN_HANDLES.includes(handle)) return true;
+  function loadSellerStateFromStorage() {
+    const currentUser = getCurrentUserHandle();
     try {
-      const savedAdmin = String(localStorage.getItem("nabta_admin_username") || "").trim().replace(/^@+/, "").toLowerCase();
-      if (savedAdmin && ADMIN_HANDLES.includes(savedAdmin)) return true;
-    } catch (_) {}
-    // إتاحة الوصول للمدير الأساسي aamergamil عند الدخول من جهازه/بيئته الإدارية
-    return !handle;
+      hasAcceptedSellerTerms = currentUser
+        ? localStorage.getItem(`nabta_seller_terms_${currentUser}`) === "1"
+        : false;
+    } catch (_) {
+      hasAcceptedSellerTerms = false;
+    }
+    isApprovedMerchant = Boolean(currentUser && isUserApprovedMerchant(currentUser));
   }
 
   function syncAdminVisibility() {
@@ -2387,45 +1961,23 @@
     if (adminLink) {
       adminLink.style.display = isAdmin ? "flex" : "none";
     }
-    if (isAdmin) {
-      isApprovedMerchant = true;
-      try {
-        localStorage.setItem("nabta_admin_username", "aamergamil");
-        localStorage.setItem("nabta_is_approved_merchant", "1");
-      } catch (_) {}
-    }
-    if (typeof syncMerchantGateVisibility === "function") {
-      syncMerchantGateVisibility();
-    }
-  }
-
-  function getActiveMerchantHandle() {
-    return piAuthenticatedUser || "aamergamil";
-  }
-
-  function isProductPubliclyVisible(item) {
-    if (!item || item.isCommunity || item.category === "auctions") return false;
-    if (item.isActive === false) return false;
-    const approval = String(item.approvalStatus || "approved").toLowerCase();
-    return ["approved", "active", "published"].includes(approval);
-  }
-
-  function loadSellerStateFromStorage() {
-    try {
-      hasAcceptedSellerTerms = localStorage.getItem("nabta_seller_terms_accepted") === "1";
-      isApprovedMerchant = localStorage.getItem("nabta_is_approved_merchant") === "1";
-    } catch (_) {}
+    loadSellerStateFromStorage();
+    syncMerchantGateVisibility();
   }
 
   function syncMerchantGateVisibility() {
+    const currentUser = getCurrentUserHandle();
+    const allowed = Boolean(currentUser && isUserApprovedMerchant(currentUser));
+    isApprovedMerchant = allowed;
+
     const lockedGate = document.getElementById("merchantLockedGate");
     const approvedContent = document.getElementById("merchantApprovedContent");
     const fabBtn = document.getElementById("fabAddProduct");
 
-    if (lockedGate) lockedGate.style.display = isApprovedMerchant ? "none" : "block";
-    if (approvedContent) approvedContent.style.display = isApprovedMerchant ? "block" : "none";
+    if (lockedGate) lockedGate.style.display = allowed ? "none" : "block";
+    if (approvedContent) approvedContent.style.display = allowed ? "block" : "none";
     if (fabBtn) {
-      fabBtn.classList.toggle("visible", activePage === "merchant" && isApprovedMerchant);
+      fabBtn.classList.toggle("visible", activePage === "merchant" && allowed);
     }
   }
 
@@ -2446,31 +1998,46 @@
       return;
     }
     hasAcceptedSellerTerms = true;
-    try { localStorage.setItem("nabta_seller_terms_accepted", "1"); } catch (_) {}
+    const currentUser = getCurrentUserHandle();
+    try {
+      if (currentUser) {
+        localStorage.setItem(`nabta_seller_terms_${currentUser}`, "1");
+      }
+    } catch (_) {}
     closeModalById("sellerTermsModal");
     openAddProductModal();
   }
 
   function loadMerchantProfileFromStorage() {
-    try {
-      const saved = JSON.parse(localStorage.getItem("nabta_merchant_profile") || "null");
-      if (saved && typeof saved === "object") {
-        merchantProfile = { ...merchantProfile, ...saved };
-      }
-    } catch (_) {}
+    const currentUser = getCurrentUserHandle();
+    merchantProfile = {
+      storeName: currentUser ? `متجر @${currentUser}` : "متجري الزراعي",
+      city: "",
+      avatarDataUrl: ""
+    };
+
+    if (currentUser) {
+      try {
+        const saved = JSON.parse(localStorage.getItem(`nabta_merchant_profile_${currentUser}`) || "null");
+        if (saved && typeof saved === "object") {
+          merchantProfile = { ...merchantProfile, ...saved };
+        }
+      } catch (_) {}
+    }
     renderMerchantProfile();
   }
 
   function renderMerchantProfile() {
+    const currentUser = getCurrentUserHandle();
     const nameEl = document.getElementById("merchantProfileNameDisplay");
     const metaEl = document.getElementById("merchantProfileMetaDisplay");
     const avatarEl = document.getElementById("merchantAvatarBox");
     const inputName = document.getElementById("profileStoreName");
     const inputCity = document.getElementById("profileCity");
 
-    const userTag = `@${getActiveMerchantHandle()}`;
-    if (nameEl) nameEl.textContent = merchantProfile.storeName || "مزرعة نبتة أفرو";
-    if (metaEl) metaEl.textContent = `${userTag} • ${merchantProfile.city || "حدائق أكتوبر"}`;
+    const userTag = currentUser ? `@${currentUser}` : "@guest";
+    if (nameEl) nameEl.textContent = merchantProfile.storeName || (currentUser ? `متجر ${userTag}` : "متجري الزراعي");
+    if (metaEl) metaEl.textContent = `${userTag}${merchantProfile.city ? ` • ${merchantProfile.city}` : ""}`;
     if (inputName) inputName.value = merchantProfile.storeName || "";
     if (inputCity) inputCity.value = merchantProfile.city || "";
 
@@ -2491,9 +2058,14 @@
 
   function saveMerchantProfile(e) {
     e.preventDefault();
+    const currentUser = getCurrentUserHandle();
     merchantProfile.storeName = document.getElementById("profileStoreName").value.trim() || merchantProfile.storeName;
     merchantProfile.city = document.getElementById("profileCity").value.trim() || merchantProfile.city;
-    try { localStorage.setItem("nabta_merchant_profile", JSON.stringify(merchantProfile)); } catch (_) {}
+    try {
+      if (currentUser) {
+        localStorage.setItem(`nabta_merchant_profile_${currentUser}`, JSON.stringify(merchantProfile));
+      }
+    } catch (_) {}
     renderMerchantProfile();
     toggleProfileEditForm();
   }
@@ -2501,10 +2073,15 @@
   async function handleProfilePhotoUpload(event) {
     const file = event.target.files && event.target.files[0];
     if (!file) return;
+    const currentUser = getCurrentUserHandle();
     try {
       const compressed = await compressImageFile(file, 400, 0.75);
       merchantProfile.avatarDataUrl = compressed.dataUrl;
-      try { localStorage.setItem("nabta_merchant_profile", JSON.stringify(merchantProfile)); } catch (_) {}
+      try {
+        if (currentUser) {
+          localStorage.setItem(`nabta_merchant_profile_${currentUser}`, JSON.stringify(merchantProfile));
+        }
+      } catch (_) {}
       renderMerchantProfile();
     } catch (_) {
       alert("تعذر تحميل صورة الملف الشخصي.");
@@ -2513,9 +2090,9 @@
   }
 
   function recalculateMerchantSummaryFromOrders(ordersList) {
-    const seller = getActiveMerchantHandle();
-    const relevantOrders = Array.isArray(ordersList)
-      ? ordersList.filter(o => !o.seller_username || o.seller_username === seller)
+    const seller = getCurrentUserHandle();
+    const relevantOrders = seller && Array.isArray(ordersList)
+      ? ordersList.filter(o => normalizeHandle(o.seller_username) === seller)
       : [];
 
     let totalSales = 0;
@@ -2584,6 +2161,11 @@
   }
 
   async function requestMerchantWithdraw() {
+    const seller = getCurrentUserHandle();
+    if (!seller) {
+      alert("يرجى ربط حسابك أولاً.");
+      return;
+    }
     const avail = Number(merchantStats.withdrawablePi || 0);
     if (avail <= 0) {
       alert("لا يوجد رصيد متاح للسحب حالياً.");
@@ -2598,7 +2180,7 @@
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          merchant_username: getActiveMerchantHandle(),
+          merchant_username: seller,
           amount_pi: avail,
           network: "mainnet",
           status: "pending"
@@ -2738,9 +2320,19 @@
     const priceNum = Number(row.price_num ?? row.price ?? 0) || 0;
     const priceText = row.price_text || `${priceNum} π`;
     const category = row.category || "plants";
-    const rawApproval = String(
-      row.approval_status ?? row.review_status ?? (row.is_approved === true ? "approved" : row.is_active === false ? "hidden" : "approved")
-    ).toLowerCase();
+
+    // تحديد حالة الاعتماد بصرامة: أي منتج جديد يُعتبر pending_approval ما لم يُعتمد صراحةً
+    const explicitStatus = String(row.approval_status ?? row.review_status ?? "").toLowerCase();
+    let approvalStatus = explicitStatus;
+    if (!approvalStatus) {
+      if (row.is_approved === true) {
+        approvalStatus = "approved";
+      } else {
+        approvalStatus = "pending_approval";
+      }
+    }
+
+    const sellerHandle = normalizeHandle(row.seller_username || "");
 
     return {
       id: row.id ?? Date.now(),
@@ -2755,9 +2347,9 @@
       photo: row.photo_url || (parsedImages[0] && parsedImages[0].dataUrl) || "",
       images: parsedImages,
       isAuction: category === "auctions",
-      approvalStatus: rawApproval,
-      isActive: row.is_active !== false && !["hidden", "blocked", "rejected"].includes(rawApproval),
-      sellerUsername: row.seller_username || "aamergamil"
+      approvalStatus,
+      isActive: row.is_active !== false && !["hidden", "blocked", "rejected"].includes(approvalStatus),
+      sellerUsername: sellerHandle
     };
   }
 
@@ -2772,11 +2364,6 @@
         const communityItems = defaultCatalogItems.filter(i => i.isCommunity);
         catalogItems = [...dbProducts, ...communityItems];
 
-        const activeUser = getActiveMerchantHandle();
-        const myProducts = dbProducts.filter(p => (p.sellerUsername || "aamergamil") === activeUser);
-        const countEl = document.getElementById("merchantCount");
-        if (countEl) countEl.textContent = myProducts.length;
-
         renderMerchantProductsList();
         applyFilters();
         if (activePage !== "home" && activePage !== "merchant" && activePage !== "auctions") {
@@ -2789,17 +2376,26 @@
     }
   }
 
+  // يعرض فقط المنتجات المملوكة لليوزر الحالي نفسه (وليس منتجات الآخرين)
   function renderMerchantProductsList() {
     const container = document.getElementById("merchantProductsList");
+    const countEl = document.getElementById("merchantCount");
     if (!container) return;
 
-    const activeUser = getActiveMerchantHandle();
-    const list = catalogItems.filter(i => !i.isCommunity && (i.sellerUsername || "aamergamil") === activeUser);
-    const countEl = document.getElementById("merchantCount");
+    const currentUser = getCurrentUserHandle();
+    if (!currentUser) {
+      if (countEl) countEl.textContent = "0";
+      container.innerHTML = `<div style="text-align:center;padding:14px;color:var(--text-muted);font-size:12px;">اربط حسابك لعرض وإدارة منتجاتك الخاصة.</div>`;
+      return;
+    }
+
+    const list = catalogItems.filter(
+      i => !i.isCommunity && normalizeHandle(i.sellerUsername) === currentUser
+    );
     if (countEl) countEl.textContent = list.length;
 
     if (!list.length) {
-      container.innerHTML = `<div style="text-align:center;padding:14px;color:var(--text-muted);font-size:12px;">+</div>`;
+      container.innerHTML = `<div style="text-align:center;padding:14px;color:var(--text-muted);font-size:12px;">لا توجد منتجات منشورة باسم @${escapeHtml(currentUser)} بعد.</div>`;
       return;
     }
 
@@ -2836,9 +2432,18 @@
     }).join("");
   }
 
+  function canCurrentUserManageProduct(item) {
+    const currentUser = getCurrentUserHandle();
+    if (!currentUser || !item) return false;
+    return currentUser === ADMIN_HANDLE || normalizeHandle(item.sellerUsername) === currentUser;
+  }
+
   function openEditProductModal(idStr) {
     const item = catalogItems.find(p => String(p.id) === String(idStr));
-    if (!item) return;
+    if (!item || !canCurrentUserManageProduct(item)) {
+      alert("لا يمكنك تعديل منتج لا يخص حسابك.");
+      return;
+    }
     document.getElementById("editProdId").value = item.id;
     document.getElementById("editProdName").value = item.name;
     document.getElementById("editProdPrice").value = item.priceNum;
@@ -2850,6 +2455,12 @@
   async function submitEditProduct(event) {
     event.preventDefault();
     const id = document.getElementById("editProdId").value;
+    const target = catalogItems.find(p => String(p.id) === String(id));
+    if (!target || !canCurrentUserManageProduct(target)) {
+      alert("غير مصرح لك بتعديل هذا المنتج.");
+      return;
+    }
+
     const name = document.getElementById("editProdName").value.trim();
     const priceNum = parseFloat(document.getElementById("editProdPrice").value) || 0;
     const qtyLabel = document.getElementById("editProdQty").value.trim();
@@ -2865,21 +2476,19 @@
           price_num: priceNum,
           price_text: `${priceNum} π`,
           qty_label: qtyLabel,
-          location
+          location,
+          seller_username: target.sellerUsername
         })
       });
       if (!res.ok) throw new Error("Update failed");
       closeModalById("editProductModal");
       await loadProductsFromApi();
     } catch (_) {
-      const target = catalogItems.find(p => String(p.id) === String(id));
-      if (target) {
-        target.name = name;
-        target.priceNum = priceNum;
-        target.priceText = `${priceNum} π`;
-        target.qty = qtyLabel;
-        target.location = location;
-      }
+      target.name = name;
+      target.priceNum = priceNum;
+      target.priceText = `${priceNum} π`;
+      target.qty = qtyLabel;
+      target.location = location;
       closeModalById("editProductModal");
       renderMerchantProductsList();
       applyFilters();
@@ -2887,23 +2496,38 @@
   }
 
   async function toggleProductActive(idStr, nextActive) {
+    const target = catalogItems.find(p => String(p.id) === String(idStr));
+    if (!target || !canCurrentUserManageProduct(target)) {
+      alert("غير مصرح لك بالتحكم في هذا المنتج.");
+      return;
+    }
+
     try {
       await fetch("/api/products", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ id: idStr, is_active: Boolean(nextActive) })
+        body: JSON.stringify({
+          id: idStr,
+          is_active: Boolean(nextActive),
+          seller_username: target.sellerUsername
+        })
       });
       await loadProductsFromApi();
     } catch (_) {
-      const target = catalogItems.find(p => String(p.id) === String(idStr));
-      if (target) target.isActive = Boolean(nextActive);
+      target.isActive = Boolean(nextActive);
       renderMerchantProductsList();
       applyFilters();
     }
   }
 
   async function deleteProductItem(idStr) {
-    if (!confirm("🗑️")) return;
+    const target = catalogItems.find(p => String(p.id) === String(idStr));
+    if (!target || !canCurrentUserManageProduct(target)) {
+      alert("غير مصرح لك بحذف هذا المنتج.");
+      return;
+    }
+    if (!confirm("هل أنت متأكد من حذف هذا المنتج؟")) return;
+
     try {
       await fetch(`/api/products?id=${encodeURIComponent(idStr)}`, { method: "DELETE" });
       await loadProductsFromApi();
@@ -2917,7 +2541,7 @@
   function normalizeDbOrder(row) {
     const amountPi = Number(row.amount_pi ?? 0) || 0;
     const createdDate = row.created_at
-      ? new Date(row.created_at).toLocaleTimeString(currentLang === "zh" ? "zh-CN" : currentLang === "en" ? "en-US" : "ar-EG", { hour: "2-digit", minute: "2-digit" })
+      ? new Date(row.created_at).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })
       : "";
     return {
       id: row.id ? String(row.id) : "ORD",
@@ -2933,11 +2557,15 @@
   }
 
   async function loadOrdersFromApi() {
+    const currentUser = getCurrentUserHandle();
+    if (!currentUser) {
+      userOrders = [];
+      document.getElementById("ordersCount").textContent = "0";
+      return;
+    }
     try {
-      const params = new URLSearchParams();
-      if (piAuthenticatedUser) params.set("buyer", piAuthenticatedUser);
-      const query = params.toString();
-      const res = await fetch(`/api/orders${query ? `?${query}` : ""}`);
+      const params = new URLSearchParams({ buyer: currentUser });
+      const res = await fetch(`/api/orders?${params.toString()}`);
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.ok && Array.isArray(data.orders)) {
         userOrders = data.orders.map(normalizeDbOrder);
@@ -2949,7 +2577,12 @@
   }
 
   async function loadMerchantOrdersAndSummary() {
-    const seller = getActiveMerchantHandle();
+    const seller = getCurrentUserHandle();
+    if (!seller) {
+      merchantOrders = [];
+      recalculateMerchantSummaryFromOrders([]);
+      return;
+    }
     try {
       const res = await fetch(`/api/orders?seller=${encodeURIComponent(seller)}`);
       const data = await res.json().catch(() => ({}));
@@ -2995,7 +2628,12 @@
 
     const scopes = ["username", "payments"];
     const auth = await window.Pi.authenticate(scopes, handleIncompletePayment);
-    piAuthenticatedUser = auth?.user?.username || "PiMainnetUser";
+    const rawUsername = normalizeHandle(auth?.user?.username || "");
+    if (!rawUsername) {
+      throw new Error("تعذر قراءة اسم المستخدم من حساب Pi.");
+    }
+    piAuthenticatedUser = rawUsername;
+    setCurrentUserHandle(rawUsername);
     piHasPaymentsScope = Array.isArray(auth?.user?.scopes)
       ? auth.user.scopes.includes("payments")
       : true;
@@ -3010,7 +2648,7 @@
       await ensurePiPaymentsAuth();
       statusEl.textContent = `${t("walletConnectedPrefix")}${piAuthenticatedUser}`;
       btnEl.textContent = t("connected");
-      renderMerchantProfile();
+      loadMerchantProfileFromStorage();
       syncAdminVisibility();
       renderMerchantProductsList();
       await Promise.all([loadOrdersFromApi(), loadMerchantOrdersAndSummary()]);
@@ -3264,6 +2902,7 @@
   }
 
   async function recordOrderInApi({ paymentId, txid, qty, address, totalNum }) {
+    const buyerHandle = getCurrentUserHandle() || "guest";
     const res = await fetch("/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -3273,8 +2912,8 @@
         category: currentBuyingItem.category || null,
         quantity: qty,
         amount_pi: totalNum,
-        buyer_username: piAuthenticatedUser || "guest",
-        seller_username: currentBuyingItem.sellerUsername || "aamergamil",
+        buyer_username: buyerHandle,
+        seller_username: currentBuyingItem.sellerUsername || "",
         payment_id: paymentId || null,
         txid: txid || null,
         status: txid ? "paid_escrow" : "pending_escrow",
@@ -3431,6 +3070,13 @@
   let compressedImages = [];
 
   function openAddProductModal() {
+    const currentUser = getCurrentUserHandle();
+    const handleInput = document.getElementById("sellerHandleInput");
+    if (handleInput) {
+      handleInput.value = currentUser || "";
+      handleInput.readOnly = Boolean(piAuthenticatedUser);
+    }
+
     const storeInput = document.getElementById("sellerDisplayName");
     if (storeInput && !storeInput.value && merchantProfile.storeName) {
       storeInput.value = merchantProfile.storeName;
@@ -3549,6 +3195,18 @@
     event.preventDefault();
 
     const storeName = (document.getElementById("sellerDisplayName")?.value || "").trim();
+    const enteredHandle = normalizeHandle(document.getElementById("sellerHandleInput")?.value || "");
+    const activeUser = normalizeHandle(piAuthenticatedUser) || enteredHandle;
+
+    if (!activeUser) {
+      alert("يرجى إدخال يوزر حسابك أو ربط محفظة Pi أولاً.");
+      return;
+    }
+
+    setCurrentUserHandle(activeUser);
+    setUserApprovedMerchant(activeUser, true);
+    loadSellerStateFromStorage();
+
     const name = document.getElementById("prodName").value.trim();
     const category = document.getElementById("prodCategory").value;
     if (!category || category === "auctions") {
@@ -3572,7 +3230,6 @@
     const imagesUrls = compressedImages.map(img => img.dataUrl);
     const photoUrl = imagesUrls[0] || null;
     const qtyLabel = `${qty} ${unit}`;
-    const sellerUsername = getActiveMerchantHandle();
 
     try {
       const res = await fetch("/api/products", {
@@ -3589,11 +3246,12 @@
           description: desc,
           photo_url: photoUrl,
           images: imagesUrls,
-          seller_username: sellerUsername,
+          seller_username: activeUser,
           store_name: storeName,
           approval_status: "pending_approval",
+          review_status: "pending_approval",
           is_approved: false,
-          is_active: true
+          is_active: false
         })
       });
 
@@ -3604,7 +3262,9 @@
 
       merchantProfile.storeName = storeName;
       merchantProfile.city = location;
-      try { localStorage.setItem("nabta_merchant_profile", JSON.stringify(merchantProfile)); } catch (_) {}
+      try {
+        localStorage.setItem(`nabta_merchant_profile_${activeUser}`, JSON.stringify(merchantProfile));
+      } catch (_) {}
 
       activeChipByPage[category] = chip;
       document.getElementById("productForm").reset();
@@ -3612,9 +3272,11 @@
       compressedImages = [];
       renderImagesPreview();
       closeModalById("addProductModal");
+      syncMerchantGateVisibility();
+      renderMerchantProfile();
 
       await loadProductsFromApi();
-      alert("تم إرسال طلب النشر بنجاح وهو الآن قيد مراجعة الإدارة قبل ظهوره في الصفحة الرئيسية.");
+      alert(`تم إرسال طلب النشر باسم @${activeUser} وهو الآن قيد مراجعة الإدارة ولن يظهر في الرئيسية إلا بعد الاعتماد.`);
     } catch (err) {
       alert(err?.message || "Publish error.");
     } finally {
@@ -3649,7 +3311,7 @@
     if (pageKey === "home") {
       applyFilters();
     } else if (pageKey === "merchant") {
-      renderMerchantProfile();
+      loadMerchantProfileFromStorage();
       renderMerchantKpis();
       render30DaysSalesChart();
       renderMerchantProductsList();
@@ -3669,7 +3331,6 @@
   syncMerchantGateVisibility();
   recalculateMerchantSummaryFromOrders([]);
   generateOrderQr();
-  applyTranslations();
   applyFilters();
   loadProductsFromApi();
   loadOrdersFromApi();
