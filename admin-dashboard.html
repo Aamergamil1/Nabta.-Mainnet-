@@ -25,7 +25,7 @@
       color: var(--text);
       padding: 14px;
     }
-    .container { max-width: 1050px; margin: 0 auto; }
+    .container { max-width: 1080px; margin: 0 auto; }
     .topbar {
       background: var(--card);
       border: 1px solid var(--border);
@@ -64,8 +64,9 @@
       cursor: pointer;
       font-weight: 600;
     }
-    button:hover { background: var(--green-dark); }
-    button.secondary { background: #334155; }
+    button:hover:not(:disabled) { background: var(--green-dark); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary { background: #334155; color: #fff; }
     button.danger { background: var(--red); }
     button.warn { background: var(--orange); }
     .tabs {
@@ -127,6 +128,7 @@
       border-radius: 999px;
       font-size: 11px;
       font-weight: 700;
+      white-space: nowrap;
     }
     .ok { background: rgba(22, 163, 74, 0.2); color: #4ade80; }
     .warn-b { background: rgba(234, 88, 12, 0.2); color: #fb923c; }
@@ -142,6 +144,15 @@
     .alert.error { background: rgba(220, 38, 38, 0.18); border: 1px solid var(--red); color: #fecaca; }
     .alert.success { background: rgba(22, 163, 74, 0.18); border: 1px solid var(--green); color: #bbf7d0; }
     .empty { color: var(--muted); text-align: center; padding: 18px; font-size: 13px; }
+    .action-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .prod-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+    }
   </style>
 </head>
 <body>
@@ -153,7 +164,7 @@
       </div>
       <div class="admin-controls">
         <a href="./index.html" style="text-decoration:none;background:#334155;color:#fff;padding:9px 12px;border-radius:10px;font-size:13px;font-weight:600;">🏠 السوق</a>
-        <input id="adminInput" type="text" value="aamergamil" placeholder="اسم المدير (مثال: aamergamil)" />
+        <input id="adminInput" type="text" value="aamergamil" placeholder="اسم المدير / المشرف" />
         <button id="refreshBtn" type="button">تحديث البيانات</button>
       </div>
     </div>
@@ -162,6 +173,7 @@
 
     <div class="tabs">
       <button class="tab-btn active" data-tab="overview" type="button">النظرة العامة</button>
+      <button class="tab-btn" data-tab="moderation" type="button">المنتجات والمراجعة (<span id="pendingModCountBadge">0</span>)</button>
       <button class="tab-btn" data-tab="users" type="button">التجار والمستخدمون</button>
       <button class="tab-btn" data-tab="escrow" type="button">الطلبات والضمان</button>
       <button class="tab-btn" data-tab="finance" type="button">المالية والنزاعات</button>
@@ -176,7 +188,23 @@
       </div>
     </section>
 
-    <!-- تبويب 2: التجار والمستخدمون -->
+    <!-- تبويب 2: مراجعة المنتجات، الموافقة، الحجب، والحذف -->
+    <section id="tab-moderation" class="tab-content" style="display:none;">
+      <div class="panel">
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <h2 style="margin:0;">مراجعة طلبات نشر المنتجات وحجب/حذف المخالفات</h2>
+          <select id="moderationFilterSelect" onchange="renderModerationProducts()">
+            <option value="all">كل المنتجات</option>
+            <option value="pending">بانتظار الموافقة (قيد المراجعة)</option>
+            <option value="approved">المعتمدة والظاهرة في الرئيسية</option>
+            <option value="hidden">المحجوبة / الموقوفة</option>
+          </select>
+        </div>
+        <div class="table-wrap" id="moderationBox"></div>
+      </div>
+    </section>
+
+    <!-- تبويب 3: التجار والمستخدمون -->
     <section id="tab-users" class="tab-content" style="display:none;">
       <div class="panel">
         <h2>قائمة التجار المسجلين في الماينت</h2>
@@ -184,7 +212,7 @@
       </div>
     </section>
 
-    <!-- تبويب 3: الطلبات والضمان -->
+    <!-- تبويب 4: الطلبات والضمان -->
     <section id="tab-escrow" class="tab-content" style="display:none;">
       <div class="panel">
         <h2>طلبات الضمان (Escrow Orders)</h2>
@@ -192,7 +220,7 @@
       </div>
     </section>
 
-    <!-- تبويب 4: المالية والنزاعات -->
+    <!-- تبويب 5: المالية والنزاعات -->
     <section id="tab-finance" class="tab-content" style="display:none;">
       <div class="panel">
         <h2>طلبات السحب (Withdrawals)</h2>
@@ -208,10 +236,21 @@
   <script>
     const state = {
       data: null,
-      activeTab: "overview"
+      products: [],
+      activeTab: "overview",
+      busy: false
     };
 
     const $ = (id) => document.getElementById(id);
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
 
     function showAlert(msg, type = "success") {
       const box = $("alertBox");
@@ -229,6 +268,14 @@
       return String($("adminInput").value || "aamergamil").trim().replace(/^@+/, "").toLowerCase();
     }
 
+    function setBusy(isBusy) {
+      state.busy = isBusy;
+      $("refreshBtn").disabled = isBusy;
+      document.querySelectorAll("button[data-action-btn]").forEach((b) => {
+        b.disabled = isBusy;
+      });
+    }
+
     function switchTab(tabName) {
       state.activeTab = tabName;
       document.querySelectorAll(".tab-btn").forEach((btn) => {
@@ -243,8 +290,42 @@
       btn.addEventListener("click", () => switchTab(btn.dataset.tab));
     });
 
+    function getOrderAmount(o) {
+      const n = Number(o?.gross_amount ?? o?.amount_pi ?? o?.total_pi ?? 0);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function getWithdrawalAmount(w) {
+      const n = Number(w?.amount ?? w?.amount_pi ?? 0);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function getStatusBadgeClass(status) {
+      const s = String(status || "").toLowerCase();
+      if (["approved", "released", "completed", "delivered", "active"].includes(s)) return "ok";
+      if (["rejected", "cancelled", "refunded", "disputed", "hidden", "blocked"].includes(s)) return "err-b";
+      return "warn-b";
+    }
+
+    function getProductModerationState(p) {
+      const raw = String(
+        p?.approval_status ?? p?.review_status ?? (p?.is_approved === true ? "approved" : "")
+      ).toLowerCase();
+      const isHiddenFlag = p?.is_active === false || ["hidden", "blocked", "rejected"].includes(raw);
+      if (isHiddenFlag) {
+        return { key: "hidden", label: "محجوب", badgeClass: "err-b" };
+      }
+      if (["pending_approval", "pending", "review"].includes(raw) || p?.is_approved === false) {
+        return { key: "pending", label: "قيد المراجعة", badgeClass: "warn-b" };
+      }
+      return { key: "approved", label: "معتمد / منشور", badgeClass: "ok" };
+    }
+
     async function loadOverview() {
+      if (state.busy) return;
       clearAlert();
+      setBusy(true);
+
       const adminUser = getAdminUsername();
       $("adminStatusText").textContent = `جاري التحقق من @${adminUser} وتحميل بيانات الماينت...`;
 
@@ -252,7 +333,7 @@
         const res = await fetch(`/api/admin/overview?admin=${encodeURIComponent(adminUser)}`, {
           headers: { "x-admin-username": adminUser }
         });
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
 
         if (!res.ok || !json.success) {
           $("adminStatusText").textContent = "تعذر الدخول للوحة الإدارة";
@@ -261,16 +342,118 @@
         }
 
         state.data = json;
-        $("adminStatusText").textContent = `متصل كمدير: @${json.admin?.username || adminUser} (${json.admin?.role || "admin"}) — Mainnet`;
+
+        let productsList = Array.isArray(json.products)
+          ? json.products
+          : Array.isArray(json.catalog)
+          ? json.catalog
+          : [];
+
+        if (!productsList.length) {
+          const pRes = await fetch("/api/products?all=true").catch(() => null);
+          const pJson = pRes ? await pRes.json().catch(() => ({})) : {};
+          if (Array.isArray(pJson.products)) {
+            productsList = pJson.products;
+          }
+        }
+        state.products = productsList;
+
+        const role = json.admin?.role || "admin";
+        const handle = json.admin?.username || adminUser;
+        $("adminStatusText").textContent = `متصل كمدير: @${handle} (${role}) — Mainnet`;
         renderAll();
       } catch (err) {
         $("adminStatusText").textContent = "خطأ في الاتصال بالخادم";
         showAlert(err.message || "حدث خطأ أثناء الاتصال", "error");
+      } finally {
+        setBusy(false);
       }
     }
 
-    async function runAdminAction(payload) {
+    async function runProductModeration(action, productId, extra = {}) {
+      if (state.busy) return;
       clearAlert();
+      setBusy(true);
+
+      const adminUser = getAdminUsername();
+      try {
+        let res = await fetch("/api/admin/action", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-username": adminUser
+          },
+          body: JSON.stringify({
+            admin_username: adminUser,
+            action,
+            target_id: productId,
+            product_id: productId,
+            ...extra
+          })
+        });
+        let json = await res.json().catch(() => ({}));
+
+        if (!res.ok || !json.success) {
+          if (action === "approve_product") {
+            res = await fetch("/api/products", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: productId,
+                approval_status: "approved",
+                is_approved: true,
+                is_active: true
+              })
+            });
+          } else if (action === "hide_product") {
+            res = await fetch("/api/products", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: productId,
+                approval_status: "hidden",
+                is_approved: false,
+                is_active: false,
+                moderation_reason: extra.reason || ""
+              })
+            });
+          } else if (action === "delete_product") {
+            res = await fetch(`/api/products?id=${encodeURIComponent(productId)}`, {
+              method: "DELETE"
+            });
+          }
+          json = await res.json().catch(() => ({}));
+          if (!res.ok || (json.success === false && json.ok === false)) {
+            showAlert(json.error || "فشل تنفيذ إجراء المنتج", "error");
+            return;
+          }
+        }
+
+        showAlert(json.details || json.message || "تم تحديث حالة المنتج بنجاح", "success");
+        setBusy(false);
+        await loadOverview();
+      } catch (err) {
+        showAlert(err.message || "خطأ أثناء تحديث حالة المنتج", "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function handleHideProduct(id) {
+      const reason = prompt("اكتب سبب حجب المنتج (اختياري):") || "مخالفة شروط النشر";
+      runProductModeration("hide_product", id, { reason: reason.trim() });
+    }
+
+    function handleDeleteProduct(id) {
+      if (!confirm("هل أنت متأكد من حذف هذا المنتج نهائياً؟")) return;
+      runProductModeration("delete_product", id, { reason: "حذف منتج مخالف" });
+    }
+
+    async function runAdminAction(payload) {
+      if (state.busy) return;
+      clearAlert();
+      setBusy(true);
+
       const adminUser = getAdminUsername();
       try {
         const res = await fetch("/api/admin/action", {
@@ -284,15 +467,18 @@
             ...payload
           })
         });
-        const json = await res.json();
+        const json = await res.json().catch(() => ({}));
         if (!res.ok || !json.success) {
           showAlert(json.error || "فشل تنفيذ الإجراء الإداري", "error");
           return;
         }
         showAlert(json.details || json.message || "تم تنفيذ الإجراء بنجاح", "success");
+        setBusy(false);
         await loadOverview();
       } catch (err) {
         showAlert(err.message || "خطأ أثناء تنفيذ الإجراء", "error");
+      } finally {
+        setBusy(false);
       }
     }
 
@@ -300,21 +486,86 @@
       const d = state.data;
       if (!d) return;
 
+      const pendingCount = state.products.filter(p => getProductModerationState(p).key === "pending").length;
+      const badgeEl = $("pendingModCountBadge");
+      if (badgeEl) badgeEl.textContent = String(pendingCount);
+
       const k = d.kpis || {};
       $("kpisGrid").innerHTML = `
-        <div class="kpi"><div class="label">إجمالي التداولات (Pi)</div><div class="val">${k.gross_total_pi ?? 0}</div></div>
-        <div class="kpi"><div class="label">الرصيد المحتجز بالضمان</div><div class="val">${k.held_pi ?? 0}</div></div>
-        <div class="kpi"><div class="label">المبالغ المحررة</div><div class="val">${k.released_pi ?? 0}</div></div>
-        <div class="kpi"><div class="label">عمولات المنصة (5%)</div><div class="val">${k.platform_fees_pi ?? 0}</div></div>
-        <div class="kpi"><div class="label">التجار النشطون</div><div class="val">${k.active_merchants_count ?? 0} / ${k.merchants_count ?? 0}</div></div>
-        <div class="kpi"><div class="label">طلبات نشطة / سحوبات معلقة</div><div class="val">${k.active_orders_count ?? 0} / ${k.pending_withdrawals_count ?? 0}</div></div>
+        <div class="kpi"><div class="label">إجمالي التداولات (Pi)</div><div class="val">${escapeHtml(k.gross_total_pi ?? 0)}</div></div>
+        <div class="kpi"><div class="label">الرصيد المحتجز بالضمان</div><div class="val">${escapeHtml(k.held_pi ?? 0)}</div></div>
+        <div class="kpi"><div class="label">المبالغ المحررة</div><div class="val">${escapeHtml(k.released_pi ?? 0)}</div></div>
+        <div class="kpi"><div class="label">عمولات المنصة (5%)</div><div class="val">${escapeHtml(k.platform_fees_pi ?? 0)}</div></div>
+        <div class="kpi"><div class="label">منتجات بانتظار الموافقة</div><div class="val">${escapeHtml(pendingCount)}</div></div>
+        <div class="kpi"><div class="label">التجار النشطون</div><div class="val">${escapeHtml(k.active_merchants_count ?? 0)} / ${escapeHtml(k.merchants_count ?? 0)}</div></div>
       `;
 
+      renderModerationProducts();
       renderMerchants(d.merchants || []);
       renderOrders(d.orders || []);
       renderWithdrawals(d.withdrawals || []);
       renderDisputes(d.orders || []);
       renderLogs(d.audit_logs || []);
+    }
+
+    function renderModerationProducts() {
+      const filterVal = $("moderationFilterSelect") ? $("moderationFilterSelect").value : "all";
+      const list = state.products.filter((p) => {
+        const st = getProductModerationState(p).key;
+        if (filterVal === "all") return true;
+        return st === filterVal;
+      });
+
+      if (!list.length) {
+        $("moderationBox").innerHTML = `<div class="empty">لا توجد منتجات ضمن هذا التصنيف حالياً.</div>`;
+        return;
+      }
+
+      const rows = list.map((p) => {
+        const st = getProductModerationState(p);
+        const seller = p.seller_username || p.store_name || "aamergamil";
+        const priceDisplay = p.price_text || `${p.price_num ?? p.price ?? 0} π`;
+        const thumbSrc = p.photo_url || (Array.isArray(p.images) && p.images[0]) || "";
+        const thumbHtml = thumbSrc
+          ? `<img class="prod-thumb" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(p.name || "")}">`
+          : `<div class="prod-thumb" style="display:flex;align-items:center;justify-content:center;">🌱</div>`;
+
+        return `
+          <tr>
+            <td>${thumbHtml}</td>
+            <td>
+              <div style="font-weight:700;">${escapeHtml(p.name || "-")}</div>
+              <div style="font-size:11px;color:var(--muted);">${escapeHtml(p.category || "-")} • ${escapeHtml(p.location || "-")}</div>
+            </td>
+            <td>@${escapeHtml(seller)}</td>
+            <td>${escapeHtml(priceDisplay)}</td>
+            <td><span class="badge ${st.badgeClass}">${escapeHtml(st.label)}</span></td>
+            <td>
+              <div class="action-group">
+                ${st.key !== "approved" ? `<button data-action-btn type="button" onclick="runProductModeration('approve_product', '${escapeHtml(String(p.id))}')">موافقة ونشر</button>` : ""}
+                ${st.key !== "hidden" ? `<button data-action-btn class="warn" type="button" onclick="handleHideProduct('${escapeHtml(String(p.id))}')">حجب</button>` : ""}
+                <button data-action-btn class="danger" type="button" onclick="handleDeleteProduct('${escapeHtml(String(p.id))}')">حذف</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      $("moderationBox").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>الصورة</th>
+              <th>المنتج</th>
+              <th>البائع / المتجر</th>
+              <th>السعر</th>
+              <th>الحالة</th>
+              <th>إجراء الإدارة</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
     }
 
     function renderMerchants(list) {
@@ -324,15 +575,17 @@
       }
       const rows = list.map((m) => {
         const active = m.is_active !== false;
+        const username = m.pi_username || m.username || "-";
+        const loc = [m.country, m.city].filter(Boolean).join(" - ") || "-";
         return `
           <tr>
-            <td>@${m.pi_username || "-"}</td>
-            <td>${m.store_name || "-"}</td>
-            <td>${m.country || "-"} - ${m.city || "-"}</td>
+            <td>@${escapeHtml(username)}</td>
+            <td>${escapeHtml(m.store_name || "-")}</td>
+            <td>${escapeHtml(loc)}</td>
             <td><span class="badge ${active ? "ok" : "err-b"}">${active ? "نشط" : "موقوف"}</span></td>
             <td>
-              <button class="${active ? "warn" : ""}" type="button"
-                onclick="runAdminAction({ action: 'toggle_merchant_active', target_id: '${m.id}', is_active: ${!active} })">
+              <button data-action-btn class="${active ? "warn" : ""}" type="button"
+                onclick="runAdminAction({ action: 'toggle_merchant_active', target_id: '${escapeHtml(String(m.id))}', is_active: ${!active} })">
                 ${active ? "إيقاف التاجر" : "تفعيل التاجر"}
               </button>
             </td>
@@ -352,15 +605,19 @@
         $("ordersBox").innerHTML = `<div class="empty">لا توجد طلبات ضمان حالياً في الماينت.</div>`;
         return;
       }
-      const rows = list.map((o) => `
-        <tr>
-          <td>${o.item_title || o.id}</td>
-          <td>@${o.buyer_username || "-"}</td>
-          <td>@${o.seller_username || "-"}</td>
-          <td>${o.gross_amount ?? 0} Pi</td>
-          <td><span class="badge warn-b">${o.status || "-"}</span></td>
-        </tr>
-      `).join("");
+      const rows = list.map((o) => {
+        const title = o.item_title || o.product_name || o.id || "-";
+        const status = o.status || "pending_escrow";
+        return `
+          <tr>
+            <td>${escapeHtml(title)}</td>
+            <td>@${escapeHtml(o.buyer_username || "-")}</td>
+            <td>@${escapeHtml(o.seller_username || "-")}</td>
+            <td>${escapeHtml(getOrderAmount(o))} Pi</td>
+            <td><span class="badge ${getStatusBadgeClass(status)}">${escapeHtml(status)}</span></td>
+          </tr>
+        `;
+      }).join("");
       $("ordersBox").innerHTML = `
         <table>
           <thead><tr><th>الطلب / الصنف</th><th>المشتري</th><th>البائع</th><th>المبلغ</th><th>الحالة</th></tr></thead>
@@ -375,16 +632,18 @@
         return;
       }
       const rows = list.map((w) => {
-        const isPending = w.status === "pending";
+        const status = String(w.status || "pending").toLowerCase();
+        const isPending = status === "pending";
+        const merchant = w.merchant_username || w.seller_username || "-";
         return `
           <tr>
-            <td>@${w.merchant_username || "-"}</td>
-            <td>${w.amount ?? 0} Pi</td>
-            <td><span class="badge ${w.status === "approved" ? "ok" : (w.status === "rejected" ? "err-b" : "warn-b")}">${w.status}</span></td>
+            <td>@${escapeHtml(merchant)}</td>
+            <td>${escapeHtml(getWithdrawalAmount(w))} Pi</td>
+            <td><span class="badge ${getStatusBadgeClass(status)}">${escapeHtml(status)}</span></td>
             <td>
               ${isPending ? `
-                <button type="button" onclick="runAdminAction({ action: 'approve_withdrawal', target_id: '${w.id}' })">موافقة</button>
-                <button class="danger" type="button" onclick="handleRejectWithdrawal('${w.id}')">رفض</button>
+                <button data-action-btn type="button" onclick="runAdminAction({ action: 'approve_withdrawal', target_id: '${escapeHtml(String(w.id))}' })">موافقة</button>
+                <button data-action-btn class="danger" type="button" onclick="handleRejectWithdrawal('${escapeHtml(String(w.id))}')">رفض</button>
               ` : "-"}
             </td>
           </tr>
@@ -408,22 +667,28 @@
     }
 
     function renderDisputes(orders) {
-      const disputed = orders.filter((o) => o.dispute_status === "open" || o.status === "disputed" || o.status === "held_in_escrow");
+      const disputed = orders.filter((o) => {
+        const s = String(o.status || "").toLowerCase();
+        return o.dispute_status === "open" || ["disputed", "held_in_escrow", "pending_escrow", "paid_escrow"].includes(s);
+      });
       if (!disputed.length) {
         $("disputesBox").innerHTML = `<div class="empty">لا توجد نزاعات أو طلبات تحتاج حسم حالياً.</div>`;
         return;
       }
-      const rows = disputed.map((o) => `
-        <tr>
-          <td>${o.item_title || o.id}</td>
-          <td>${o.gross_amount ?? 0} Pi</td>
-          <td>${o.status}</td>
-          <td>
-            <button type="button" onclick="runAdminAction({ action: 'resolve_dispute_seller', target_id: '${o.id}', reason: 'تحرير الضمان للتاجر' })">لصالح التاجر</button>
-            <button class="warn" type="button" onclick="runAdminAction({ action: 'resolve_dispute_buyer', target_id: '${o.id}', reason: 'استرداد للمشتري' })">لصالح المشتري</button>
-          </td>
-        </tr>
-      `).join("");
+      const rows = disputed.map((o) => {
+        const title = o.item_title || o.product_name || o.id || "-";
+        return `
+          <tr>
+            <td>${escapeHtml(title)}</td>
+            <td>${escapeHtml(getOrderAmount(o))} Pi</td>
+            <td>${escapeHtml(o.status || "-")}</td>
+            <td>
+              <button data-action-btn type="button" onclick="runAdminAction({ action: 'resolve_dispute_seller', target_id: '${escapeHtml(String(o.id))}', reason: 'تحرير الضمان للتاجر' })">لصالح التاجر</button>
+              <button data-action-btn class="warn" type="button" onclick="runAdminAction({ action: 'resolve_dispute_buyer', target_id: '${escapeHtml(String(o.id))}', reason: 'استرداد للمشتري' })">لصالح المشتري</button>
+            </td>
+          </tr>
+        `;
+      }).join("");
       $("disputesBox").innerHTML = `
         <table>
           <thead><tr><th>الطلب</th><th>المبلغ</th><th>الحالة</th><th>حسم النزاع</th></tr></thead>
@@ -438,12 +703,14 @@
         return;
       }
       const rows = logs.map((l) => {
-        const msg = typeof l.details === "object" && l.details !== null ? (l.details.message || JSON.stringify(l.details)) : (l.details || "-");
+        const msg = typeof l.details === "object" && l.details !== null
+          ? (l.details.message || JSON.stringify(l.details))
+          : (l.details || "-");
         return `
           <tr>
-            <td>@${l.admin_username || "-"}</td>
-            <td>${l.action || "-"}</td>
-            <td>${msg}</td>
+            <td>@${escapeHtml(l.admin_username || "-")}</td>
+            <td>${escapeHtml(l.action || "-")}</td>
+            <td>${escapeHtml(msg)}</td>
           </tr>
         `;
       }).join("");
@@ -460,4 +727,3 @@
   </script>
 </body>
 </html>
-
