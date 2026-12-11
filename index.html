@@ -218,7 +218,6 @@
       display: block;
     }
 
-    /* سلايدر إعلاني ديناميكي مرتبط بـ home_banners في Supabase */
     .nabta-ad-slider {
       margin: 10px 16px 8px;
       border-radius: 18px;
@@ -1507,9 +1506,7 @@
     </div>
   </header>
 
-  <!-- ==================== الصفحة الرئيسية ==================== -->
   <main id="page-home" class="page active">
-    <!-- سلايدر إعلاني ديناميكي مرتبط بجدول home_banners في Supabase -->
     <div class="nabta-ad-slider anim-sparkle" id="nabtaAdSlider" style="background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 60%, #b8860b 100%);">
       <div class="nabta-ad-track" id="nabtaAdTrack">
         <div class="nabta-ad-slide">
@@ -1618,7 +1615,6 @@
     <div class="products-two-col-grid" id="homeProductsGrid"></div>
   </main>
 
-  <!-- ==================== الصفحات الفرعية ==================== -->
   <section id="page-plants" class="page">
     <div class="subpage-header"><h2 class="subpage-title" id="subTitle-plants">المنتجات النباتية 🌱</h2></div>
     <div class="chips-bar" id="chips-plants"></div>
@@ -1654,7 +1650,6 @@
     <div class="subpage-grid" id="grid-community"></div>
   </section>
 
-  <!-- ==================== لوحة التاجر ==================== -->
   <section id="page-merchant" class="page">
     <div id="merchantLockedGate" class="merchant-locked-card">
       <div style="font-size:40px;margin-bottom:8px;">🏪</div>
@@ -1787,7 +1782,6 @@
     </div>
   </section>
 
-  <!-- الشريط السفلي -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="navigateTo('home')">
       <span>🏠</span><span id="navLabel-home">السوق</span>
@@ -1811,7 +1805,6 @@
   </nav>
 </div>
 
-<!-- نافذة سلة المشتريات المطوّرة -->
 <div class="modal-backdrop" id="cartModal" onclick="closeModalById('cartModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -1840,7 +1833,6 @@
   </div>
 </div>
 
-<!-- نافذة الترحيب الملونة للمستخدم الجديد (متعددة اللغات) -->
 <div class="modal-backdrop" id="welcomeUserModal" onclick="closeModalById('welcomeUserModal', event)">
   <div class="welcome-modal-card" onclick="event.stopPropagation()">
     <div class="welcome-badge" id="welcomeUserHandleBadge">@username</div>
@@ -1850,7 +1842,6 @@
   </div>
 </div>
 
-<!-- نافذة شروط النشر والبيع -->
 <div class="modal-backdrop" id="sellerTermsModal" onclick="closeModalById('sellerTermsModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -1875,7 +1866,6 @@
   </div>
 </div>
 
-<!-- نافذة الاستمارة المبسطة لإرسال طلب نشر منتج للمراجعة -->
 <div class="modal-backdrop" id="addProductModal" onclick="closeModalById('addProductModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -1988,7 +1978,6 @@
   </div>
 </div>
 
-<!-- نافذة تعديل منتج -->
 <div class="modal-backdrop" id="editProductModal" onclick="closeModalById('editProductModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -2020,7 +2009,6 @@
   </div>
 </div>
 
-<!-- نافذة عرض تفاصيل المنتج -->
 <div class="modal-backdrop" id="productModal" onclick="closeModalById('productModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -2031,7 +2019,6 @@
   </div>
 </div>
 
-<!-- نافذة إتمام الشراء بمحفظة Pi Mainnet -->
 <div class="modal-backdrop" id="buyModal" onclick="closeModalById('buyModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -2059,7 +2046,6 @@
   </div>
 </div>
 
-<!-- نافذة سجل الطلبات المطوّرة للمشترين -->
 <div class="modal-backdrop" id="ordersModal" onclick="closeModalById('ordersModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -2076,7 +2062,6 @@
   </div>
 </div>
 
-<!-- نافذة إشعارات المستخدم -->
 <div class="modal-backdrop" id="userNotificationsModal" onclick="closeModalById('userNotificationsModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -2092,7 +2077,6 @@
   </div>
 </div>
 
-<!-- نافذة الدردشة -->
 <div class="modal-backdrop" id="chatModal" onclick="closeModalById('chatModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -2114,7 +2098,6 @@
   </div>
 </div>
 
-<!-- نافذة صندوق المحادثات -->
 <div class="modal-backdrop" id="inboxModal" onclick="closeModalById('inboxModal', event)">
   <div class="modal-card" onclick="event.stopPropagation()">
     <div class="modal-header">
@@ -2131,9 +2114,8 @@
   const PLATFORM_COMMISSION_RATE = 0.05;
   const ADMIN_HANDLE = "aamergamil";
 
-  // ضع رابط ومفتاح مشروع Supabase (Nabta. Mainnet) هنا لقراءة جدول home_banners مباشرة
-  const SUPABASE_URL = "";
-  const SUPABASE_ANON_KEY = "";
+  const SUPABASE_URL = "https://vasibwuhotyawgeamttc.supabase.co/rest/v1/";
+  const SUPABASE_ANON_KEY = "sb_publishable_x521cd9gs5O20_swlO_psw_pvY_SGj2";
 
   const FALLBACK_BANNERS = [
     {
@@ -2917,13 +2899,21 @@
     applyBannerSliderStyle(activeBannerSlides[0]);
   }
 
+  function getSupabaseRestBaseUrl() {
+    const raw = String(SUPABASE_URL || "").trim().replace(/\/+$/, "");
+    if (!raw) return "";
+    if (raw.endsWith("/rest/v1")) return raw;
+    return `${raw}/rest/v1`;
+  }
+
   async function loadHomeBannersFromSupabase() {
     renderDynamicBanners(FALLBACK_BANNERS);
 
-    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+    const restBase = getSupabaseRestBaseUrl();
+    if (!restBase || !SUPABASE_ANON_KEY) return;
 
     try {
-      const endpoint = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/home_banners?is_active=eq.true&order=sort_order.asc,id.asc`;
+      const endpoint = `${restBase}/home_banners?is_active=eq.true&order=sort_order.asc,id.asc`;
       const res = await fetch(endpoint, {
         headers: {
           apikey: SUPABASE_ANON_KEY,
@@ -5413,7 +5403,6 @@
   }
 </script>
 
-<!-- القائمة الجانبية المدمجة لنبتة أفرو (وتضم لوحة التاجر واختيار اللغة) -->
 <script>
 (function () {
   if (window.__NABTA_SIDEBAR_LOADED__) return;
