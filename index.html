@@ -218,15 +218,41 @@
       display: block;
     }
 
-    /* سلايدر إعلاني بديل بانر انشر منتجك */
+    /* سلايدر إعلاني ديناميكي مرتبط بـ home_banners في Supabase */
     .nabta-ad-slider {
       margin: 10px 16px 8px;
       border-radius: 18px;
-      background: linear-gradient(135deg, #1b7a43, #145a32);
+      background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 60%, #b8860b 100%);
       color: #ffffff;
       padding: 13px 14px 10px;
       box-shadow: 0 4px 12px rgba(20, 90, 50, 0.22);
       position: relative;
+    }
+
+    @keyframes nabtaSparklePulse {
+      0%, 100% {
+        box-shadow: 0 4px 14px rgba(27, 94, 32, 0.28), 0 0 0 0 rgba(255, 215, 0, 0.25);
+        filter: brightness(1);
+      }
+      50% {
+        box-shadow: 0 6px 20px rgba(184, 134, 11, 0.42), 0 0 14px rgba(255, 223, 100, 0.35);
+        filter: brightness(1.05);
+      }
+    }
+
+    .nabta-ad-slider.anim-sparkle {
+      animation: nabtaSparklePulse 2.8s ease-in-out infinite;
+      border: 1px solid rgba(255, 223, 128, 0.35);
+    }
+
+    .nabta-ad-slide-media {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex-shrink: 0;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      background: rgba(255, 255, 255, 0.14);
     }
 
     .nabta-ad-track {
@@ -1395,7 +1421,6 @@
       background: #eafaf1;
     }
 
-    /* الشريط السفلي: السوق | طلباتي | زر رفع المنتج الدائري في الوسط | الدردشة | المجتمع */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1456,7 +1481,6 @@
 
 <div class="app-container">
   <header class="top-header">
-    <!-- يمين الشريط: ربط المحفظة + زر الثلاثة خطوط -->
     <div class="header-side-right">
       <button type="button" class="pi-connect-btn" id="piConnectBtn" onclick="connectPiMainnet()">ربط محفظة Pi</button>
       <button id="nabta-menu-trigger" type="button" aria-label="القائمة الجانبية">
@@ -1466,13 +1490,11 @@
       </button>
     </div>
 
-    <!-- وسط الشريط: اسم التطبيق -->
     <div class="header-center-brand">
       <button class="back-btn" id="backBtn" onclick="navigateTo('home')">← عودة</button>
       <div class="logo" onclick="navigateTo('home')">Nabta Afro</div>
     </div>
 
-    <!-- شمال الشريط: الإشعارات + السلة -->
     <div class="header-side-left">
       <button class="notif-header-btn" id="userNotifBellBtn" type="button" onclick="openUserNotificationsModal()" title="الإشعارات">
         <span>🔔</span>
@@ -1487,42 +1509,20 @@
 
   <!-- ==================== الصفحة الرئيسية ==================== -->
   <main id="page-home" class="page active">
-    <!-- سلايدر إعلاني مكان بانر انشر منتجك -->
-    <div class="nabta-ad-slider" id="nabtaAdSlider">
+    <!-- سلايدر إعلاني ديناميكي مرتبط بجدول home_banners في Supabase -->
+    <div class="nabta-ad-slider anim-sparkle" id="nabtaAdSlider" style="background: linear-gradient(135deg, #1b5e20 0%, #2e7d32 60%, #b8860b 100%);">
       <div class="nabta-ad-track" id="nabtaAdTrack">
         <div class="nabta-ad-slide">
           <div class="nabta-ad-content">
-            <span class="nabta-ad-tag">🌿 انشر منتجك أو كن تاجراً على Mainnet</span>
-            <div class="nabta-ad-title">مراجعة المنتجات من الإدارة قبل النشر العام</div>
-            <div class="nabta-ad-desc">عمولة المنصة 5% • ضمان Escrow آمن للتجار والمشترين</div>
+            <span class="nabta-ad-tag">🎉 معايدة من إدارة Nabta Afro</span>
+            <div class="nabta-ad-title">كل عام وأنتم بخير بمناسبة السنة الجديدة</div>
+            <div class="nabta-ad-desc">نشكر ثقتكم بنا، ونتمنى عاماً مليئاً بالخير والبركة</div>
           </div>
-          <button type="button" class="nabta-ad-btn" id="publishBannerBtn" onclick="startSellerPublishFlow()">انشر منتجك</button>
-        </div>
-
-        <div class="nabta-ad-slide">
-          <div class="nabta-ad-content">
-            <span class="nabta-ad-tag">📣 إعلان مميز</span>
-            <div class="nabta-ad-title">مواشٍ ومحاصيل زراعية مباشرة من المصدر</div>
-            <div class="nabta-ad-desc">تصفح أحدث المنتجات المعتمدة والأسعار على شبكة Mainnet</div>
-          </div>
-          <button type="button" class="nabta-ad-btn" onclick="scrollToMarketProducts()">تصفح السوق</button>
-        </div>
-
-        <div class="nabta-ad-slide">
-          <div class="nabta-ad-content">
-            <span class="nabta-ad-tag">🛠️ خدمات المزارع</span>
-            <div class="nabta-ad-title">نقل، ري، استشارات وتأجير معدات زراعية</div>
-            <div class="nabta-ad-desc">ادخل قسم الخدمات للوصول إلى مقدمي الخدمات الزراعية</div>
-          </div>
-          <button type="button" class="nabta-ad-btn" onclick="navigateTo('services')">الخدمات</button>
+          <button type="button" class="nabta-ad-btn" onclick="handleBannerAction('scroll', 'market')">تصفح السوق</button>
         </div>
       </div>
 
-      <div class="nabta-ad-dots" id="nabtaAdDots">
-        <button type="button" class="nabta-ad-dot active" aria-label="1" onclick="setNabtaAdSlide(0)"></button>
-        <button type="button" class="nabta-ad-dot" aria-label="2" onclick="setNabtaAdSlide(1)"></button>
-        <button type="button" class="nabta-ad-dot" aria-label="3" onclick="setNabtaAdSlide(2)"></button>
-      </div>
+      <div class="nabta-ad-dots" id="nabtaAdDots"></div>
     </div>
 
     <div class="search-wrapper">
@@ -1787,7 +1787,7 @@
     </div>
   </section>
 
-  <!-- الشريط السفلي: السوق | طلباتي | زر رفع المنتج الدائري في الوسط | الدردشة | المجتمع -->
+  <!-- الشريط السفلي -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="navigateTo('home')">
       <span>🏠</span><span id="navLabel-home">السوق</span>
@@ -1805,7 +1805,7 @@
       <span>💬</span><span id="navLabel-chat">الدردشة</span>
     </button>
 
-    <button class="nav-item" id="nav-community" onclick="navigateTo('community')">
+    <button type="button" class="nav-item" id="nav-community" onclick="navigateTo('community')">
       <span>🤝</span><span id="navLabel-community">المجتمع</span>
     </button>
   </nav>
@@ -2130,6 +2130,24 @@
 <script>
   const PLATFORM_COMMISSION_RATE = 0.05;
   const ADMIN_HANDLE = "aamergamil";
+
+  // ضع رابط ومفتاح مشروع Supabase (Nabta. Mainnet) هنا لقراءة جدول home_banners مباشرة
+  const SUPABASE_URL = "";
+  const SUPABASE_ANON_KEY = "";
+
+  const FALLBACK_BANNERS = [
+    {
+      badge_text: "🎉 معايدة من إدارة Nabta Afro",
+      title: "كل عام وأنتم بخير بمناسبة السنة الجديدة",
+      subtitle: "نشكر ثقتكم بنا، ونتمنى عاماً مليئاً بالخير والبركة",
+      cta_label: "تصفح السوق",
+      action_type: "scroll",
+      action_target: "market",
+      bg_gradient: "linear-gradient(135deg, #1b5e20 0%, #2e7d32 60%, #b8860b 100%)",
+      image_url: "",
+      animation_style: "sparkle"
+    }
+  ];
 
   const I18N = {
     ar: {
@@ -2803,35 +2821,145 @@
     }
   }
 
-  (function initAdSlider() {
+  let activeBannerSlides = [...FALLBACK_BANNERS];
+  let currentAdSlideIndex = 0;
+
+  function handleBannerAction(actionType, actionTarget) {
+    const type = String(actionType || "scroll").toLowerCase();
+    const target = String(actionTarget || "market").trim();
+
+    if (type === "scroll") {
+      if (!target || target === "market" || target === "products") {
+        scrollToMarketProducts();
+        return;
+      }
+      const el = document.getElementById(target);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+      return;
+    }
+
+    if (type === "page" || type === "navigate") {
+      if (target && typeof navigateTo === "function") navigateTo(target);
+      return;
+    }
+
+    if (type === "url" && target) {
+      window.open(target, "_blank", "noopener,noreferrer");
+    }
+  }
+
+  function applyBannerSliderStyle(slide) {
+    const sliderEl = document.getElementById("nabtaAdSlider");
+    if (!sliderEl || !slide) return;
+
+    if (slide.bg_gradient && String(slide.bg_gradient).trim()) {
+      sliderEl.style.background = String(slide.bg_gradient).trim();
+    }
+
+    sliderEl.classList.remove("anim-sparkle");
+    if (String(slide.animation_style || "").toLowerCase() === "sparkle") {
+      sliderEl.classList.add("anim-sparkle");
+    }
+  }
+
+  function setNabtaAdSlide(idx) {
     const track = document.getElementById("nabtaAdTrack");
     const dots = Array.from(document.querySelectorAll("#nabtaAdDots .nabta-ad-dot"));
-    if (!track || dots.length === 0) return;
+    if (!track || !activeBannerSlides.length) return;
 
-    let adIndex = 0;
+    currentAdSlideIndex = ((idx % activeBannerSlides.length) + activeBannerSlides.length) % activeBannerSlides.length;
+    track.scrollTo({
+      left: track.clientWidth * currentAdSlideIndex,
+      behavior: "smooth"
+    });
+    dots.forEach((d, i) => d.classList.toggle("active", i === currentAdSlideIndex));
+    applyBannerSliderStyle(activeBannerSlides[currentAdSlideIndex]);
+  }
 
-    window.setNabtaAdSlide = function (idx) {
-      adIndex = ((idx % dots.length) + dots.length) % dots.length;
-      track.scrollTo({
-        left: track.clientWidth * adIndex,
-        behavior: "smooth"
+  function renderDynamicBanners(banners) {
+    const track = document.getElementById("nabtaAdTrack");
+    const dotsBox = document.getElementById("nabtaAdDots");
+    if (!track || !dotsBox) return;
+
+    activeBannerSlides = Array.isArray(banners) && banners.length ? banners : [...FALLBACK_BANNERS];
+    currentAdSlideIndex = 0;
+
+    track.innerHTML = activeBannerSlides.map((b) => {
+      const hasImg = Boolean(b.image_url && String(b.image_url).trim());
+      const imgHtml = hasImg
+        ? `<img src="${escapeHtml(String(b.image_url).trim())}" alt="${escapeHtml(b.title || "")}" class="nabta-ad-slide-media" onerror="this.style.display='none'">`
+        : "";
+      const ctaText = b.cta_label || t("publishBannerBtn");
+      const actType = b.action_type || "scroll";
+      const actTarget = b.action_target || "market";
+
+      return `
+        <div class="nabta-ad-slide">
+          ${imgHtml}
+          <div class="nabta-ad-content">
+            ${b.badge_text ? `<span class="nabta-ad-tag">${escapeHtml(b.badge_text)}</span>` : ""}
+            <div class="nabta-ad-title">${escapeHtml(b.title || "")}</div>
+            ${b.subtitle ? `<div class="nabta-ad-desc">${escapeHtml(b.subtitle)}</div>` : ""}
+          </div>
+          <button type="button" class="nabta-ad-btn" onclick="handleBannerAction('${escapeHtml(actType)}', '${escapeHtml(actTarget)}')">${escapeHtml(ctaText)}</button>
+        </div>
+      `;
+    }).join("");
+
+    if (activeBannerSlides.length > 1) {
+      dotsBox.innerHTML = activeBannerSlides.map((_, i) =>
+        `<button type="button" class="nabta-ad-dot ${i === 0 ? "active" : ""}" aria-label="${i + 1}" onclick="setNabtaAdSlide(${i})"></button>`
+      ).join("");
+    } else {
+      dotsBox.innerHTML = "";
+    }
+
+    applyBannerSliderStyle(activeBannerSlides[0]);
+  }
+
+  async function loadHomeBannersFromSupabase() {
+    renderDynamicBanners(FALLBACK_BANNERS);
+
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+
+    try {
+      const endpoint = `${SUPABASE_URL.replace(/\/+$/, "")}/rest/v1/home_banners?is_active=eq.true&order=sort_order.asc,id.asc`;
+      const res = await fetch(endpoint, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        }
       });
-      dots.forEach((d, i) => d.classList.toggle("active", i === adIndex));
-    };
+      if (!res.ok) return;
+      const rows = await res.json().catch(() => []);
+      if (Array.isArray(rows) && rows.length > 0) {
+        renderDynamicBanners(rows);
+      }
+    } catch (_) {}
+  }
+
+  (function initAdSlider() {
+    const track = document.getElementById("nabtaAdTrack");
+    if (!track) return;
 
     track.addEventListener("scroll", () => {
-      if (!track.clientWidth) return;
+      if (!track.clientWidth || !activeBannerSlides.length) return;
       const newIdx = Math.round(track.scrollLeft / track.clientWidth);
-      if (newIdx !== adIndex && newIdx >= 0 && newIdx < dots.length) {
-        adIndex = newIdx;
-        dots.forEach((d, i) => d.classList.toggle("active", i === adIndex));
+      if (newIdx !== currentAdSlideIndex && newIdx >= 0 && newIdx < activeBannerSlides.length) {
+        currentAdSlideIndex = newIdx;
+        document.querySelectorAll("#nabtaAdDots .nabta-ad-dot").forEach((d, i) => {
+          d.classList.toggle("active", i === currentAdSlideIndex);
+        });
+        applyBannerSliderStyle(activeBannerSlides[currentAdSlideIndex]);
       }
     });
 
     setInterval(() => {
-      if (!track.clientWidth) return;
-      window.setNabtaAdSlide(adIndex + 1);
+      if (!track.clientWidth || activeBannerSlides.length <= 1) return;
+      setNabtaAdSlide(currentAdSlideIndex + 1);
     }, 5000);
+
+    loadHomeBannersFromSupabase();
   })();
 
   function normalizeHandle(val) {
@@ -5252,6 +5380,7 @@
     if (pageKey === "home") {
       applyFilters();
       loadProductsFromApi();
+      loadHomeBannersFromSupabase();
     } else if (pageKey === "merchant") {
       loadMerchantProfileFromStorage();
       renderMerchantKpis();
