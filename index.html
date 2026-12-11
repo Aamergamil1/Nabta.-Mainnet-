@@ -1192,6 +1192,83 @@
       font-size: 12.5px;
     }
 
+    .address-manager-box {
+      background: #f8f9fa;
+      border: 1px solid #e0e4e8;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .address-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 8px;
+    }
+
+    .address-list-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #e5e8eb;
+      border-radius: 10px;
+      padding: 7px 9px;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+
+    .address-radio-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .address-actions-mini {
+      display: flex;
+      gap: 4px;
+    }
+
+    .addr-btn-edit {
+      background: #ebf5fb;
+      color: #1f618d;
+      border: none;
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .addr-btn-del {
+      background: #fdedec;
+      color: #c0392b;
+      border: none;
+      border-radius: 7px;
+      padding: 4px 7px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .address-change-alert {
+      display: none;
+      background: #fef5e7;
+      border: 1px solid #f5b041;
+      color: #9a6000;
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
     .cart-item-card {
       background: #f8f9fa;
       border: 1px solid #e5e8eb;
@@ -3035,6 +3112,253 @@
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
 
+  let editingAddressId = null;
+  let lastNotifiedAddressText = "";
+
+  function getAddressesStorageKey() {
+    const handle = getCurrentUserHandle();
+    return handle ? `nabta_delivery_addresses_${handle}` : "nabta_delivery_addresses_guest";
+  }
+
+  function loadSavedDeliveryAddresses() {
+    try {
+      const raw = localStorage.getItem(getAddressesStorageKey());
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.filter(a => a && a.id && a.address) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+
+  function saveDeliveryAddressesList(list) {
+    try {
+      localStorage.setItem(getAddressesStorageKey(), JSON.stringify(list));
+    } catch (_) {}
+  }
+
+  function getActiveDeliveryAddress() {
+    const list = loadSavedDeliveryAddresses();
+    if (!list.length) return "";
+    const def = list.find(a => a.isDefault) || list[0];
+    return def ? def.address : "";
+  }
+
+  function showDeliveryChangeAlert(message, targetAlertId) {
+    const alertBox = document.getElementById(targetAlertId);
+    if (!alertBox) return;
+    alertBox.textContent = message;
+    alertBox.style.display = "block";
+  }
+
+  function selectSavedDeliveryAddress(addressId, targetInputId, targetAlertId) {
+    const list = loadSavedDeliveryAddresses();
+    const chosen = list.find(a => String(a.id) === String(addressId));
+    if (!chosen) return;
+
+    const prevActive = getActiveDeliveryAddress();
+    const updated = list.map(a => ({ ...a, isDefault: String(a.id) === String(addressId) }));
+    saveDeliveryAddressesList(updated);
+
+    const inputEl = document.getElementById(targetInputId);
+    if (inputEl) inputEl.value = chosen.address;
+
+    if (prevActive && prevActive !== chosen.address && lastNotifiedAddressText !== chosen.address) {
+      lastNotifiedAddressText = chosen.address;
+      showDeliveryChangeAlert(
+        `⚠️ تنبيه: تم تغيير عنوان التوصيل من "${prevActive}" إلى "${chosen.address}".`,
+        targetAlertId
+      );
+    }
+    renderDeliveryAddressManagers();
+  }
+
+  function saveOrUpdateDeliveryAddress(labelInputId, addressInputId, alertId) {
+    const labelEl = document.getElementById(labelInputId);
+    const addrEl = document.getElementById(addressInputId);
+    if (!addrEl) return;
+
+    const addressText = addrEl.value.trim();
+    const labelText = (labelEl?.value || "").trim() || "عنوان التوصيل";
+    if (!addressText) {
+      alert("يرجى إدخال عنوان التوصيل أولاً.");
+      return;
+    }
+
+    const list = loadSavedDeliveryAddresses();
+    const prevActive = getActiveDeliveryAddress();
+
+    if (editingAddressId) {
+      const target = list.find(a => String(a.id) === String(editingAddressId));
+      const oldText = target ? target.address : "";
+      const nextList = list.map(a =>
+        String(a.id) === String(editingAddressId)
+          ? { ...a, label: labelText, address: addressText, isDefault: true }
+          : { ...a, isDefault: false }
+      );
+      saveDeliveryAddressesList(nextList);
+      editingAddressId = null;
+      if (labelEl) labelEl.value = "";
+      if (oldText && oldText !== addressText) {
+        showDeliveryChangeAlert(
+          `⚠️ تنبيه: تم تعديل عنوان التوصيل إلى "${addressText}". تأكد من صحة العنوان قبل الدفع.`,
+          alertId
+        );
+      }
+    } else {
+      const newEntry = {
+        id: "ADDR-" + Date.now(),
+        label: labelText,
+        address: addressText,
+        isDefault: true
+      };
+      const nextList = [newEntry, ...list.map(a => ({ ...a, isDefault: false }))];
+      saveDeliveryAddressesList(nextList);
+      if (labelEl) labelEl.value = "";
+      if (prevActive && prevActive !== addressText) {
+        showDeliveryChangeAlert(
+          `⚠️ تنبيه: أضفت عنوان توصيل جديداً وتم اعتماده بدلاً من "${prevActive}".`,
+          alertId
+        );
+      }
+    }
+
+    renderDeliveryAddressManagers();
+  }
+
+  function editSavedDeliveryAddress(addressId, labelInputId, addressInputId) {
+    const list = loadSavedDeliveryAddresses();
+    const target = list.find(a => String(a.id) === String(addressId));
+    if (!target) return;
+
+    editingAddressId = target.id;
+    const labelEl = document.getElementById(labelInputId);
+    const addrEl = document.getElementById(addressInputId);
+    if (labelEl) labelEl.value = target.label || "";
+    if (addrEl) {
+      addrEl.value = target.address || "";
+      addrEl.focus();
+    }
+  }
+
+  function deleteSavedDeliveryAddress(addressId, addressInputId, alertId) {
+    const list = loadSavedDeliveryAddresses();
+    const filtered = list.filter(a => String(a.id) !== String(addressId));
+    if (filtered.length > 0 && !filtered.some(a => a.isDefault)) {
+      filtered[0].isDefault = true;
+    }
+    saveDeliveryAddressesList(filtered);
+    if (String(editingAddressId) === String(addressId)) {
+      editingAddressId = null;
+    }
+
+    const nextAddr = filtered.length ? (filtered.find(a => a.isDefault) || filtered[0]).address : "";
+    const addrEl = document.getElementById(addressInputId);
+    if (addrEl) addrEl.value = nextAddr;
+
+    showDeliveryChangeAlert("تم حذف العنوان المحفوظ.", alertId);
+    renderDeliveryAddressManagers();
+  }
+
+  function monitorManualAddressInput(addressInputId, alertId) {
+    const addrEl = document.getElementById(addressInputId);
+    const activeSaved = getActiveDeliveryAddress();
+    if (!addrEl || !activeSaved) return;
+    const currentVal = addrEl.value.trim();
+    if (currentVal && currentVal !== activeSaved && lastNotifiedAddressText !== currentVal) {
+      lastNotifiedAddressText = currentVal;
+      showDeliveryChangeAlert(
+        "⚠️ تنبيه: أنت بصدد تغيير عنوان التوصيل المحفوظ مسبقاً.",
+        alertId
+      );
+    }
+  }
+
+  function prepareNewDeliveryAddress(labelInputId, addressInputId) {
+    editingAddressId = null;
+    const labelEl = document.getElementById(labelInputId);
+    const addrEl = document.getElementById(addressInputId);
+    if (labelEl) labelEl.value = "";
+    if (addrEl) {
+      addrEl.value = "";
+      addrEl.focus();
+    }
+  }
+
+  function ensureAddressManagerInModal(modalId, inputId, prefix) {
+    const modalCard = document.querySelector(`#${modalId} .modal-card`);
+    const inputEl = document.getElementById(inputId);
+    if (!modalCard || !inputEl) return;
+
+    const formGroup = inputEl.closest(".form-group") || inputEl.parentElement;
+    const managerId = `${prefix}AddressManager`;
+    const alertId = `${prefix}AddressChangeAlert`;
+    const labelInputId = `${prefix}AddressLabelInput`;
+
+    let alertBox = document.getElementById(alertId);
+    if (!alertBox) {
+      alertBox = document.createElement("div");
+      alertBox.id = alertId;
+      alertBox.className = "address-change-alert";
+      formGroup.parentNode.insertBefore(alertBox, formGroup);
+    }
+
+    let managerBox = document.getElementById(managerId);
+    if (!managerBox) {
+      managerBox = document.createElement("div");
+      managerBox.id = managerId;
+      managerBox.className = "address-manager-box";
+      managerBox.innerHTML = `
+        <div class="address-toolbar">
+          <span style="font-size:11.5px;font-weight:800;color:var(--primary);">📍 عناوين التوصيل المحفوظة</span>
+          <button type="button" class="btn-mini-outline" onclick="prepareNewDeliveryAddress('${labelInputId}', '${inputId}')">+ إضافة مكان جديد</button>
+        </div>
+        <div id="${prefix}SavedAddressesList"></div>
+        <div style="display:flex;gap:6px;margin-top:6px;">
+          <input type="text" id="${labelInputId}" class="form-control" placeholder="اسم المكان (مثال: المنزل، المزرعة)" style="flex:1;padding:7px 9px;font-size:12px;">
+          <button type="button" class="btn-mini-green" onclick="saveOrUpdateDeliveryAddress('${labelInputId}', '${inputId}', '${alertId}')">حفظ العنوان</button>
+        </div>
+      `;
+      formGroup.parentNode.insertBefore(managerBox, formGroup.nextSibling);
+    }
+
+    if (!inputEl.dataset.addrBound) {
+      inputEl.dataset.addrBound = "1";
+      inputEl.addEventListener("input", () => monitorManualAddressInput(inputId, alertId));
+    }
+
+    const savedAddr = getActiveDeliveryAddress();
+    if (savedAddr && !inputEl.value.trim()) {
+      inputEl.value = savedAddr;
+    }
+
+    const listContainer = document.getElementById(`${prefix}SavedAddressesList`);
+    const list = loadSavedDeliveryAddresses();
+    if (!listContainer) return;
+
+    if (!list.length) {
+      listContainer.innerHTML = `<div style="font-size:11px;color:var(--text-muted);margin-bottom:6px;">املأ عنوان التوصيل مرة واحدة ثم اضغط "حفظ العنوان" ليُحفظ تلقائياً.</div>`;
+      return;
+    }
+
+    listContainer.innerHTML = list.map(item => `
+      <div class="address-list-row">
+        <label class="address-radio-label">
+          <input type="radio" name="${prefix}AddrRadio" ${item.isDefault ? "checked" : ""} onchange="selectSavedDeliveryAddress('${escapeHtml(item.id)}', '${inputId}', '${alertId}')">
+          <span>${escapeHtml(item.label)}: ${escapeHtml(item.address)}</span>
+        </label>
+        <div class="address-actions-mini">
+          <button type="button" class="addr-btn-edit" onclick="editSavedDeliveryAddress('${escapeHtml(item.id)}', '${labelInputId}', '${inputId}')">تعديل</button>
+          <button type="button" class="addr-btn-del" onclick="deleteSavedDeliveryAddress('${escapeHtml(item.id)}', '${inputId}', '${alertId}')">حذف</button>
+        </div>
+      </div>
+    `).join("");
+  }
+
+  function renderDeliveryAddressManagers() {
+    ensureAddressManagerInModal("buyModal", "buyAddress", "buy");
+    ensureAddressManagerInModal("cartModal", "cartDeliveryAddress", "cart");
+  }
+
   function getCartStorageKey() {
     const handle = getCurrentUserHandle();
     return handle ? `nabta_cart_${handle}` : "nabta_cart_guest";
@@ -3163,6 +3487,13 @@
         </div>
       `;
     }).join("");
+
+    const savedAddr = getActiveDeliveryAddress();
+    const cartAddrInput = document.getElementById("cartDeliveryAddress");
+    if (savedAddr && cartAddrInput && !cartAddrInput.value.trim()) {
+      cartAddrInput.value = savedAddr;
+    }
+    renderDeliveryAddressManagers();
   }
 
   function openCartModal() {
@@ -3293,7 +3624,6 @@
 
       recalculateMerchantSummaryFromOrders(merchantOrders);
       document.getElementById("ordersCount").textContent = userOrders.length;
-      document.getElementById("cartDeliveryAddress").value = "";
       clearCartItems();
       closeModalById("cartModal");
       await loadUserNotifications();
@@ -3833,6 +4163,7 @@
       chip: row.chip || (subpagesChips[category] && subpagesChips[category][0]) || "البذور والحبوب",
       qty: row.qty_label || "1 وحدة",
       location: row.location || t("notSpecified"),
+      deliveryArea: row.delivery_area || row.location || t("notSpecified"),
       desc: row.description || "",
       photo: row.photo_url || (parsedImages[0] && parsedImages[0].dataUrl) || "",
       images: parsedImages,
@@ -4506,10 +4837,17 @@
 
   function buildProductCardHTML(item) {
     const encoded = encodeURIComponent(JSON.stringify(item));
-    const canBuy = !item.isCommunity;
+    const currentMe = getCurrentUserHandle();
+    const sellerHandle = normalizeHandle(item.sellerUsername || "");
+    const isOwner = Boolean(currentMe && sellerHandle && currentMe === sellerHandle);
+    const canBuy = !item.isCommunity && !isOwner;
     const buyLabel = t("buyBtn");
     const cartIconLabel = t("addToCartBtn");
     const detailsLabel = item.isCommunity ? t("readPostBtn") : t("detailsBtn");
+
+    const ownerBadgeHTML = (!item.isCommunity && isOwner)
+      ? `<div style="font-size:10.5px;color:var(--primary);font-weight:700;background:#f4ecf7;border-radius:8px;padding:5px 6px;text-align:center;width:100%;">منتجك (لوحة التاجر)</div>`
+      : "";
 
     return `
       <div class="product-card">
@@ -4521,6 +4859,7 @@
           <div class="card-actions">
             ${canBuy ? `<button type="button" class="btn-buy" onclick="openBuyModal('${encoded}')">🛒 ${escapeHtml(buyLabel)}</button>` : ''}
             ${canBuy ? `<button type="button" class="btn-cart-add" title="إضافة إلى السلة" onclick="addItemToCart('${encoded}')">${escapeHtml(cartIconLabel)}</button>` : ''}
+            ${ownerBadgeHTML}
             <button type="button" class="btn-details" onclick="openProductModal('${encoded}')">${escapeHtml(detailsLabel)}</button>
           </div>
         </div>
@@ -4695,16 +5034,18 @@
       galleryHTML = `<div style="font-size:48px;text-align:center;padding:10px;background:#f8f9fa;border-radius:12px;margin-bottom:10px;">${escapeHtml(item.icon || getCategoryIcon(item.category))}</div>`;
     }
 
-    const buyBtnHTML = !item.isCommunity
+    const currentMe = getCurrentUserHandle();
+    const sellerForChat = normalizeHandle(item.sellerUsername || "");
+    const isOwner = Boolean(currentMe && sellerForChat && currentMe === sellerForChat);
+
+    const buyBtnHTML = (!item.isCommunity && !isOwner)
       ? `<button type="button" class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 ${escapeHtml(t("buyBtn"))} (${escapeHtml(item.priceText)})</button>`
       : "";
 
-    const cartBtnHTML = !item.isCommunity
+    const cartBtnHTML = (!item.isCommunity && !isOwner)
       ? `<button type="button" class="btn-cart-add" style="width:100%;padding:9px;margin-top:8px;font-size:12.5px;" onclick="closeModalById('productModal'); addItemToCart('${encodeURIComponent(JSON.stringify(item))}');">🛒 +</button>`
       : "";
 
-    const sellerForChat = normalizeHandle(item.sellerUsername || "");
-    const currentMe = getCurrentUserHandle();
     const chatBtnHTML = (!item.isCommunity && sellerForChat && sellerForChat !== currentMe)
       ? `<button type="button" class="btn-details" style="width:100%;padding:9px;margin-top:8px;font-size:12.5px;" onclick="closeModalById('productModal'); openChatModal({ peerHandle: '${escapeHtml(sellerForChat)}', productId: '${escapeHtml(String(item.id || ""))}', productName: '${escapeHtml(item.name || "")}' });">💬 @${escapeHtml(sellerForChat)}</button>`
       : "";
@@ -4919,13 +5260,25 @@
   function openBuyModal(encodedItem) {
     currentBuyingItem = JSON.parse(decodeURIComponent(encodedItem));
     document.getElementById("buyQty").value = 1;
+    const productLoc = currentBuyingItem.location || t("notSpecified");
+    const deliveryAreaText = currentBuyingItem.deliveryArea || productLoc;
     document.getElementById("buySummary").innerHTML = `
       <div><strong>${escapeHtml(t("productField"))}</strong> ${escapeHtml(currentBuyingItem.name)}</div>
       <div><strong>${escapeHtml(t("unitPriceField"))}</strong> ${escapeHtml(currentBuyingItem.priceText)}</div>
-      <div><strong>${escapeHtml(t("locShortField"))}</strong> ${escapeHtml(currentBuyingItem.location || t("notSpecified"))}</div>
+      <div><strong>${escapeHtml(t("locShortField"))}</strong> ${escapeHtml(productLoc)}</div>
+      <div><strong>التوصيل:</strong> ${escapeHtml(deliveryAreaText)}</div>
       <div style="font-size:11px;color:var(--secondary);margin-top:3px;"><strong>${escapeHtml(t("networkField"))}</strong> ${escapeHtml(t("networkValue"))}</div>
     `;
+    const savedAddr = getActiveDeliveryAddress();
+    const buyAddrInput = document.getElementById("buyAddress");
+    if (savedAddr && buyAddrInput) {
+      buyAddrInput.value = savedAddr;
+    }
+    const alertBox = document.getElementById("buyAddressChangeAlert");
+    if (alertBox) alertBox.style.display = "none";
+
     updateBuyTotal();
+    renderDeliveryAddressManagers();
     document.getElementById("buyModal").classList.add("open");
   }
 
@@ -4995,6 +5348,11 @@
 
     const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || "1", 10));
     const address = document.getElementById("buyAddress").value.trim();
+    if (!address) {
+      alert(t("buyAddressLabel").replace("*", "").trim());
+      return;
+    }
+
     const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
     const totalNum = parseFloat((qty * unitPrice).toFixed(4));
     const totalLabel = `${totalNum} π`;
@@ -5092,7 +5450,7 @@
       );
 
       document.getElementById("ordersCount").textContent = userOrders.length;
-      document.getElementById("buyForm").reset();
+      document.getElementById("buyQty").value = 1;
       payBtn.disabled = false;
       payBtn.textContent = t("payPiBtn");
       closeModalById("buyModal");
