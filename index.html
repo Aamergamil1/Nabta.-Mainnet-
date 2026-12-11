@@ -681,7 +681,17 @@
       margin-top: 2px;
     }
 
-    /* تحسينات قسم المجتمع */
+    /* تحسينات قسم المجتمع والمنتدى */
+    #grid-community {
+      grid-template-columns: 1fr;
+    }
+
+    .handle-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+
     .community-toolbar-card {
       background: #ffffff;
       margin: 4px 16px 10px;
@@ -695,15 +705,22 @@
       gap: 10px;
     }
 
-    .community-post-card {
+    .community-post-card,
+    .forum-topic-card {
+      grid-column: 1 / -1;
       background: #ffffff;
       border-radius: 16px;
-      padding: 12px;
+      padding: 13px;
       border: 1px solid #e6e8ec;
       box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
+    }
+
+    .forum-topic-card.pinned {
+      border-color: #f5b041;
+      background: #fffdf8;
     }
 
     .community-post-header {
@@ -725,17 +742,26 @@
       font-weight: 800;
     }
 
+    .forum-pin-pill {
+      background: #fef5e7;
+      color: #b9770e;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
     .community-post-title {
-      font-size: 13.5px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--text-main);
       line-height: 1.4;
     }
 
     .community-post-excerpt {
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--text-muted);
-      line-height: 1.45;
+      line-height: 1.5;
       display: -webkit-box;
       -webkit-line-clamp: 2;
       -webkit-box-orient: vertical;
@@ -749,7 +775,7 @@
       font-size: 11px;
       color: var(--text-muted);
       font-weight: 700;
-      padding-top: 4px;
+      padding-top: 6px;
       border-top: 1px solid #f0f2f5;
     }
 
@@ -758,7 +784,7 @@
       color: #b9770e;
       border: none;
       border-radius: 8px;
-      padding: 5px 8px;
+      padding: 6px 10px;
       font-size: 11px;
       font-weight: 800;
       cursor: pointer;
@@ -769,13 +795,19 @@
       color: var(--secondary-dark);
     }
 
-    .community-comment-item {
+    .community-comment-item,
+    .forum-reply-item {
       background: #f8f9fa;
       border: 1px solid #e6e8ec;
-      border-radius: 11px;
-      padding: 8px 10px;
-      margin-bottom: 7px;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
       font-size: 12px;
+    }
+
+    .forum-reply-item.accepted {
+      border-color: var(--secondary);
+      background: #eafaf1;
     }
 
     .merchant-locked-card {
@@ -1824,6 +1856,32 @@
     <div class="subpage-grid" id="grid-community"></div>
   </section>
 
+  <!-- صفحة المنتدى الزراعي المتكامل -->
+  <section id="page-forum" class="page">
+    <div class="subpage-header">
+      <h2 class="subpage-title" id="subTitle-forum">المنتدى الزراعي 🏛️</h2>
+      <button type="button" class="btn-mini-green" onclick="openForumNewTopicModal()">+ موضوع جديد</button>
+    </div>
+
+    <div class="chips-bar" id="forumBoardsBar">
+      <button type="button" class="chip active" data-board="all" onclick="filterForumBoard('all', this)">الكل</button>
+      <button type="button" class="chip" data-board="crops" onclick="filterForumBoard('crops', this)">🌾 المحاصيل والحبوب</button>
+      <button type="button" class="chip" data-board="livestock" onclick="filterForumBoard('livestock', this)">🐄 الثروة الحيوانية</button>
+      <button type="button" class="chip" data-board="irrigation" onclick="filterForumBoard('irrigation', this)">💧 الري والطاقة</button>
+      <button type="button" class="chip" data-board="trade" onclick="filterForumBoard('trade', this)">📦 التسويق والتصدير</button>
+    </div>
+
+    <div class="community-toolbar-card">
+      <span style="font-size:12px;font-weight:700;color:var(--text-muted);">ترتيب المواضيع:</span>
+      <div style="display:flex;gap:6px;">
+        <button type="button" class="btn-mini-outline" id="forumSortLatestBtn" onclick="setForumSort('latest')">الأحدث</button>
+        <button type="button" class="btn-mini-outline" id="forumSortActiveBtn" onclick="setForumSort('active')">الأكثر تفاعلاً</button>
+      </div>
+    </div>
+
+    <div id="forumThreadsList" style="padding:4px 16px 16px;display:flex;flex-direction:column;gap:10px;"></div>
+  </section>
+
   <section id="page-merchant" class="page">
     <div id="merchantLockedGate" class="merchant-locked-card">
       <div style="font-size:40px;margin-bottom:8px;">🏪</div>
@@ -1977,6 +2035,59 @@
       <span>🤝</span><span id="navLabel-community">المجتمع</span>
     </button>
   </nav>
+</div>
+
+<!-- نافذة فتح موضوع جديد في المنتدى -->
+<div class="modal-backdrop" id="forumNewTopicModal" onclick="closeModalById('forumNewTopicModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size:15.5px;font-weight:800;color:var(--primary);">📝 فتح موضوع جديد في المنتدى</h3>
+      <button type="button" class="modal-close" onclick="closeModalById('forumNewTopicModal')">✕</button>
+    </div>
+    <form onsubmit="submitForumNewTopic(event)">
+      <div class="form-group">
+        <label class="form-label" for="forumTopicBoard">قسم المنتدى *</label>
+        <select id="forumTopicBoard" class="form-control" required>
+          <option value="crops">🌾 المحاصيل والحبوب</option>
+          <option value="livestock">🐄 الثروة الحيوانية</option>
+          <option value="irrigation">💧 الري والطاقة</option>
+          <option value="trade">📦 التسويق والتصدير</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="forumTopicTitle">عنوان الموضوع *</label>
+        <input type="text" id="forumTopicTitle" class="form-control" placeholder="مثال: أفضل طريقة لتسميد القمح في الأراضي الرملية" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="forumTopicBody">تفاصيل الموضوع *</label>
+        <textarea id="forumTopicBody" class="form-control" style="min-height:90px;" placeholder="اشرح سؤالك أو تجربتك بالتفصيل ليتمكن الأعضاء من إفادتك..." required></textarea>
+      </div>
+      <button type="submit" class="btn-submit" id="forumSubmitTopicBtn">نشر الموضوع</button>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة قراءة موضوع المنتدى والردود -->
+<div class="modal-backdrop" id="forumTopicModal" onclick="closeModalById('forumTopicModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="forumModalTitle" style="font-size:15.5px;font-weight:800;color:var(--primary);"></h3>
+      <button type="button" class="modal-close" onclick="closeModalById('forumTopicModal')">✕</button>
+    </div>
+    <div id="forumModalMeta" style="font-size:11px;color:var(--text-muted);margin-bottom:8px;"></div>
+    <div id="forumModalBody" style="background:#f8f9fa;border:1px solid #e6e8ec;border-radius:12px;padding:11px 12px;font-size:13px;line-height:1.65;margin-bottom:10px;"></div>
+    <div id="forumModalActions" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;"></div>
+
+    <div style="font-size:12.5px;font-weight:800;color:var(--text-main);margin-bottom:8px;">
+      💬 الردود (<span id="forumModalRepliesCount">0</span>)
+    </div>
+    <div id="forumModalRepliesList" style="max-height:200px;overflow-y:auto;margin-bottom:10px;"></div>
+
+    <form onsubmit="submitForumReply(event)" style="display:flex;gap:6px;">
+      <input type="text" id="forumReplyInput" class="form-control" placeholder="اكتب ردك على الموضوع..." required style="flex:1;">
+      <button type="submit" class="btn-mini-green" id="forumReplySubmitBtn">إرسال الرد</button>
+    </form>
+  </div>
 </div>
 
 <!-- نافذة إنشاء منشور جديد في المجتمع -->
@@ -2396,6 +2507,7 @@
       sub_auctions: "المزادات 📣 (SOON)",
       sub_services: "الخدمات الزراعية 🛠️",
       sub_community: "المجتمع الزراعي 🤝",
+      sub_forum: "المنتدى الزراعي 🏛️",
       nav_home: "السوق",
       nav_orders: "طلباتي",
       nav_chat: "الدردشة",
@@ -2553,6 +2665,7 @@
       sub_auctions: "Auctions 📣 (SOON)",
       sub_services: "Agricultural Services 🛠️",
       sub_community: "Farmer Community 🤝",
+      sub_forum: "Agricultural Forum 🏛️",
       nav_home: "Market",
       nav_orders: "Orders",
       nav_chat: "Chat",
@@ -2710,6 +2823,7 @@
       sub_auctions: "竞拍专场 📣 (SOON)",
       sub_services: "农业服务 🛠️",
       sub_community: "农户社区 🤝",
+      sub_forum: "农业论坛 🏛️",
       nav_home: "集市",
       nav_orders: "订单",
       nav_chat: "聊天",
@@ -2874,6 +2988,8 @@
 
     setText("backBtn", t("back"));
     setText("nabta-sb-lang-label", t("langDrawerLabel"));
+    setText("drawerNavForum", t("sub_forum"));
+    setText("subTitle-forum", t("sub_forum"));
     setText("piConnectBtn", piAuthenticatedUser ? t("connected") : t("connectWallet"));
     setText("publishBannerBtn", t("publishBannerBtn"));
 
@@ -3014,7 +3130,9 @@
     renderMerchantKpis();
     renderMerchantProductsList();
     applyFilters();
-    if (activePage !== "home" && activePage !== "merchant" && activePage !== "auctions") {
+    if (activePage === "forum") {
+      renderForumThreads();
+    } else if (activePage !== "home" && activePage !== "merchant" && activePage !== "auctions") {
       initSubpage(activePage);
     }
   }
@@ -3257,6 +3375,439 @@
   let userUnreadNotificationsCount = 0;
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
+
+  // ===== منطق المنتدى الزراعي الكامل (`page-forum`) =====
+  const FORUM_STORAGE_KEY = "nabta_forum_state_v1";
+  const FORUM_BOARD_LABELS = {
+    crops: "🌾 المحاصيل والحبوب",
+    livestock: "🐄 الثروة الحيوانية",
+    irrigation: "💧 الري والطاقة",
+    trade: "📦 التسويق والتصدير"
+  };
+
+  const DEFAULT_FORUM_TOPICS = [
+    {
+      id: "FRM-101",
+      board: "crops",
+      title: "نصائح تحسين إنبات القمح وتقليل الفاقد وقت الحصاد",
+      body: "ما هي أفضل الأصناف والممارسات الزراعية التي جربتموها لزيادة إنتاجية الفدان وتقليل الفاقد أثناء الحصاد؟",
+      author: ADMIN_HANDLE,
+      isPinned: true,
+      likes: [ADMIN_HANDLE],
+      createdAt: "2026-12-01T10:00:00Z",
+      replies: [
+        {
+          id: "RPL-1",
+          author: ADMIN_HANDLE,
+          text: "الالتزام بمواعيد الري الحرجة (طرد السنابل وامتلاء الحبوب) مع فحص الجرارات قبل الحصاد يقلل الفاقد بشكل ملحوظ.",
+          accepted: true,
+          createdAt: "2026-12-01T11:30:00Z"
+        }
+      ]
+    },
+    {
+      id: "FRM-102",
+      board: "livestock",
+      title: "الوقاية الموسمية من أمراض الشتاء للأغنام والأبقار",
+      body: "نشارك هنا تجارب التحصين، التهوية الجيدة للحظائر، وتوازن الأعلاف خلال تغير الفصول.",
+      author: ADMIN_HANDLE,
+      isPinned: false,
+      likes: [],
+      createdAt: "2026-12-05T14:20:00Z",
+      replies: []
+    }
+  ];
+
+  let forumTopics = [];
+  let activeForumBoard = "all";
+  let activeForumSort = "latest";
+  let activeForumTopicId = null;
+
+  function loadForumLocalState() {
+    try {
+      const raw = localStorage.getItem(FORUM_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          return parsed;
+        }
+      }
+    } catch (_) {}
+    return JSON.parse(JSON.stringify(DEFAULT_FORUM_TOPICS));
+  }
+
+  function saveForumLocalState(topics) {
+    try {
+      localStorage.setItem(FORUM_STORAGE_KEY, JSON.stringify(topics));
+    } catch (_) {}
+  }
+
+  async function loadForumTopicsFromSource() {
+    forumTopics = loadForumLocalState();
+    renderForumThreads();
+
+    const restBase = getSupabaseRestBaseUrl();
+    if (!restBase || !SUPABASE_ANON_KEY) return;
+
+    try {
+      const headers = {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+      };
+      const [tRes, rRes] = await Promise.all([
+        fetch(`${restBase}/forum_topics?order=is_pinned.desc,created_at.desc`, { headers }),
+        fetch(`${restBase}/forum_replies?order=created_at.asc`, { headers })
+      ]);
+
+      if (!tRes.ok) return;
+      const dbTopics = await tRes.json().catch(() => []);
+      const dbReplies = rRes.ok ? await rRes.json().catch(() => []) : [];
+
+      if (Array.isArray(dbTopics) && dbTopics.length > 0) {
+        const repliesByTopic = new Map();
+        for (const r of (Array.isArray(dbReplies) ? dbReplies : [])) {
+          const tid = String(r.topic_id || "");
+          if (!repliesByTopic.has(tid)) repliesByTopic.set(tid, []);
+          repliesByTopic.get(tid).push({
+            id: String(r.id),
+            author: normalizeHandle(r.author_username || "member"),
+            text: r.reply_text || "",
+            accepted: Boolean(r.is_accepted),
+            createdAt: r.created_at || ""
+          });
+        }
+
+        forumTopics = dbTopics.map(tRow => ({
+          id: String(tRow.id),
+          board: tRow.board_key || "crops",
+          title: tRow.title || "",
+          body: tRow.body || "",
+          author: normalizeHandle(tRow.author_username || ADMIN_HANDLE),
+          isPinned: Boolean(tRow.is_pinned),
+          likes: Array.isArray(tRow.likes_list) ? tRow.likes_list : [],
+          createdAt: tRow.created_at || "",
+          replies: repliesByTopic.get(String(tRow.id)) || []
+        }));
+        saveForumLocalState(forumTopics);
+        renderForumThreads();
+      }
+    } catch (_) {}
+  }
+
+  function filterForumBoard(boardKey, btnEl) {
+    activeForumBoard = boardKey || "all";
+    document.querySelectorAll("#forumBoardsBar .chip").forEach(c => c.classList.remove("active"));
+    if (btnEl) btnEl.classList.add("active");
+    renderForumThreads();
+  }
+
+  function setForumSort(sortMode) {
+    activeForumSort = sortMode === "active" ? "active" : "latest";
+    renderForumThreads();
+  }
+
+  function openForumNewTopicModal() {
+    const boardSelect = document.getElementById("forumTopicBoard");
+    if (boardSelect && activeForumBoard !== "all") {
+      boardSelect.value = activeForumBoard;
+    }
+    document.getElementById("forumNewTopicModal").classList.add("open");
+  }
+
+  async function submitForumNewTopic(event) {
+    event.preventDefault();
+    const board = document.getElementById("forumTopicBoard").value;
+    const title = document.getElementById("forumTopicTitle").value.trim();
+    const body = document.getElementById("forumTopicBody").value.trim();
+    if (!title || !body) return;
+
+    const btn = document.getElementById("forumSubmitTopicBtn");
+    if (btn) btn.disabled = true;
+
+    const author = getCurrentUserHandle() || "member";
+    const newTopic = {
+      id: "FRM-" + Date.now(),
+      board,
+      title,
+      body,
+      author,
+      isPinned: false,
+      likes: [],
+      createdAt: new Date().toISOString(),
+      replies: []
+    };
+
+    try {
+      const restBase = getSupabaseRestBaseUrl();
+      if (restBase && SUPABASE_ANON_KEY) {
+        const res = await fetch(`${restBase}/forum_topics`, {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "return=representation"
+          },
+          body: JSON.stringify({
+            board_key: board,
+            title,
+            body,
+            author_username: author,
+            is_pinned: false
+          })
+        });
+        if (res.ok) {
+          const created = await res.json().catch(() => []);
+          if (Array.isArray(created) && created[0]?.id) {
+            newTopic.id = String(created[0].id);
+          }
+        }
+      }
+    } catch (_) {}
+
+    forumTopics = [newTopic, ...forumTopics];
+    saveForumLocalState(forumTopics);
+
+    document.getElementById("forumTopicTitle").value = "";
+    document.getElementById("forumTopicBody").value = "";
+    closeModalById("forumNewTopicModal");
+    if (btn) btn.disabled = false;
+    renderForumThreads();
+  }
+
+  function toggleForumTopicLike(topicId) {
+    const me = getCurrentUserHandle();
+    if (!me) {
+      alert(t("connectWallet"));
+      return;
+    }
+    const topic = forumTopics.find(item => String(item.id) === String(topicId));
+    if (!topic) return;
+    topic.likes = Array.isArray(topic.likes) ? topic.likes : [];
+    if (topic.likes.includes(me)) {
+      topic.likes = topic.likes.filter(u => u !== me);
+    } else {
+      topic.likes.push(me);
+    }
+    saveForumLocalState(forumTopics);
+    renderForumThreads();
+  }
+
+  function togglePinForumTopic(topicId) {
+    if (!isCurrentUserAdmin()) return;
+    const topic = forumTopics.find(item => String(item.id) === String(topicId));
+    if (!topic) return;
+    topic.isPinned = !topic.isPinned;
+    saveForumLocalState(forumTopics);
+    renderForumThreads();
+    if (String(activeForumTopicId) === String(topicId)) {
+      openForumTopicModal(topicId);
+    }
+  }
+
+  function openForumTopicModal(topicId) {
+    const topic = forumTopics.find(item => String(item.id) === String(topicId));
+    if (!topic) return;
+
+    activeForumTopicId = String(topic.id);
+    const boardLabel = FORUM_BOARD_LABELS[topic.board] || topic.board;
+    const dateStr = topic.createdAt ? new Date(topic.createdAt).toLocaleDateString() : "";
+
+    document.getElementById("forumModalTitle").textContent = topic.title;
+    document.getElementById("forumModalMeta").innerHTML =
+      `${escapeHtml(boardLabel)} • <span class="handle-ltr">@${escapeHtml(topic.author || ADMIN_HANDLE)}</span>${dateStr ? ` • ${escapeHtml(dateStr)}` : ""}`;
+    document.getElementById("forumModalBody").textContent = topic.body;
+
+    const me = getCurrentUserHandle();
+    const actionsBox = document.getElementById("forumModalActions");
+    const actionButtons = [];
+    if (topic.author && topic.author !== me) {
+      actionButtons.push(
+        `<button type="button" class="btn-mini-outline" onclick="closeModalById('forumTopicModal'); openChatModal({ peerHandle: '${escapeHtml(topic.author)}', productName: '${escapeHtml(topic.title)}' });">💬 مراسلة الكاتب</button>`
+      );
+    }
+    if (isCurrentUserAdmin()) {
+      actionButtons.push(
+        `<button type="button" class="btn-mini-outline" onclick="togglePinForumTopic('${escapeHtml(String(topic.id))}')">${topic.isPinned ? "إلغاء التثبيت" : "📌 تثبيت الموضوع"}</button>`
+      );
+    }
+    actionsBox.innerHTML = actionButtons.join("");
+
+    renderForumReplies(topic);
+    document.getElementById("forumTopicModal").classList.add("open");
+  }
+
+  function renderForumReplies(topic) {
+    const listEl = document.getElementById("forumModalRepliesList");
+    const countEl = document.getElementById("forumModalRepliesCount");
+    const replies = Array.isArray(topic.replies) ? topic.replies : [];
+    if (countEl) countEl.textContent = String(replies.length);
+    if (!listEl) return;
+
+    if (!replies.length) {
+      listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:12px;">لا توجد ردود بعد. أضف أول رد مفيد!</div>`;
+      return;
+    }
+
+    const me = getCurrentUserHandle();
+    const canAccept = Boolean(me && (me === normalizeHandle(topic.author) || me === ADMIN_HANDLE));
+
+    listEl.innerHTML = replies.map(r => {
+      const timeStr = r.createdAt
+        ? new Date(r.createdAt).toLocaleString([], { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
+        : "";
+      return `
+        <div class="forum-reply-item ${r.accepted ? "accepted" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;font-size:11px;">
+            <strong style="color:var(--primary);"><span class="handle-ltr">@${escapeHtml(r.author || "member")}</span></strong>
+            <span style="color:var(--text-muted);">${escapeHtml(timeStr)}</span>
+          </div>
+          <div style="color:var(--text-main);line-height:1.5;">${escapeHtml(r.text || "")}</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px;">
+            ${r.accepted ? `<span style="font-size:10.5px;font-weight:800;color:var(--secondary-dark);">✓ أفضل إجابة</span>` : `<span></span>`}
+            ${canAccept ? `<button type="button" class="btn-mini-outline" style="padding:3px 8px;font-size:10px;" onclick="markForumReplyAccepted('${escapeHtml(String(topic.id))}', '${escapeHtml(String(r.id))}')">${r.accepted ? "إلغاء التمييز" : "تمييز كأفضل إجابة"}</button>` : ""}
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
+
+  function markForumReplyAccepted(topicId, replyId) {
+    const topic = forumTopics.find(item => String(item.id) === String(topicId));
+    if (!topic || !Array.isArray(topic.replies)) return;
+    topic.replies = topic.replies.map(r => ({
+      ...r,
+      accepted: String(r.id) === String(replyId) ? !r.accepted : false
+    }));
+    saveForumLocalState(forumTopics);
+    renderForumReplies(topic);
+  }
+
+  async function submitForumReply(event) {
+    event.preventDefault();
+    if (!activeForumTopicId) return;
+    const input = document.getElementById("forumReplyInput");
+    const text = (input?.value || "").trim();
+    if (!text) return;
+
+    const topic = forumTopics.find(item => String(item.id) === String(activeForumTopicId));
+    if (!topic) return;
+
+    const btn = document.getElementById("forumReplySubmitBtn");
+    if (btn) btn.disabled = true;
+
+    const author = getCurrentUserHandle() || "member";
+    const newReply = {
+      id: "RPL-" + Date.now(),
+      author,
+      text,
+      accepted: false,
+      createdAt: new Date().toISOString()
+    };
+
+    try {
+      const restBase = getSupabaseRestBaseUrl();
+      if (restBase && SUPABASE_ANON_KEY && /^\d+$/.test(String(topic.id))) {
+        const res = await fetch(`${restBase}/forum_replies`, {
+          method: "POST",
+          headers: {
+            apikey: SUPABASE_ANON_KEY,
+            Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+            "Content-Type": "application/json",
+            Prefer: "return=representation"
+          },
+          body: JSON.stringify({
+            topic_id: Number(topic.id),
+            author_username: author,
+            reply_text: text,
+            is_accepted: false
+          })
+        });
+        if (res.ok) {
+          const created = await res.json().catch(() => []);
+          if (Array.isArray(created) && created[0]?.id) {
+            newReply.id = String(created[0].id);
+          }
+        }
+      }
+    } catch (_) {}
+
+    topic.replies = Array.isArray(topic.replies) ? [...topic.replies, newReply] : [newReply];
+    saveForumLocalState(forumTopics);
+
+    input.value = "";
+    if (btn) btn.disabled = false;
+    renderForumReplies(topic);
+    renderForumThreads();
+  }
+
+  function renderForumThreads() {
+    const listEl = document.getElementById("forumThreadsList");
+    if (!listEl) return;
+
+    const latestBtn = document.getElementById("forumSortLatestBtn");
+    const activeBtn = document.getElementById("forumSortActiveBtn");
+    if (latestBtn && activeBtn) {
+      latestBtn.className = activeForumSort === "latest" ? "btn-mini-green" : "btn-mini-outline";
+      activeBtn.className = activeForumSort === "active" ? "btn-mini-green" : "btn-mini-outline";
+    }
+
+    const me = getCurrentUserHandle();
+    const filtered = forumTopics.filter(tItem => activeForumBoard === "all" || tItem.board === activeForumBoard);
+
+    filtered.sort((a, b) => {
+      if (Boolean(a.isPinned) !== Boolean(b.isPinned)) {
+        return a.isPinned ? -1 : 1;
+      }
+      if (activeForumSort === "active") {
+        const scoreA = (a.replies?.length || 0) * 2 + (a.likes?.length || 0);
+        const scoreB = (b.replies?.length || 0) * 2 + (b.likes?.length || 0);
+        return scoreB - scoreA;
+      }
+      return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">لا توجد مواضيع في هذا القسم حالياً. كن أول من يفتح موضوعاً!</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.map(topic => {
+      const boardText = FORUM_BOARD_LABELS[topic.board] || topic.board;
+      const repliesCount = Array.isArray(topic.replies) ? topic.replies.length : 0;
+      const likesList = Array.isArray(topic.likes) ? topic.likes : [];
+      const likedByMe = Boolean(me && likesList.includes(me));
+
+      return `
+        <div class="forum-topic-card ${topic.isPinned ? "pinned" : ""}">
+          <div class="community-post-header">
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="community-tag-pill">${escapeHtml(boardText)}</span>
+              ${topic.isPinned ? `<span class="forum-pin-pill">📌 مثبت</span>` : ""}
+            </div>
+            <span class="handle-ltr">@${escapeHtml(topic.author || ADMIN_HANDLE)}</span>
+          </div>
+
+          <div class="community-post-title">${escapeHtml(topic.title)}</div>
+          <div class="community-post-excerpt">${escapeHtml(topic.body)}</div>
+
+          <div class="community-post-stats">
+            <span>💬 ${escapeHtml(String(repliesCount))} رد</span>
+            <span>👍 ${escapeHtml(String(likesList.length))} إعجاب</span>
+          </div>
+
+          <div class="card-actions">
+            <button type="button" class="community-like-btn ${likedByMe ? "liked" : ""}" onclick="toggleForumTopicLike('${escapeHtml(String(topic.id))}')">
+              ${likedByMe ? "✓ أعجبني" : "👍 إعجاب"}
+            </button>
+            <button type="button" class="btn-details" onclick="openForumTopicModal('${escapeHtml(String(topic.id))}')">
+              فتح الموضوع والردود
+            </button>
+          </div>
+        </div>
+      `;
+    }).join("");
+  }
 
   let editingAddressId = null;
   let lastNotifiedAddressText = "";
@@ -3824,19 +4375,6 @@
     }
   }
 
-  function setUserApprovedMerchant(handle, approved = true) {
-    const clean = normalizeHandle(handle);
-    if (!clean) return;
-    try {
-      const key = getMerchantApprovedStorageKey(clean);
-      if (approved) {
-        localStorage.setItem(key, "1");
-      } else {
-        localStorage.removeItem(key);
-      }
-    } catch (_) {}
-  }
-
   let hasAcceptedSellerTerms = false;
   let isApprovedMerchant = false;
 
@@ -4333,7 +4871,9 @@
 
         renderMerchantProductsList();
         applyFilters();
-        if (activePage !== "home" && activePage !== "merchant" && activePage !== "auctions") {
+        if (activePage === "forum") {
+          renderForumThreads();
+        } else if (activePage !== "home" && activePage !== "merchant" && activePage !== "auctions") {
           initSubpage(activePage);
         }
       }
@@ -5270,7 +5810,8 @@
 
     activeThreadPostId = String(post.id);
     document.getElementById("commThreadTitle").textContent = post.name;
-    document.getElementById("commThreadMeta").textContent = `@${post.authorHandle || ADMIN_HANDLE} • ${post.chip || ""}`;
+    document.getElementById("commThreadMeta").innerHTML =
+      `<span class="handle-ltr">@${escapeHtml(post.authorHandle || ADMIN_HANDLE)}</span> • ${escapeHtml(post.chip || "")}`;
     document.getElementById("commThreadBody").textContent = post.desc || "";
 
     const me = getCurrentUserHandle();
@@ -5300,7 +5841,7 @@
     listEl.innerHTML = comments.map(c => `
       <div class="community-comment-item">
         <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--primary);font-weight:800;margin-bottom:3px;">
-          <span>@${escapeHtml(c.author || "member")}</span>
+          <span class="handle-ltr">@${escapeHtml(c.author || "member")}</span>
           <span style="color:var(--text-muted);">${escapeHtml(c.time || "")}</span>
         </div>
         <div style="color:var(--text-main);line-height:1.45;">${escapeHtml(c.text || "")}</div>
@@ -5348,25 +5889,24 @@
           </div>
           <button type="button" class="btn-mini-green" onclick="openCommunityPostModal()">+ مشاركة جديدة</button>
         `;
-        if (chipsBar && chipsBar.parentNode) {
-          chipsBar.parentNode.insertBefore(bar, chipsBar.nextSibling);
-        }
+        chipsBar.parentNode.insertBefore(bar, chipsBar.nextSibling);
       }
 
       const grid = document.getElementById("grid-community");
       if (!grid) return;
+      const allPosts = enrichCommunityItems();
+      const filtered = allPosts.filter(p => !chipName || p.chip === chipName);
 
-      const posts = enrichCommunityItems().filter(p => !chipName || p.chip === chipName);
-      if (!posts.length) {
-        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">${escapeHtml(t("noSubpageItems"))}</div>`;
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="community-post-card" style="text-align:center;color:var(--text-muted);">${escapeHtml(t("noSubpageItems"))}</div>`;
         return;
       }
 
-      grid.innerHTML = posts.map(post => `
+      grid.innerHTML = filtered.map(post => `
         <div class="community-post-card">
           <div class="community-post-header">
-            <span class="community-tag-pill">${escapeHtml(post.chip || "المجتمع")}</span>
-            <span>@${escapeHtml(post.authorHandle || ADMIN_HANDLE)}</span>
+            <span class="community-tag-pill">${escapeHtml(post.chip || "")}</span>
+            <span class="handle-ltr">@${escapeHtml(post.authorHandle || ADMIN_HANDLE)}</span>
           </div>
           <div class="community-post-title">${escapeHtml(post.name)}</div>
           <div class="community-post-excerpt">${escapeHtml(post.desc || "")}</div>
@@ -5376,7 +5916,7 @@
           </div>
           <div class="card-actions">
             <button type="button" class="community-like-btn ${post.likedByMe ? "liked" : ""}" onclick="toggleCommunityLike('${escapeHtml(String(post.id))}')">
-              ${post.likedByMe ? "✓ أعجبني" : "👍 إعجاب"}
+              ${post.likedByMe ? "✓ إعجاب" : "👍 إعجاب"}
             </button>
             <button type="button" class="btn-details" onclick="openCommunityThreadModal('${escapeHtml(String(post.id))}')">
               قراءة والتعليق
@@ -5387,118 +5927,326 @@
       return;
     }
 
+    const items = catalogItems.filter(item => {
+      if (!isProductPubliclyVisible(item)) return false;
+      return item.category === pageKey && (!chipName || item.chip === chipName);
+    });
     const grid = document.getElementById(`grid-${pageKey}`);
     if (!grid) return;
-    const items = catalogItems.filter(item => {
-      if (item.category !== pageKey || item.chip !== chipName) return false;
-      if (item.isCommunity) return true;
-      return isProductPubliclyVisible(item);
-    });
 
     if (!items.length) {
-      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">${escapeHtml(t("noSubpageItems"))}</div>`;
+      grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:20px;font-size:13px;color:var(--text-muted);">${escapeHtml(t("noSubpageItems"))}</div>`;
       return;
     }
 
     grid.innerHTML = items.map(item => buildProductCardHTML(item)).join("");
   }
 
-  function openProductModal(encodedItem) {
-    const item = JSON.parse(decodeURIComponent(encodedItem));
-    const safeName = escapeHtml(item.name);
-    document.getElementById("modalTitle").textContent = item.name;
-
-    let galleryHTML = "";
-    if (item.images && item.images.length) {
-      galleryHTML = `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;">${item.images.map(im => `<img src="${escapeHtml(im.dataUrl)}" style="width:100%;height:75px;object-fit:cover;border-radius:8px;">`).join("")}</div>`;
-    } else if (item.photo) {
-      galleryHTML = `<div style="margin-bottom:10px;border-radius:12px;overflow:hidden;"><img src="${escapeHtml(item.photo)}" alt="${safeName}" style="width:100%;height:170px;object-fit:cover;display:block;"></div>`;
-    } else {
-      galleryHTML = `<div style="font-size:48px;text-align:center;padding:10px;background:#f8f9fa;border-radius:12px;margin-bottom:10px;">${escapeHtml(item.icon || getCategoryIcon(item.category))}</div>`;
-    }
-
-    const currentMe = getCurrentUserHandle();
-    const sellerForChat = normalizeHandle(item.sellerUsername || "");
-    const isOwner = Boolean(currentMe && sellerForChat && currentMe === sellerForChat);
-
-    const buyBtnHTML = (!item.isCommunity && !isOwner)
-      ? `<button type="button" class="btn-buy" style="width:100%;padding:10px;margin-top:12px;font-size:13px;" onclick="closeModalById('productModal'); openBuyModal('${encodeURIComponent(JSON.stringify(item))}');">🛒 ${escapeHtml(t("buyBtn"))} (${escapeHtml(item.priceText)})</button>`
-      : "";
-
-    const cartBtnHTML = (!item.isCommunity && !isOwner)
-      ? `<button type="button" class="btn-cart-add" style="width:100%;padding:9px;margin-top:8px;font-size:12.5px;" onclick="closeModalById('productModal'); addItemToCart('${encodeURIComponent(JSON.stringify(item))}');">🛒 +</button>`
-      : "";
-
-    const chatBtnHTML = (!item.isCommunity && sellerForChat && sellerForChat !== currentMe)
-      ? `<button type="button" class="btn-details" style="width:100%;padding:9px;margin-top:8px;font-size:12.5px;" onclick="closeModalById('productModal'); openChatModal({ peerHandle: '${escapeHtml(sellerForChat)}', productId: '${escapeHtml(String(item.id || ""))}', productName: '${escapeHtml(item.name || "")}' });">💬 @${escapeHtml(sellerForChat)}</button>`
-      : "";
-
-    document.getElementById("modalBody").innerHTML = `
-      ${galleryHTML}
-      <p style="margin-bottom:6px;"><strong>${escapeHtml(t("priceField"))}</strong> <span style="color:var(--secondary);font-weight:800;">${escapeHtml(item.priceText)}</span></p>
-      ${item.qty ? `<p style="margin-bottom:6px;"><strong>${escapeHtml(t("availableField"))}</strong> ${escapeHtml(item.qty)}</p>` : ""}
-      ${item.location ? `<p style="margin-bottom:6px;"><strong>${escapeHtml(t("locationField"))}</strong> ${escapeHtml(item.location)}</p>` : ""}
-      ${item.chip ? `<p style="margin-bottom:6px;"><strong>${escapeHtml(t("subchipField"))}</strong> ${escapeHtml(item.chip)}</p>` : ""}
-      <p style="margin-top:8px;padding:10px;background:#f8f9fa;border-radius:10px;">${escapeHtml(item.desc || t("defaultDesc"))}</p>
-      ${buyBtnHTML}
-      ${cartBtnHTML}
-      ${chatBtnHTML}
-    `;
-    document.getElementById("productModal").classList.add("open");
-  }
-
-  let activeChatContext = {
-    peerHandle: "",
-    productId: "",
-    productName: ""
-  };
-  let chatPollTimer = null;
-
-  function openChatModal({ peerHandle, productId = "", productName = "" }) {
-    const me = getCurrentUserHandle();
-    const peer = normalizeHandle(peerHandle);
-
-    if (!me) {
-      alert(t("connectWallet"));
+  function navigateTo(pageKey) {
+    if (pageKey === "auctions") {
+      showAuctionsSoonNotice();
       return;
     }
-    if (!peer || me === peer) return;
 
-    activeChatContext = {
-      peerHandle: peer,
-      productId: productId ? String(productId) : "",
-      productName: productName || ""
-    };
+    activePage = pageKey;
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    const targetPage = document.getElementById(`page-${pageKey}`) || document.getElementById("page-home");
+    targetPage.classList.add("active");
 
-    document.getElementById("chatModalTitle").textContent = `💬 @${peer}`;
-    document.getElementById("chatModalSubtitle").textContent = productName || `@${me}`;
+    const isHome = pageKey === "home";
+    document.getElementById("backBtn").style.display = isHome ? "none" : "inline-block";
+
+    document.querySelectorAll(".bottom-nav .nav-item").forEach(n => n.classList.remove("active"));
+    if (pageKey === "home") document.getElementById("nav-home").classList.add("active");
+    if (pageKey === "community") document.getElementById("nav-community").classList.add("active");
+
+    if (pageKey === "forum") {
+      loadForumTopicsFromSource();
+    } else if (!isHome && pageKey !== "merchant") {
+      initSubpage(pageKey);
+    }
+    if (pageKey === "merchant") {
+      syncMerchantGateVisibility();
+      loadMerchantProfileFromStorage();
+      renderMerchantKpis();
+      render30DaysSalesChart();
+      generateOrderQr();
+      refreshMerchantDashboardData();
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  let uploadedImages = [];
+
+  function handleCategoryModeChange() {
+    const cat = document.getElementById("prodCategory").value;
+    const subSelect = document.getElementById("prodSubchip");
+    const stdFields = document.getElementById("standardSaleFields");
+    const aucFields = document.getElementById("auctionOnlyFields");
+    const priceInput = document.getElementById("prodPrice");
+    const startInput = document.getElementById("auctionStartPrice");
+    const durInput = document.getElementById("auctionDurationHours");
+
+    subSelect.innerHTML = `<option value="">${escapeHtml(t("chooseSubchip"))}</option>`;
+    if (cat && subpagesChips[cat]) {
+      subpagesChips[cat].forEach(chip => {
+        const opt = document.createElement("option");
+        opt.value = chip;
+        opt.textContent = chip;
+        subSelect.appendChild(opt);
+      });
+    }
+
+    const isAuction = cat === "auctions";
+    stdFields.style.display = isAuction ? "none" : "block";
+    aucFields.style.display = isAuction ? "block" : "none";
+    priceInput.required = !isAuction;
+    startInput.required = isAuction;
+    durInput.required = isAuction;
+    syncMeasurementUnit();
+  }
+
+  function syncMeasurementUnit() {
+    const subchip = document.getElementById("prodSubchip").value;
+    const unitSelect = document.getElementById("prodUnit");
+    if (subchip && recommendedUnitBySubchip[subchip]) {
+      unitSelect.value = recommendedUnitBySubchip[subchip];
+    }
+  }
+
+  function openAddProductModal() {
+    const currentUser = getCurrentUserHandle();
+    const nameInput = document.getElementById("sellerDisplayName");
+    const handleInput = document.getElementById("sellerHandleInput");
+    if (nameInput && !nameInput.value.trim()) {
+      nameInput.value = merchantProfile.storeName || (currentUser ? `متجر @${currentUser}` : "");
+    }
+    if (handleInput && !handleInput.value.trim() && currentUser) {
+      handleInput.value = currentUser;
+    }
+    handleCategoryModeChange();
+    document.getElementById("addProductModal").classList.add("open");
+  }
+
+  function closeModalById(id, event) {
+    if (event && event.target !== event.currentTarget) return;
+    document.getElementById(id).classList.remove("open");
+  }
+
+  function compressImageFile(file, maxWidth = 800, quality = 0.72) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxWidth) { h = Math.round((h * maxWidth) / w); w = maxWidth; }
+          const canvas = document.createElement("canvas");
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL("image/jpeg", quality);
+          const kbSize = Math.round((dataUrl.length * 3) / 4 / 1024);
+          resolve({ dataUrl, kbSize });
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleImagesUpload(event) {
+    const files = Array.from(event.target.files || []);
+    const imgError = document.getElementById("imgError");
+    imgError.textContent = "";
+    if (!files.length) return;
+
+    const remainingSlots = 5 - uploadedImages.length;
+    if (remainingSlots <= 0) {
+      imgError.textContent = "5 / 5";
+      event.target.value = "";
+      return;
+    }
+
+    for (const file of files.slice(0, remainingSlots)) {
+      if (!file.type.startsWith("image/")) continue;
+      try {
+        const compressed = await compressImageFile(file, 800, 0.72);
+        uploadedImages.push(compressed);
+      } catch (e) {
+        imgError.textContent = "Image compression error.";
+      }
+    }
+    renderImagesPreview();
+    event.target.value = "";
+  }
+
+  function removeUploadedImage(index) {
+    uploadedImages.splice(index, 1);
+    renderImagesPreview();
+  }
+
+  function renderImagesPreview() {
+    const preview = document.getElementById("imagesPreview");
+    const counter = document.getElementById("imgCounter");
+    counter.textContent = `${uploadedImages.length} / 5`;
+    preview.innerHTML = uploadedImages.map((img, idx) => `
+      <div class="img-thumb">
+        <img src="${escapeHtml(img.dataUrl)}" alt="img-${idx + 1}">
+        <button type="button" class="img-remove" onclick="removeUploadedImage(${idx})">×</button>
+        <div class="img-badge">${img.kbSize}KB</div>
+      </div>
+    `).join("");
+  }
+
+  async function handlePublish(event) {
+    event.preventDefault();
+    const submitBtn = document.getElementById("publishSubmitBtn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "...";
+
+    try {
+      const sellerDisplayName = document.getElementById("sellerDisplayName").value.trim();
+      const rawSellerHandle = normalizeHandle(document.getElementById("sellerHandleInput").value);
+      const effectiveSeller = rawSellerHandle || getCurrentUserHandle();
+
+      if (!effectiveSeller) {
+        alert("يرجى إدخال يوزر حسابك (Pi Username) أو ربط محفظتك أولاً.");
+        submitBtn.disabled = false;
+        submitBtn.textContent = t("publishBtn");
+        return;
+      }
+
+      setCurrentUserHandle(effectiveSeller);
+
+      const category = document.getElementById("prodCategory").value;
+      const chip = document.getElementById("prodSubchip").value;
+      const name = document.getElementById("prodName").value.trim();
+      const qtyNum = document.getElementById("prodQty").value;
+      const unit = document.getElementById("prodUnit").value;
+      const location = document.getElementById("prodLocation").value.trim();
+      const desc = document.getElementById("prodDesc").value.trim();
+      const isAuction = category === "auctions";
+
+      let priceNum = 0, priceText = "", finalDesc = desc;
+      if (isAuction) {
+        const startPrice = parseFloat(document.getElementById("auctionStartPrice").value);
+        const hours = parseInt(document.getElementById("auctionDurationHours").value, 10);
+        priceNum = startPrice;
+        priceText = `${startPrice} π (${hours}h)`;
+        finalDesc = `${desc} | Auction ${hours}h`;
+      } else {
+        priceNum = parseFloat(document.getElementById("prodPrice").value);
+        priceText = `${priceNum} π`;
+      }
+
+      const qtyLabel = `${qtyNum} ${unit}`;
+      const photoUrl = uploadedImages[0] ? uploadedImages[0].dataUrl : "";
+
+      const res = await fetch("/api/products", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name,
+          category,
+          chip,
+          price_num: priceNum,
+          price_text: priceText,
+          qty_label: qtyLabel,
+          location,
+          delivery_area: location,
+          description: finalDesc,
+          photo_url: photoUrl,
+          images: uploadedImages,
+          seller_username: effectiveSeller,
+          seller_display_name: sellerDisplayName,
+          approval_status: "pending_approval",
+          is_active: false
+        })
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) {
+        throw new Error(data?.error || "Publish failed");
+      }
+
+      await triggerNotification({
+        recipientUsername: ADMIN_HANDLE,
+        actorUsername: effectiveSeller,
+        notifType: "product_review",
+        title: `📦 ${name}`,
+        body: `@${effectiveSeller} (${sellerDisplayName || effectiveSeller}) • ${priceText}`,
+        targetTab: "products",
+        referenceId: data.product?.id ? String(data.product.id) : null
+      });
+
+      document.getElementById("productForm").reset();
+      uploadedImages = [];
+      renderImagesPreview();
+      closeModalById("addProductModal");
+      await loadProductsFromApi();
+
+      alert("تم إرسال طلب نشر منتجك للمراجعة. سيظهر في السوق بعد موافقة الإدارة.");
+    } catch (err) {
+      alert(err?.message || "Publish failed");
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.textContent = t("publishBtn");
+    }
+  }
+
+  let activeChatPeer = "";
+  let activeChatProductId = null;
+  let activeChatProductName = "";
+  let chatPollTimer = null;
+
+  function openChatModal({ peerHandle, productId = null, productName = "" }) {
+    const cleanPeer = normalizeHandle(peerHandle);
+    if (!cleanPeer) {
+      alert("Seller handle unavailable.");
+      return;
+    }
+
+    activeChatPeer = cleanPeer;
+    activeChatProductId = productId || null;
+    activeChatProductName = productName || "";
+
+    document.getElementById("chatModalTitle").textContent = `💬 @${cleanPeer}`;
+    document.getElementById("chatModalSubtitle").textContent = activeChatProductName
+      ? `${activeChatProductName}`
+      : `@${cleanPeer}`;
 
     document.getElementById("chatModal").classList.add("open");
-    fetchAndRenderChatMessages();
+    loadChatMessages();
 
     if (chatPollTimer) clearInterval(chatPollTimer);
     chatPollTimer = setInterval(() => {
-      const modal = document.getElementById("chatModal");
-      if (modal && modal.classList.contains("open")) {
-        fetchAndRenderChatMessages();
-      } else if (chatPollTimer) {
+      const m = document.getElementById("chatModal");
+      if (m && m.classList.contains("open")) {
+        loadChatMessages(true);
+      } else {
         clearInterval(chatPollTimer);
+        chatPollTimer = null;
       }
     }, 5000);
   }
 
-  async function fetchAndRenderChatMessages() {
-    const me = getCurrentUserHandle();
-    const peer = activeChatContext.peerHandle;
+  async function loadChatMessages(silent = false) {
     const box = document.getElementById("chatMessagesBox");
-    if (!me || !peer || !box) return;
+    if (!box || !activeChatPeer) return;
 
+    const me = getCurrentUserHandle() || "guest";
     try {
-      const params = new URLSearchParams({ user: me, peer });
+      const params = new URLSearchParams({ user: me, peer: activeChatPeer });
+      if (activeChatProductId) params.set("product_id", String(activeChatProductId));
+
       const res = await fetch(`/api/messages?${params.toString()}`);
       const data = await res.json().catch(() => ({}));
-
-      if (!res.ok || !data.ok || !Array.isArray(data.messages)) return;
+      if (!res.ok || !data.ok || !Array.isArray(data.messages)) {
+        if (!silent) box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">...</div>`;
+        return;
+      }
 
       if (!data.messages.length) {
         box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">...</div>`;
@@ -5507,159 +6255,155 @@
 
       box.innerHTML = data.messages.map((m) => {
         const isMine = normalizeHandle(m.sender_username) === me;
-        const timeStr = m.created_at
-          ? new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-          : "";
+        const timeStr = m.created_at ? new Date(m.created_at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "";
         return `
-          <div style="
-            align-self: ${isMine ? "flex-start" : "flex-end"};
-            max-width: 82%;
-            background: ${isMine ? "#8E44AD" : "#ffffff"};
-            color: ${isMine ? "#ffffff" : "#2C3E50"};
-            border: ${isMine ? "none" : "1px solid #e0e4e8"};
-            border-radius: 12px;
-            padding: 8px 10px;
-            font-size: 12.5px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-          ">
-            <div>${escapeHtml(m.message_text || "")}</div>
-            <div style="font-size:9.5px;opacity:0.75;margin-top:3px;text-align:left;">${escapeHtml(timeStr)}</div>
+          <div style="align-self:${isMine ? "flex-start" : "flex-end"};max-width:82%;background:${isMine ? "#eafaf1" : "#ffffff"};border:1px solid ${isMine ? "#a9dfbf" : "#e0e4e8"};border-radius:12px;padding:8px 10px;">
+            <div style="font-size:10px;font-weight:800;color:${isMine ? "var(--secondary-dark)" : "var(--primary)"};margin-bottom:2px;">
+              @${escapeHtml(m.sender_username)} ${timeStr ? `• ${escapeHtml(timeStr)}` : ""}
+            </div>
+            <div style="font-size:12.5px;color:var(--text-main);line-height:1.45;word-break:break-word;">${escapeHtml(m.body)}</div>
           </div>
         `;
       }).join("");
-
       box.scrollTop = box.scrollHeight;
-    } catch (_) {}
+    } catch (_) {
+      if (!silent) box.innerHTML = `<div style="text-align:center;color:var(--danger);font-size:12px;margin:auto;">!</div>`;
+    }
   }
 
   async function handleSendChatMessage(event) {
     event.preventDefault();
-    const me = getCurrentUserHandle();
-    const peer = activeChatContext.peerHandle;
     const input = document.getElementById("chatMessageInput");
-    const btn = document.getElementById("chatSendBtn");
+    const sendBtn = document.getElementById("chatSendBtn");
     const text = (input?.value || "").trim();
+    if (!text || !activeChatPeer) return;
 
-    if (!me || !peer || !text) return;
+    const sender = getCurrentUserHandle() || "guest";
+    sendBtn.disabled = true;
 
-    btn.disabled = true;
     try {
       const res = await fetch("/api/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          sender_username: me,
-          receiver_username: peer,
-          message_text: text,
-          product_id: activeChatContext.productId || null,
-          product_name: activeChatContext.productName || null
+          sender_username: sender,
+          recipient_username: activeChatPeer,
+          product_id: activeChatProductId,
+          body: text
         })
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Send failed");
+        throw new Error(data?.error || "Send failed");
       }
 
       await triggerNotification({
-        recipientUsername: peer,
-        actorUsername: me,
+        recipientUsername: activeChatPeer,
+        actorUsername: sender,
         notifType: "message",
-        title: `💬 @${me}`,
-        body: activeChatContext.productName ? `${activeChatContext.productName}: ${text}` : text,
-        targetTab: "overview",
-        referenceId: activeChatContext.productId || null
+        title: `💬 @${sender}`,
+        body: text,
+        targetTab: "messages",
+        referenceId: activeChatProductId ? String(activeChatProductId) : sender
       });
 
       input.value = "";
-      await fetchAndRenderChatMessages();
+      await loadChatMessages(true);
     } catch (err) {
-      alert(err?.message || "Error");
+      alert(err?.message || "Send failed");
     } finally {
-      btn.disabled = false;
+      sendBtn.disabled = false;
     }
   }
 
   async function openInboxModal() {
+    const listEl = document.getElementById("inboxThreadsList");
+    document.getElementById("inboxModal").classList.add("open");
+    if (!listEl) return;
+
     const me = getCurrentUserHandle();
     if (!me) {
-      alert(t("connectWallet"));
+      listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">@${escapeHtml(t("connectWallet"))}</div>`;
       return;
     }
 
-    document.getElementById("inboxModal").classList.add("open");
-    const listEl = document.getElementById("inboxThreadsList");
     listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">...</div>`;
 
     try {
       const res = await fetch(`/api/messages?user=${encodeURIComponent(me)}`);
       const data = await res.json().catch(() => ({}));
-      const rows = Array.isArray(data.messages) ? data.messages : [];
+      const msgs = Array.isArray(data?.messages) ? data.messages : [];
 
-      if (!rows.length) {
+      const peersMap = new Map();
+      for (const m of msgs) {
+        const s = normalizeHandle(m.sender_username);
+        const r = normalizeHandle(m.recipient_username);
+        const peer = s === me ? r : s;
+        if (!peer || peer === me) continue;
+        if (!peersMap.has(peer)) {
+          peersMap.set(peer, { peer, lastBody: m.body || "", lastTime: m.created_at || "", productId: m.product_id || null });
+        }
+      }
+
+      const peers = Array.from(peersMap.values());
+      if (!peers.length) {
         listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">0</div>`;
         return;
       }
 
-      const threadsMap = new Map();
-      for (const m of rows) {
-        const s = normalizeHandle(m.sender_username);
-        const r = normalizeHandle(m.receiver_username);
-        const peer = s === me ? r : s;
-        if (!peer) continue;
-        threadsMap.set(peer, {
-          peer,
-          productId: m.product_id || "",
-          productName: m.product_name || "",
-          lastText: m.message_text || "",
-          createdAt: m.created_at || ""
-        });
-      }
-
-      const threads = Array.from(threadsMap.values());
-      listEl.innerHTML = threads.map((th) => `
-        <button type="button" style="
-          text-align:start;
-          background:#f8f9fa;
-          border:1px solid #e2e6ea;
-          border-radius:12px;
-          padding:10px 12px;
-          cursor:pointer;
-          display:flex;
-          flex-direction:column;
-          gap:3px;
-        " onclick="closeModalById('inboxModal'); openChatModal({ peerHandle: '${escapeHtml(th.peer)}', productId: '${escapeHtml(th.productId)}', productName: '${escapeHtml(th.productName)}' });">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <strong style="color:var(--primary);font-size:13px;">@${escapeHtml(th.peer)}</strong>
-            ${th.productName ? `<span style="font-size:10.5px;color:var(--secondary);font-weight:700;">${escapeHtml(th.productName)}</span>` : ""}
+      listEl.innerHTML = peers.map(p => `
+        <div onclick="closeModalById('inboxModal'); openChatModal({ peerHandle: '${escapeHtml(p.peer)}', productId: ${p.productId ? `'${escapeHtml(String(p.productId))}'` : "null"} });" style="background:#f8f9fa;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;cursor:pointer;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+            <strong style="font-size:13px;color:var(--primary);">@${escapeHtml(p.peer)}</strong>
+            <span style="font-size:10px;color:var(--text-muted);">${p.lastTime ? escapeHtml(new Date(p.lastTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })) : ""}</span>
           </div>
-          <div style="font-size:12px;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(th.lastText)}</div>
-        </button>
+          <div style="font-size:12px;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(p.lastBody)}</div>
+        </div>
       `).join("");
     } catch (_) {
-      listEl.innerHTML = `<div style="text-align:center;color:var(--danger);font-size:12px;padding:16px;">Error</div>`;
+      listEl.innerHTML = `<div style="text-align:center;color:var(--danger);font-size:12px;padding:16px;">!</div>`;
     }
   }
 
-  function openBuyModal(encodedItem) {
-    currentBuyingItem = JSON.parse(decodeURIComponent(encodedItem));
-    document.getElementById("buyQty").value = 1;
-    const productLoc = currentBuyingItem.location || t("notSpecified");
-    const deliveryAreaText = currentBuyingItem.deliveryArea || productLoc;
-    document.getElementById("buySummary").innerHTML = `
-      <div><strong>${escapeHtml(t("productField"))}</strong> ${escapeHtml(currentBuyingItem.name)}</div>
-      <div><strong>${escapeHtml(t("unitPriceField"))}</strong> ${escapeHtml(currentBuyingItem.priceText)}</div>
-      <div><strong>${escapeHtml(t("locShortField"))}</strong> ${escapeHtml(productLoc)}</div>
-      <div><strong>التوصيل:</strong> ${escapeHtml(deliveryAreaText)}</div>
-      <div style="font-size:11px;color:var(--secondary);margin-top:3px;"><strong>${escapeHtml(t("networkField"))}</strong> ${escapeHtml(t("networkValue"))}</div>
-    `;
-    const savedAddr = getActiveDeliveryAddress();
-    const buyAddrInput = document.getElementById("buyAddress");
-    if (savedAddr && buyAddrInput) {
-      buyAddrInput.value = savedAddr;
-    }
-    const alertBox = document.getElementById("buyAddressChangeAlert");
-    if (alertBox) alertBox.style.display = "none";
+  function openProductModal(encodedItem) {
+    const item = JSON.parse(decodeURIComponent(encodedItem));
+    document.getElementById("modalTitle").textContent = item.name;
+    const galleryHtml = (item.images && item.images.length > 0)
+      ? `<div style="display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;">${item.images.map(img => `<img src="${escapeHtml(img.dataUrl)}" style="width:86px;height:86px;object-fit:cover;border-radius:10px;border:1px solid #e0e4e8;">`).join("")}</div>`
+      : (item.photo ? `<div style="margin-bottom:10px;"><img src="${escapeHtml(item.photo)}" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;"></div>` : "");
 
+    const sellerHandle = normalizeHandle(item.sellerUsername || "");
+    const currentMe = getCurrentUserHandle();
+    const canMessageSeller = Boolean(sellerHandle && sellerHandle !== currentMe);
+    const chatButtonHtml = canMessageSeller
+      ? `<button type="button" class="btn-details" style="margin-top:10px;padding:8px;" onclick="closeModalById('productModal'); openChatModal({ peerHandle: '${escapeHtml(sellerHandle)}', productId: '${escapeHtml(String(item.id || ""))}', productName: '${escapeHtml(item.name)}' });">💬 @${escapeHtml(sellerHandle)}</button>`
+      : "";
+
+    document.getElementById("modalBody").innerHTML = `
+      ${galleryHtml}
+      <p><strong>${escapeHtml(t("priceField"))}</strong> ${escapeHtml(item.priceText)}</p>
+      ${item.qty ? `<p><strong>${escapeHtml(t("availableField"))}</strong> ${escapeHtml(item.qty)}</p>` : ''}
+      ${item.location ? `<p><strong>${escapeHtml(t("locationField"))}</strong> ${escapeHtml(item.location)}</p>` : ''}
+      ${item.chip ? `<p><strong>${escapeHtml(t("subchipField"))}</strong> ${escapeHtml(item.chip)}</p>` : ''}
+      ${sellerHandle ? `<p><strong>${escapeHtml(t("sellerLabel"))}</strong> @${escapeHtml(sellerHandle)}</p>` : ''}
+      <p style="margin-top:8px;">${escapeHtml(item.desc || t("defaultDesc"))}</p>
+      ${chatButtonHtml}
+    `;
+    document.getElementById("productModal").classList.add("open");
+  }
+
+  function openBuyModal(encodedItem) {
+    const item = JSON.parse(decodeURIComponent(encodedItem));
+    currentBuyingItem = item;
+    document.getElementById("buySummary").innerHTML = `
+      <div><strong>${escapeHtml(t("productField"))}</strong> ${escapeHtml(item.name)}</div>
+      <div><strong>${escapeHtml(t("unitPriceField"))}</strong> ${escapeHtml(formatPi(item.priceNum))}</div>
+      <div><strong>${escapeHtml(t("locShortField"))}</strong> ${escapeHtml(item.location || t("notSpecified"))}</div>
+      <div><strong>${escapeHtml(t("networkField"))}</strong> ${escapeHtml(t("networkValue"))}</div>
+    `;
+    document.getElementById("buyQty").value = 1;
+    const savedAddr = getActiveDeliveryAddress();
+    document.getElementById("buyAddress").value = savedAddr || "";
     updateBuyTotal();
     renderDeliveryAddressManagers();
     document.getElementById("buyModal").classList.add("open");
@@ -5667,79 +6411,24 @@
 
   function updateBuyTotal() {
     if (!currentBuyingItem) return;
-    const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || "1", 10));
-    const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
-    const total = (qty * unitPrice).toFixed(4).replace(/\.?0+$/, "");
+    const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || 1, 10));
+    const total = (Number(currentBuyingItem.priceNum || 0) * qty).toFixed(4).replace(/\.?0+$/, "");
     document.getElementById("buyTotalPrice").textContent = `${total} π`;
-  }
-
-  async function recordOrderInApi({ paymentId, txid, qty, address, totalNum }) {
-    const buyerHandle = getCurrentUserHandle() || "guest";
-    const res = await fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        product_id: typeof currentBuyingItem.id === "number" ? currentBuyingItem.id : null,
-        product_name: currentBuyingItem.name,
-        category: currentBuyingItem.category || null,
-        quantity: qty,
-        amount_pi: totalNum,
-        buyer_username: buyerHandle,
-        seller_username: currentBuyingItem.sellerUsername || "",
-        payment_id: paymentId || null,
-        txid: txid || null,
-        status: txid ? "paid_escrow" : "pending_escrow",
-        notes: address
-      })
-    });
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok || !data.ok) {
-      throw new Error(data.error || "Failed to record order in database.");
-    }
-
-    const sellerHandle = normalizeHandle(currentBuyingItem?.sellerUsername || "");
-    const orderRef = data.order?.id ? String(data.order.id) : (txid || paymentId || null);
-
-    if (sellerHandle && sellerHandle !== buyerHandle) {
-      await triggerNotification({
-        recipientUsername: sellerHandle,
-        actorUsername: buyerHandle,
-        notifType: "order",
-        title: `🛒 ${currentBuyingItem.name}`,
-        body: `${qty} • ${totalNum} π`,
-        targetTab: "escrow",
-        referenceId: orderRef
-      });
-    }
-
-    await triggerNotification({
-      recipientUsername: ADMIN_HANDLE,
-      actorUsername: buyerHandle,
-      notifType: "order",
-      title: `🛡️ ${totalNum} π`,
-      body: `@${buyerHandle} -> @${sellerHandle || "-"} (${currentBuyingItem.name})`,
-      targetTab: "escrow",
-      referenceId: orderRef
-    });
-
-    return data.order;
   }
 
   async function confirmPurchaseWithPi(event) {
     event.preventDefault();
     if (!currentBuyingItem) return;
 
-    const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || "1", 10));
+    const qty = Math.max(1, parseInt(document.getElementById("buyQty").value || 1, 10));
     const address = document.getElementById("buyAddress").value.trim();
-    if (!address) {
-      alert(t("buyAddressLabel").replace("*", "").trim());
+    const totalNum = Number((Number(currentBuyingItem.priceNum || 0) * qty).toFixed(4));
+    const payBtn = document.getElementById("piPaySubmitBtn");
+
+    if (totalNum <= 0) {
+      alert("Invalid Pi amount.");
       return;
     }
-
-    const unitPrice = parseFloat(currentBuyingItem.priceNum || 0);
-    const totalNum = parseFloat((qty * unitPrice).toFixed(4));
-    const totalLabel = `${totalNum} π`;
-    const payBtn = document.getElementById("piPaySubmitBtn");
 
     payBtn.disabled = true;
     payBtn.textContent = "...";
@@ -5754,9 +6443,10 @@
         window.Pi.createPayment(
           {
             amount: totalNum,
-            memo: `Nabta Mainnet order: ${currentBuyingItem.name} (x${qty})`,
+            memo: `Nabta Mainnet Order: ${currentBuyingItem.name} (${qty})`,
             metadata: {
               productId: currentBuyingItem.id,
+              productName: currentBuyingItem.name,
               qty,
               address,
               network: "mainnet"
@@ -5800,49 +6490,78 @@
         );
       });
 
-      const savedOrder = await recordOrderInApi({
-        paymentId: recordedPaymentId,
-        txid: recordedTxId,
-        qty,
-        address,
-        totalNum
+      const buyerHandle = getCurrentUserHandle() || "guest";
+      const savedOrder = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product_id: typeof currentBuyingItem.id === "number" ? currentBuyingItem.id : null,
+          product_name: currentBuyingItem.name,
+          category: currentBuyingItem.category || null,
+          quantity: qty,
+          amount_pi: totalNum,
+          buyer_username: buyerHandle,
+          seller_username: currentBuyingItem.sellerUsername || "",
+          payment_id: recordedPaymentId || null,
+          txid: recordedTxId || null,
+          status: recordedTxId ? "paid_escrow" : "pending_escrow",
+          notes: address
+        })
+      }).then(r => r.json().catch(() => ({}))).catch(() => ({}));
+
+      if (savedOrder?.ok && savedOrder.order) {
+        merchantOrders.unshift(savedOrder.order);
+        userOrders.unshift(normalizeDbOrder(savedOrder.order));
+        recalculateMerchantSummaryFromOrders(merchantOrders);
+      } else {
+        userOrders.unshift({
+          id: String(Date.now()),
+          shortId: String(Date.now()).slice(-6),
+          txId: recordedTxId || recordedPaymentId || "MAINNET-TX",
+          productName: currentBuyingItem.name,
+          sellerUsername: normalizeHandle(currentBuyingItem.sellerUsername || ""),
+          qty,
+          address,
+          totalNum,
+          totalText: `${totalNum} π`,
+          status: "paid_escrow",
+          bucket: "escrow",
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        });
+      }
+
+      const sellerHandle = normalizeHandle(currentBuyingItem.sellerUsername || "");
+      if (sellerHandle && sellerHandle !== buyerHandle) {
+        await triggerNotification({
+          recipientUsername: sellerHandle,
+          actorUsername: buyerHandle,
+          notifType: "order",
+          title: `🛒 ${currentBuyingItem.name}`,
+          body: `${qty} • ${totalNum} π`,
+          targetTab: "escrow",
+          referenceId: savedOrder?.order?.id ? String(savedOrder.order.id) : (recordedTxId || null)
+        });
+      }
+
+      await triggerNotification({
+        recipientUsername: ADMIN_HANDLE,
+        actorUsername: buyerHandle,
+        notifType: "order",
+        title: `🛒 ${currentBuyingItem.name} (${totalNum} π)`,
+        body: `@${buyerHandle} -> @${sellerHandle || "-"}`,
+        targetTab: "escrow",
+        referenceId: recordedTxId || recordedPaymentId || null
       });
 
-      if (savedOrder) {
-        merchantOrders.unshift(savedOrder);
-      }
-      recalculateMerchantSummaryFromOrders(merchantOrders);
-
-      userOrders.unshift(
-        savedOrder
-          ? normalizeDbOrder(savedOrder)
-          : {
-              id: "ORD-" + String(Date.now()).slice(-5),
-              shortId: "ORD-" + String(Date.now()).slice(-5),
-              txId: recordedTxId || recordedPaymentId || "MAINNET-TX",
-              productName: currentBuyingItem.name,
-              sellerUsername: normalizeHandle(currentBuyingItem.sellerUsername || ""),
-              qty,
-              address,
-              totalNum,
-              totalText: totalLabel,
-              status: "paid_escrow",
-              bucket: "escrow",
-              time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-            }
-      );
-
       document.getElementById("ordersCount").textContent = userOrders.length;
-      document.getElementById("buyQty").value = 1;
-      payBtn.disabled = false;
-      payBtn.textContent = t("payPiBtn");
       closeModalById("buyModal");
       await loadUserNotifications();
-      alert(`${totalLabel}`);
+      alert(`${currentBuyingItem.name} (${totalNum} π)`);
     } catch (err) {
       if (err?.message !== "CANCELLED") {
         alert(err?.message || "Payment failed.");
       }
+    } finally {
       payBtn.disabled = false;
       payBtn.textContent = t("payPiBtn");
     }
@@ -5854,492 +6573,211 @@
     document.getElementById("ordersModal").classList.add("open");
   }
 
-  function closeModalById(modalId, event) {
-    if (!event || event.target.id === modalId) {
-      document.getElementById(modalId).classList.remove("open");
-    }
+  window.addEventListener("DOMContentLoaded", () => {
+    loadCartFromStorage();
+    loadMerchantProfileFromStorage();
+    syncAdminVisibility();
+    applyLanguageUI();
+    renderMerchantProductsList();
+    renderMerchantKpis();
+    render30DaysSalesChart();
+    generateOrderQr();
+    applyFilters();
+    loadProductsFromApi();
+    loadForumTopicsFromSource();
+    loadOrdersFromApi();
+    loadMerchantOrdersAndSummary();
+    loadUserNotifications();
+  });
+</script>
+
+<style>
+  #nabta-sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(2px);
+    z-index: 9998;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.25s ease, visibility 0.25s ease;
   }
-
-  const MAX_IMAGES = 5;
-  let compressedImages = [];
-
-  function openAddProductModal() {
-    const currentUser = getCurrentUserHandle();
-    const handleInput = document.getElementById("sellerHandleInput");
-    if (handleInput) {
-      handleInput.value = currentUser || "";
-      handleInput.readOnly = Boolean(piAuthenticatedUser);
-    }
-
-    const storeInput = document.getElementById("sellerDisplayName");
-    if (storeInput && !storeInput.value && merchantProfile.storeName) {
-      storeInput.value = merchantProfile.storeName;
-    }
-    if (!document.getElementById("prodLocation").value && merchantProfile.city) {
-      document.getElementById("prodLocation").value = merchantProfile.city;
-    }
-    document.getElementById("addProductModal").classList.add("open");
+  #nabta-sidebar-backdrop.open {
+    opacity: 1;
+    visibility: visible;
   }
-
-  function handleCategoryModeChange() {
-    const catSelect = document.getElementById("prodCategory");
-    let cat = catSelect.value;
-
-    if (cat === "auctions") {
-      showAuctionsSoonNotice();
-      cat = "plants";
-      catSelect.value = "plants";
-    }
-
-    document.getElementById("standardSaleFields").style.display = "block";
-    document.getElementById("auctionOnlyFields").style.display = "none";
-
-    const subSelect = document.getElementById("prodSubchip");
-    const chips = subpagesChips[cat] || [];
-    subSelect.innerHTML = `<option value="">${escapeHtml(t("chooseSubchip"))}</option>` +
-      chips.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
-
-    if (chips.length > 0) {
-      subSelect.value = chips[0];
-    }
-    syncMeasurementUnit();
+  #nabta-sidebar-drawer {
+    position: fixed;
+    top: 0;
+    right: 0;
+    width: 280px;
+    max-width: 84vw;
+    height: 100vh;
+    background: #0f172a;
+    color: #f8fafc;
+    z-index: 9999;
+    transform: translateX(100%);
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    display: flex;
+    flex-direction: column;
+    box-shadow: -8px 0 28px rgba(0, 0, 0, 0.35);
+    font-family: inherit;
   }
-
-  function syncMeasurementUnit() {
-    const chip = document.getElementById("prodSubchip").value;
-    const unitSelect = document.getElementById("prodUnit");
-    const rec = recommendedUnitBySubchip[chip];
-    if (rec && unitSelect) {
-      unitSelect.value = rec;
-    }
+  #nabta-sidebar-drawer.open {
+    transform: translateX(0);
   }
-
-  function compressImageFile(file, maxWidth = 1000, quality = 0.72) {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        const img = new Image();
-        img.onload = () => {
-          let width = img.width;
-          let height = img.height;
-          if (width > maxWidth) {
-            height = Math.round((height * maxWidth) / width);
-            width = maxWidth;
-          }
-          const canvas = document.createElement("canvas");
-          canvas.width = width;
-          canvas.height = height;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, width, height);
-          const dataUrl = canvas.toDataURL("image/jpeg", quality);
-          const base64Length = dataUrl.split(",")[1]?.length || 0;
-          const kbSize = Math.round((base64Length * 0.75) / 1024);
-          resolve({ dataUrl, kbSize });
-        };
-        img.onerror = reject;
-        img.src = e.target.result;
-      };
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
+  .nabta-sb-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
   }
-
-  async function handleImagesUpload(event) {
-    const files = Array.from(event.target.files || []);
-    const errorEl = document.getElementById("imgError");
-    errorEl.textContent = "";
-
-    if (!files.length) return;
-
-    const remainingSlots = MAX_IMAGES - compressedImages.length;
-    if (remainingSlots <= 0) {
-      errorEl.textContent = `${MAX_IMAGES}`;
-      event.target.value = "";
-      return;
-    }
-
-    const filesToProcess = files.slice(0, remainingSlots);
-    for (const file of filesToProcess) {
-      if (!file.type.startsWith("image/")) continue;
-      try {
-        const compressed = await compressImageFile(file, 1000, 0.72);
-        compressedImages.push(compressed);
-      } catch (err) {
-        console.error("Image compression error:", err);
-      }
-    }
-
-    if (files.length > remainingSlots) {
-      errorEl.textContent = `${MAX_IMAGES}`;
-    }
-
-    renderImagesPreview();
-    event.target.value = "";
+  .nabta-sb-brand {
+    font-size: 18px;
+    font-weight: 700;
+    color: #4ade80;
+    letter-spacing: 0.3px;
   }
-
-  function removeImage(index) {
-    compressedImages.splice(index, 1);
-    document.getElementById("imgError").textContent = "";
-    renderImagesPreview();
+  #nabta-sb-close {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    background: rgba(255, 255, 255, 0.06);
+    color: #f8fafc;
+    font-size: 20px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
-
-  function renderImagesPreview() {
-    const previewEl = document.getElementById("imagesPreview");
-    const counterEl = document.getElementById("imgCounter");
-    counterEl.textContent = `${compressedImages.length} / ${MAX_IMAGES}`;
-
-    previewEl.innerHTML = compressedImages.map((img, idx) => `
-      <div class="img-thumb">
-        <img src="${escapeHtml(img.dataUrl)}" alt="img-${idx + 1}">
-        <button type="button" class="img-remove" onclick="removeImage(${idx})" title="حذف">×</button>
-        <div class="img-badge">${img.kbSize}KB</div>
-      </div>
-    `).join("");
+  #nabta-sb-close:hover {
+    background: rgba(255, 255, 255, 0.14);
   }
-
-  async function handlePublish(event) {
-    event.preventDefault();
-    const submitBtn = document.getElementById("publishSubmitBtn");
-    submitBtn.disabled = true;
-    submitBtn.textContent = "...";
-
-    const storeName = (document.getElementById("sellerDisplayName")?.value || "").trim();
-    const rawHandleInput = (document.getElementById("sellerHandleInput")?.value || "").trim();
-    const handle = normalizeHandle(rawHandleInput) || getCurrentUserHandle();
-
-    if (handle && !getCurrentUserHandle()) {
-      setCurrentUserHandle(handle);
-    }
-
-    let cat = document.getElementById("prodCategory").value;
-    if (cat === "auctions") {
-      showAuctionsSoonNotice();
-      cat = "plants";
-    }
-    const chip = document.getElementById("prodSubchip").value;
-    const name = document.getElementById("prodName").value.trim();
-    const qtyVal = document.getElementById("prodQty").value.trim();
-    const unitVal = document.getElementById("prodUnit").value;
-    const qtyLabel = `${qtyVal} ${unitVal}`;
-    const location = document.getElementById("prodLocation").value.trim();
-    const desc = document.getElementById("prodDesc").value.trim();
-
-    const priceNum = parseFloat(document.getElementById("prodPrice").value || "0") || 0;
-    const priceText = `${priceNum} π`;
-
-    if (storeName) {
-      merchantProfile.storeName = storeName;
-    }
-    if (location) {
-      merchantProfile.city = location;
-    }
-    if (handle) {
-      try {
-        localStorage.setItem(`nabta_merchant_profile_${handle}`, JSON.stringify(merchantProfile));
-      } catch (_) {}
-      renderMerchantProfile();
-    }
-
-    const payload = {
-      name,
-      category: cat,
-      chip,
-      price_num: priceNum,
-      price_text: priceText,
-      qty_label: qtyLabel,
-      location,
-      delivery_area: location,
-      description: desc,
-      photo_url: compressedImages[0]?.dataUrl || "",
-      images: compressedImages,
-      seller_username: handle || null,
-      approval_status: "pending_approval",
-      is_active: false
-    };
-
-    try {
-      const res = await fetch("/api/products", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Failed to publish product");
-      }
-
-      const createdId = data.product?.id ? String(data.product.id) : null;
-      await triggerNotification({
-        recipientUsername: ADMIN_HANDLE,
-        actorUsername: handle || "seller",
-        notifType: "product_review",
-        title: `📝 ${name}`,
-        body: `@${handle || "seller"} (${priceText})`,
-        targetTab: "products",
-        referenceId: createdId
-      });
-
-      document.getElementById("productForm").reset();
-      compressedImages = [];
-      renderImagesPreview();
-      closeModalById("addProductModal");
-      await loadProductsFromApi();
-      alert(`${name}`);
-    } catch (err) {
-      alert(err?.message || "Error");
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = t("publishBtn");
-    }
+  .nabta-sb-lang-box {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.02);
   }
-
-  function navigateTo(pageKey) {
-    if (pageKey === "auctions") {
-      showAuctionsSoonNotice();
-      return;
-    }
-    activePage = pageKey;
-    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    const targetPage = document.getElementById(`page-${pageKey}`);
-    if (targetPage) targetPage.classList.add("active");
-
-    document.getElementById("backBtn").style.display = pageKey === "home" ? "none" : "inline-block";
-
-    document.querySelectorAll(".bottom-nav .nav-item").forEach(n => n.classList.remove("active"));
-    if (pageKey === "home") {
-      document.getElementById("nav-home")?.classList.add("active");
-    } else if (pageKey === "community") {
-      document.getElementById("nav-community")?.classList.add("active");
-    }
-
-    if (pageKey !== "home" && pageKey !== "merchant" && pageKey !== "auctions") {
-      initSubpage(pageKey);
-    }
-
-    if (pageKey === "merchant") {
-      loadMerchantProfileFromStorage();
-      syncMerchantGateVisibility();
-      refreshMerchantDashboardData();
-    }
-
-    window.scrollTo({ top: 0, behavior: "smooth" });
+  .nabta-sb-lang-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #cbd5e1;
+    margin-bottom: 6px;
   }
+  .nabta-sb-nav {
+    flex: 1;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    overflow-y: auto;
+  }
+  .nabta-sb-link {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    color: #e2e8f0;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 500;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+  .nabta-sb-link:hover {
+    background: rgba(74, 222, 128, 0.14);
+    color: #4ade80;
+  }
+  .nabta-sb-footer {
+    padding: 14px 16px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 12px;
+    color: #94a3b8;
+    text-align: center;
+  }
+</style>
 
-  (function initNabtaSidebar() {
-    if (document.getElementById("nabta-sidebar-backdrop")) return;
+<div id="nabta-sidebar-backdrop" aria-hidden="true"></div>
+<aside id="nabta-sidebar-drawer" aria-label="القائمة الجانبية" aria-hidden="true">
+  <div class="nabta-sb-header">
+    <span class="nabta-sb-brand">Nabta Afro</span>
+    <button id="nabta-sb-close" type="button" aria-label="إغلاق القائمة">&times;</button>
+  </div>
+  <div class="nabta-sb-lang-box">
+    <label class="nabta-sb-lang-label" id="nabta-sb-lang-label" for="langSelect">🌐 اللغة / Language / 语言</label>
+    <select id="langSelect" class="lang-select" aria-label="Language selector" onchange="setLanguage(this.value)">
+      <option value="ar">العربية</option>
+      <option value="en">English</option>
+      <option value="zh">中文</option>
+    </select>
+  </div>
+  <nav class="nabta-sb-nav">
+    <a href="#home" class="nabta-sb-link" data-nav="home"><span>🏠</span><span>الرئيسية</span></a>
+    <a href="#forum" class="nabta-sb-link" data-nav="forum"><span>🏛️</span><span id="drawerNavForum">المنتدى الزراعي</span></a>
+    <a href="#merchant" class="nabta-sb-link" data-nav="merchant"><span>🏪</span><span>لوحة التاجر</span></a>
+    <a href="/admin.html" class="nabta-sb-link" id="nabta-sb-admin-link" style="display:none;"><span>🛡️</span><span>لوحة الإدارة</span></a>
+  </nav>
+  <div class="nabta-sb-footer">Nabta Afro &copy; Mainnet</div>
+</aside>
 
-    const style = document.createElement("style");
-    style.textContent = `
-      #nabta-sidebar-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.55);
-        z-index: 9998;
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity 0.25s ease, visibility 0.25s ease;
-      }
-      #nabta-sidebar-backdrop.open {
-        opacity: 1;
-        visibility: visible;
-      }
-      #nabta-sidebar-drawer {
-        position: fixed;
-        top: 0;
-        inset-inline-start: 0;
-        width: 280px;
-        max-width: 84vw;
-        height: 100vh;
-        background: #0f172a;
-        color: #f8fafc;
-        z-index: 9999;
-        transform: translateX(100%);
-        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-        display: flex;
-        flex-direction: column;
-        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
-      }
-      html[dir="ltr"] #nabta-sidebar-drawer {
-        transform: translateX(-100%);
-      }
-      #nabta-sidebar-drawer.open {
-        transform: translateX(0);
-      }
-      .nabta-sb-header {
-        padding: 18px 16px;
-        background: linear-gradient(135deg, #14532d, #166534);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      }
-      .nabta-sb-brand {
-        font-weight: 800;
-        font-size: 16px;
-        letter-spacing: 0.3px;
-        color: #ffffff;
-        direction: ltr;
-        unicode-bidi: isolate;
-      }
-      #nabta-sb-close {
-        background: rgba(255, 255, 255, 0.15);
-        border: none;
-        color: #ffffff;
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        font-size: 18px;
-        cursor: pointer;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .nabta-sb-lang-box {
-        padding: 10px 14px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        background: rgba(255, 255, 255, 0.03);
-      }
-      .nabta-sb-lang-label {
-        font-size: 11px;
-        color: #94a3b8;
-        margin-bottom: 6px;
-        font-weight: 700;
-      }
-      .nabta-sb-nav {
-        flex: 1;
-        overflow-y: auto;
-        padding: 12px 10px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-      }
-      .nabta-sb-link {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 11px 12px;
-        border-radius: 10px;
-        color: #e2e8f0;
-        text-decoration: none;
-        font-size: 14px;
-        font-weight: 600;
-        background: transparent;
-        border: none;
-        width: 100%;
-        text-align: start;
-        cursor: pointer;
-        transition: background 0.2s ease, color 0.2s ease;
-      }
-      .nabta-sb-link:hover {
-        background: rgba(34, 197, 94, 0.16);
-        color: #4ade80;
-      }
-      .nabta-sb-footer {
-        padding: 12px 16px;
-        font-size: 12px;
-        color: #94a3b8;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
-        text-align: center;
-      }
-    `;
-    document.head.appendChild(style);
+<script>
+  (function () {
+    const trigger = document.getElementById("nabta-menu-trigger");
+    const drawer = document.getElementById("nabta-sidebar-drawer");
+    const backdrop = document.getElementById("nabta-sidebar-backdrop");
+    const closeBtn = document.getElementById("nabta-sb-close");
 
-    const backdrop = document.createElement("div");
-    backdrop.id = "nabta-sidebar-backdrop";
+    if (!trigger || !drawer || !backdrop || !closeBtn) return;
 
-    const drawer = document.createElement("aside");
-    drawer.id = "nabta-sidebar-drawer";
-    drawer.setAttribute("aria-label", "القائمة الجانبية");
-
-    const currentOrdersCount = document.getElementById("ordersCount")?.textContent || "0";
-
-    drawer.innerHTML = `
-      <div class="nabta-sb-header">
-        <span class="nabta-sb-brand">Nabta Afro</span>
-        <button id="nabta-sb-close" type="button" aria-label="إغلاق القائمة">✕</button>
-      </div>
-      <div class="nabta-sb-lang-box">
-        <div class="nabta-sb-lang-label" id="nabta-sb-lang-label">${escapeHtml(t("langDrawerLabel"))}</div>
-        <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
-          <option value="ar">العربية (AR)</option>
-          <option value="en">English (EN)</option>
-          <option value="zh">中文 (ZH)</option>
-        </select>
-      </div>
-      <nav class="nabta-sb-nav">
-        <button type="button" class="nabta-sb-link" id="nabta-sb-home-link">🏠 <span id="drawerNavHome">${escapeHtml(t("nav_home"))}</span></button>
-        <button type="button" class="nabta-sb-link" id="nabta-sb-merchant-link">🏪 <span id="drawerNavMerchant">${escapeHtml(t("merchantTitle"))}</span></button>
-        <button type="button" class="nabta-sb-link" id="nabta-sb-orders-link">🧾 <span id="drawerNavOrders">${escapeHtml(t("nav_orders"))} (${escapeHtml(currentOrdersCount)})</span></button>
-        <button type="button" class="nabta-sb-link" id="nabta-sb-chat-link">💬 <span id="drawerNavChat">${escapeHtml(t("nav_chat"))}</span></button>
-        <a class="nabta-sb-link" id="nabta-sb-admin-link" href="/admin.html" style="display:none;">🛡️ الإدارة / Admin</a>
-      </nav>
-      <div class="nabta-sb-footer">Nabta Afro • Mainnet</div>
-    `;
-
-    document.body.appendChild(backdrop);
-    document.body.appendChild(drawer);
-
-    const openDrawer = () => {
+    function openDrawer() {
       syncAdminVisibility();
-      backdrop.classList.add("open");
       drawer.classList.add("open");
-    };
+      backdrop.classList.add("open");
+      drawer.setAttribute("aria-hidden", "false");
+      backdrop.setAttribute("aria-hidden", "false");
+    }
 
-    const closeDrawer = () => {
-      backdrop.classList.remove("open");
+    function closeDrawer() {
       drawer.classList.remove("open");
-    };
+      backdrop.classList.remove("open");
+      drawer.setAttribute("aria-hidden", "true");
+      backdrop.setAttribute("aria-hidden", "true");
+    }
 
-    document.addEventListener("click", (e) => {
-      if (e.target.closest("#nabta-menu-trigger")) {
-        e.preventDefault();
+    trigger.addEventListener("click", function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (drawer.classList.contains("open")) {
+        closeDrawer();
+      } else {
         openDrawer();
       }
     });
 
-    drawer.querySelector("#nabta-sb-close").addEventListener("click", closeDrawer);
+    closeBtn.addEventListener("click", closeDrawer);
     backdrop.addEventListener("click", closeDrawer);
 
-    drawer.querySelector("#nabta-sb-home-link").addEventListener("click", () => {
-      closeDrawer();
-      navigateTo("home");
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && drawer.classList.contains("open")) {
+        closeDrawer();
+      }
     });
 
-    drawer.querySelector("#nabta-sb-merchant-link").addEventListener("click", () => {
-      closeDrawer();
-      navigateTo("merchant");
-    });
-
-    drawer.querySelector("#nabta-sb-orders-link").addEventListener("click", () => {
-      closeDrawer();
-      openOrdersModal();
-    });
-
-    drawer.querySelector("#nabta-sb-chat-link").addEventListener("click", () => {
-      closeDrawer();
-      openInboxModal();
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeDrawer();
+    drawer.querySelectorAll(".nabta-sb-link[data-nav]").forEach(function (link) {
+      link.addEventListener("click", function (e) {
+        const targetPage = link.getAttribute("data-nav");
+        if (targetPage && typeof window.navigateTo === "function") {
+          e.preventDefault();
+          window.navigateTo(targetPage);
+          closeDrawer();
+        }
+      });
     });
   })();
-
-  applyLanguageUI();
-  loadCartFromStorage();
-  loadMerchantProfileFromStorage();
-  syncAdminVisibility();
-  handleCategoryModeChange();
-  generateOrderQr();
-  renderMerchantKpis();
-  render30DaysSalesChart();
-  renderMerchantProductsList();
-  applyFilters();
-  loadProductsFromApi();
-  loadOrdersFromApi();
-  loadMerchantOrdersAndSummary();
-  loadUserNotifications();
 </script>
-
 </body>
-</html>
+  </html>
