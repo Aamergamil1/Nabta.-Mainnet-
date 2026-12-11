@@ -133,7 +133,6 @@
       color: #fff;
     }
 
-    /* لون السلة بنفسجي أغمق من الشريط + أيقونة فقط */
     .cart-header-btn {
       background: var(--primary-dark);
       color: #FFFFFF;
@@ -175,7 +174,6 @@
       outline: none;
     }
 
-    /* لون ربط المحفظة بنفسجي أغمق من الشريط */
     .pi-connect-btn {
       background: var(--primary-dark);
       color: #FFFFFF;
@@ -186,6 +184,29 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .top-publish-circle-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background-color: var(--secondary);
+      color: #ffffff;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .top-publish-circle-btn:hover {
+      background-color: var(--secondary-dark);
+      transform: scale(1.05);
     }
 
     #nabta-menu-trigger {
@@ -220,40 +241,100 @@
       display: block;
     }
 
-    .publish-cta-banner {
-      margin: 12px 16px 4px;
-      background: linear-gradient(135deg, #14532d, #1e8449);
+    /* سلايدر إعلاني بديل بانر انشر منتجك */
+    .nabta-ad-slider {
+      margin: 10px 16px 8px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, #1b7a43, #145a32);
       color: #ffffff;
-      border-radius: 16px;
-      padding: 12px 14px;
+      padding: 13px 14px 10px;
+      box-shadow: 0 4px 12px rgba(20, 90, 50, 0.22);
+      position: relative;
+    }
+
+    .nabta-ad-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+    }
+
+    .nabta-ad-track::-webkit-scrollbar {
+      display: none;
+    }
+
+    .nabta-ad-slide {
+      min-width: 100%;
+      scroll-snap-align: start;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      box-shadow: 0 4px 12px rgba(30, 132, 73, 0.22);
+      gap: 12px;
     }
 
-    .publish-cta-title {
-      font-size: 13px;
+    .nabta-ad-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .nabta-ad-tag {
+      display: inline-block;
+      font-size: 10px;
       font-weight: 800;
-      margin-bottom: 2px;
+      background: rgba(255, 255, 255, 0.18);
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-bottom: 4px;
     }
 
-    .publish-cta-sub {
-      font-size: 10.5px;
+    .nabta-ad-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+
+    .nabta-ad-desc {
+      font-size: 11px;
       opacity: 0.92;
+      margin-top: 3px;
+      line-height: 1.3;
     }
 
-    .publish-cta-btn {
+    .nabta-ad-btn {
       background: #ffffff;
-      color: #14532d;
+      color: #145a32;
       border: none;
-      border-radius: 11px;
+      border-radius: 12px;
       padding: 8px 12px;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .nabta-ad-dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .nabta-ad-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      border: none;
+      background: rgba(255, 255, 255, 0.45);
+      padding: 0;
+      cursor: pointer;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+
+    .nabta-ad-dot.active {
+      width: 16px;
+      background: #ffffff;
     }
 
     .search-wrapper {
@@ -573,7 +654,6 @@
       cursor: pointer;
     }
 
-    /* زر السلة في كروت المنتج: أيقونة فقط بدون كلمة سلة */
     .btn-cart-add {
       background-color: #eafaf1;
       color: var(--secondary-dark);
@@ -1338,7 +1418,7 @@
       background: #eafaf1;
     }
 
-    /* الشريط السفلي: زر رفع المنتج الدائري في الوسط + أيقونة الرسائل بجوار لوحة التاجر */
+    /* الشريط السفلي: السوق | طلباتي | زر رفع المنتج الدائري في الوسط | المجتمع */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -1357,13 +1437,13 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      font-size: 10px;
+      font-size: 10.5px;
       font-weight: 700;
       color: var(--text-muted);
       cursor: pointer;
       background: none;
       border: none;
-      padding: 2px 4px;
+      padding: 2px 6px;
       white-space: nowrap;
     }
 
@@ -1393,34 +1473,13 @@
       transform: translateY(-6px);
       flex-shrink: 0;
     }
-
-    .merchant-nav-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-    }
-
-    .nav-chat-icon-btn {
-      background: #f4ecf7;
-      color: var(--primary);
-      border: 1px solid #dec9eb;
-      border-radius: 50%;
-      width: 26px;
-      height: 26px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 12.5px;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
   </style>
 </head>
 <body>
 
 <div class="app-container">
   <header class="top-header">
-    <!-- يمين اسم التطبيق: ربط المحفظة (بنفسجي داكن) + زر الثلاثة خطوط -->
+    <!-- يمين الشريط: ربط المحفظة + زر الثلاثة خطوط -->
     <div class="header-side-right">
       <button type="button" class="pi-connect-btn" id="piConnectBtn" onclick="connectPiMainnet()">ربط محفظة Pi</button>
       <button id="nabta-menu-trigger" type="button" aria-label="القائمة الجانبية">
@@ -1430,14 +1489,24 @@
       </button>
     </div>
 
-    <!-- وسط الشريط العلوي: اسم التطبيق بالإنجليزية فقط -->
+    <!-- وسط الشريط: اسم التطبيق -->
     <div class="header-center-brand">
       <button class="back-btn" id="backBtn" onclick="navigateTo('home')">← عودة</button>
       <div class="logo" onclick="navigateTo('home')">Nabta Afro</div>
     </div>
 
-    <!-- شمال اسم التطبيق: الإشعارات + السلة (بنفسجي داكن وأيقونة فقط) -->
+    <!-- شمال الشريط: زر انشر منتجك الدائري + الإشعارات + السلة -->
     <div class="header-side-left">
+      <button
+        type="button"
+        class="top-publish-circle-btn"
+        id="topPublishCircleBtn"
+        title="انشر منتجك"
+        aria-label="انشر منتجك"
+        onclick="startSellerPublishFlow()"
+      >
+        +
+      </button>
       <button class="notif-header-btn" id="userNotifBellBtn" type="button" onclick="openUserNotificationsModal()" title="الإشعارات">
         <span>🔔</span>
         <span class="notif-badge-pill zero" id="userNotifCount">0</span>
@@ -1451,12 +1520,42 @@
 
   <!-- ==================== الصفحة الرئيسية ==================== -->
   <main id="page-home" class="page active">
-    <div class="publish-cta-banner">
-      <div>
-        <div class="publish-cta-title" id="publishBannerTitle">🌱 انشر منتجك أو كن تاجراً على Mainnet</div>
-        <div class="publish-cta-sub" id="publishBannerSub">مراجعة المنتجات من الإدارة قبل النشر العام • عمولة المنصة 5%</div>
+    <!-- سلايدر إعلاني مكان بانر انشر منتجك -->
+    <div class="nabta-ad-slider" id="nabtaAdSlider">
+      <div class="nabta-ad-track" id="nabtaAdTrack">
+        <div class="nabta-ad-slide">
+          <div class="nabta-ad-content">
+            <span class="nabta-ad-tag">🌿 انشر منتجك أو كن تاجراً على Mainnet</span>
+            <div class="nabta-ad-title">مراجعة المنتجات من الإدارة قبل النشر العام</div>
+            <div class="nabta-ad-desc">عمولة المنصة 5% • ضمان Escrow آمن للتجار والمشترين</div>
+          </div>
+          <button type="button" class="nabta-ad-btn" id="publishBannerBtn" onclick="startSellerPublishFlow()">انشر منتجك</button>
+        </div>
+
+        <div class="nabta-ad-slide">
+          <div class="nabta-ad-content">
+            <span class="nabta-ad-tag">📣 إعلان مميز</span>
+            <div class="nabta-ad-title">مواشٍ ومحاصيل زراعية مباشرة من المصدر</div>
+            <div class="nabta-ad-desc">تصفح أحدث المنتجات المعتمدة والأسعار على شبكة Mainnet</div>
+          </div>
+          <button type="button" class="nabta-ad-btn" onclick="scrollToMarketProducts()">تصفح السوق</button>
+        </div>
+
+        <div class="nabta-ad-slide">
+          <div class="nabta-ad-content">
+            <span class="nabta-ad-tag">🛠️ خدمات المزارع</span>
+            <div class="nabta-ad-title">نقل، ري، استشارات وتأجير معدات زراعية</div>
+            <div class="nabta-ad-desc">ادخل قسم الخدمات للوصول إلى مقدمي الخدمات الزراعية</div>
+          </div>
+          <button type="button" class="nabta-ad-btn" onclick="navigateTo('services')">الخدمات</button>
+        </div>
       </div>
-      <button type="button" class="publish-cta-btn" id="publishBannerBtn" onclick="startSellerPublishFlow()">انشر منتجك</button>
+
+      <div class="nabta-ad-dots" id="nabtaAdDots">
+        <button type="button" class="nabta-ad-dot active" aria-label="1" onclick="setNabtaAdSlide(0)"></button>
+        <button type="button" class="nabta-ad-dot" aria-label="2" onclick="setNabtaAdSlide(1)"></button>
+        <button type="button" class="nabta-ad-dot" aria-label="3" onclick="setNabtaAdSlide(2)"></button>
+      </div>
     </div>
 
     <div class="search-wrapper">
@@ -1544,7 +1643,7 @@
       </div>
     </div>
 
-    <div class="section-title">
+    <div class="section-title" id="homeProductsSectionHeader">
       <span id="homeProductsTitle">منتجات السوق</span>
       <span id="homeSubpageLink" style="font-size: 11.5px; color: var(--primary); cursor: pointer;" onclick="openSelectedSubpage()">الأقسام الفرعية</span>
     </div>
@@ -1605,7 +1704,10 @@
     <div id="merchantApprovedContent" style="display:none;">
       <div class="subpage-header">
         <h2 class="subpage-title" id="merchantPageTitle">لوحة التاجر 🏪</h2>
-        <button type="button" class="btn-mini-green" onclick="startSellerPublishFlow()">+ <span id="addProdShortBtn">إضافة منتج</span></button>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="btn-mini-outline" onclick="openInboxModal()" title="الرسائل">💬</button>
+          <button type="button" class="btn-mini-green" onclick="startSellerPublishFlow()">+ <span id="addProdShortBtn">إضافة منتج</span></button>
+        </div>
       </div>
 
       <div class="merchant-panel-card">
@@ -1719,7 +1821,7 @@
     </div>
   </section>
 
-  <!-- الشريط السفلي: السوق | طلباتي | زر رفع المنتج الدائري في الوسط | الخدمات | لوحة التاجر + أيقونة الرسائل | المجتمع -->
+  <!-- الشريط السفلي: السوق | طلباتي | زر رفع المنتج الدائري في الوسط | المجتمع -->
   <nav class="bottom-nav">
     <button class="nav-item active" id="nav-home" onclick="navigateTo('home')">
       <span>🏠</span><span id="navLabel-home">السوق</span>
@@ -1729,22 +1831,9 @@
       <span>🧾</span><span id="navLabel-orders">طلباتي (<span id="ordersCount">0</span>)</span>
     </button>
 
-    <button type="button" class="nav-center-upload-btn" id="centerUploadBtn" title="رفع منتج" aria-label="رفع منتج" onclick="startSellerPublishFlow()">
+    <button type="button" class="nav-center-upload-btn" id="centerUploadBtn" title="انشر منتجك" aria-label="انشر منتجك" onclick="startSellerPublishFlow()">
       +
     </button>
-
-    <button class="nav-item" id="nav-services" onclick="navigateTo('services')">
-      <span>🛠️</span><span id="navLabel-services">الخدمات</span>
-    </button>
-
-    <div class="merchant-nav-group">
-      <button class="nav-item" id="nav-merchant" onclick="navigateTo('merchant')">
-        <span>🏪</span><span id="navLabel-merchant">لوحة التاجر</span>
-      </button>
-      <button type="button" class="nav-chat-icon-btn" id="merchantChatIconBtn" title="الرسائل" aria-label="الرسائل" onclick="openInboxModal()">
-        💬
-      </button>
-    </div>
 
     <button class="nav-item" id="nav-community" onclick="navigateTo('community')">
       <span>🤝</span><span id="navLabel-community">المجتمع</span>
@@ -2069,22 +2158,18 @@
 </div>
 
 <script>
-  const PLATFORM_COMMISSION_RATE = 0.05; // عمولة المنصة 5%
+  const PLATFORM_COMMISSION_RATE = 0.05;
   const ADMIN_HANDLE = "aamergamil";
 
   const I18N = {
     ar: {
       pageTitle: "Nabta Afro - سوق زراعي متكامل (Mainnet)",
       back: "← عودة",
-      walletDisconnected: "Mainnet: غير متصل",
       walletBrowserHint: "Mainnet: افتح داخل Pi Browser للربط",
-      walletConnectedPrefix: "Mainnet: @",
       connectWallet: "ربط محفظة Pi",
       connected: "متصل",
       reconnect: "إعادة الربط",
       langDrawerLabel: "🌐 اللغة / Language / 语言",
-      publishBannerTitle: "🌱 انشر منتجك أو كن تاجراً على Mainnet",
-      publishBannerSub: "مراجعة المنتجات من الإدارة قبل النشر العام • عمولة المنصة 5%",
       publishBannerBtn: "انشر منتجك",
       searchPlaceholder: "ابحث عن بذور، مواشي، أسمدة، أو موقع...",
       filterTitle: "تصفية المنتجات",
@@ -2120,8 +2205,6 @@
       sub_community: "المجتمع الزراعي 🤝",
       nav_home: "السوق",
       nav_orders: "طلباتي",
-      nav_services: "الخدمات",
-      nav_merchant: "لوحة التاجر",
       nav_community: "المجتمع",
       buyBtn: "شراء بـ π",
       addToCartBtn: "🛒+",
@@ -2198,7 +2281,6 @@
       myProductsListTitle: "إدارة منتجاتي",
       refreshMyProdsBtn: "تحديث",
       addModalTitle: "إرسال طلب نشر منتج للمراجعة",
-      chooseCategory: "اختر الصنف الرئيسي",
       chooseSubchip: "اختر القسم الفرعي",
       labelProdCategory: "الصنف الرئيسي *",
       labelProdSubchip: "القسم الفرعي *",
@@ -2239,15 +2321,11 @@
     en: {
       pageTitle: "Nabta Afro - Agricultural Marketplace (Mainnet)",
       back: "← Back",
-      walletDisconnected: "Mainnet: Disconnected",
       walletBrowserHint: "Mainnet: Open in Pi Browser to connect",
-      walletConnectedPrefix: "Mainnet: @",
       connectWallet: "Connect Pi",
       connected: "Connected",
       reconnect: "Reconnect",
       langDrawerLabel: "🌐 Language / اللغة / 语言",
-      publishBannerTitle: "🌱 List Your Product or Become a Merchant on Mainnet",
-      publishBannerSub: "Admin review before public listing • 5% platform fee",
       publishBannerBtn: "List Product",
       searchPlaceholder: "Search seeds, livestock, inputs, or location...",
       filterTitle: "Filter Products",
@@ -2283,8 +2361,6 @@
       sub_community: "Farmer Community 🤝",
       nav_home: "Market",
       nav_orders: "Orders",
-      nav_services: "Services",
-      nav_merchant: "Merchant Hub",
       nav_community: "Community",
       buyBtn: "Buy with π",
       addToCartBtn: "🛒+",
@@ -2361,7 +2437,6 @@
       myProductsListTitle: "Manage My Products",
       refreshMyProdsBtn: "Refresh",
       addModalTitle: "Submit Product for Review",
-      chooseCategory: "Choose main category",
       chooseSubchip: "Choose subcategory",
       labelProdCategory: "Main Category *",
       labelProdSubchip: "Subcategory *",
@@ -2402,15 +2477,11 @@
     zh: {
       pageTitle: "Nabta Afro - 农业综合集市 (Mainnet)",
       back: "← 返回",
-      walletDisconnected: "Mainnet：未连接",
       walletBrowserHint: "Mainnet：请在 Pi Browser 中打开以连接",
-      walletConnectedPrefix: "Mainnet：@",
       connectWallet: "连接 Pi",
       connected: "已连接",
       reconnect: "重新连接",
       langDrawerLabel: "🌐 语言 / Language / 语言",
-      publishBannerTitle: "🌱 在 Mainnet 发布商品或成为商家",
-      publishBannerSub: "管理员审核后公开展示 • 平台服务费 5%",
       publishBannerBtn: "发布商品",
       searchPlaceholder: "搜索种子、牲畜、农资或地区...",
       filterTitle: "筛选商品",
@@ -2446,8 +2517,6 @@
       sub_community: "农户社区 🤝",
       nav_home: "集市",
       nav_orders: "订单",
-      nav_services: "服务",
-      nav_merchant: "商家中心",
       nav_community: "社区",
       buyBtn: "使用 π 购买",
       addToCartBtn: "🛒+",
@@ -2524,7 +2593,6 @@
       myProductsListTitle: "管理我的商品",
       refreshMyProdsBtn: "刷新",
       addModalTitle: "提交商品等待审核",
-      chooseCategory: "选择主分类",
       chooseSubchip: "选择子分类",
       labelProdCategory: "主分类 *",
       labelProdSubchip: "子分类 *",
@@ -2611,9 +2679,6 @@
     setText("backBtn", t("back"));
     setText("nabta-sb-lang-label", t("langDrawerLabel"));
     setText("piConnectBtn", piAuthenticatedUser ? t("connected") : t("connectWallet"));
-
-    setText("publishBannerTitle", t("publishBannerTitle"));
-    setText("publishBannerSub", t("publishBannerSub"));
     setText("publishBannerBtn", t("publishBannerBtn"));
 
     setPlaceholder("searchInput", t("searchPlaceholder"));
@@ -2651,8 +2716,6 @@
       const currentOrdersCount = document.getElementById("ordersCount")?.textContent || "0";
       navOrdersLabel.innerHTML = `${escapeHtml(t("nav_orders"))} (<span id="ordersCount">${escapeHtml(currentOrdersCount)}</span>)`;
     }
-    setText("navLabel-services", t("nav_services"));
-    setText("navLabel-merchant", t("nav_merchant"));
     setText("navLabel-community", t("nav_community"));
 
     setText("cartModalTitle", t("cartModalTitle"));
@@ -2759,6 +2822,44 @@
     }
   }
 
+  function scrollToMarketProducts() {
+    const target = document.getElementById("homeProductsSectionHeader") || document.getElementById("homeProductsGrid");
+    if (target) {
+      target.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }
+
+  (function initAdSlider() {
+    const track = document.getElementById("nabtaAdTrack");
+    const dots = Array.from(document.querySelectorAll("#nabtaAdDots .nabta-ad-dot"));
+    if (!track || dots.length === 0) return;
+
+    let adIndex = 0;
+
+    window.setNabtaAdSlide = function (idx) {
+      adIndex = ((idx % dots.length) + dots.length) % dots.length;
+      track.scrollTo({
+        left: track.clientWidth * adIndex,
+        behavior: "smooth"
+      });
+      dots.forEach((d, i) => d.classList.toggle("active", i === adIndex));
+    };
+
+    track.addEventListener("scroll", () => {
+      if (!track.clientWidth) return;
+      const newIdx = Math.round(track.scrollLeft / track.clientWidth);
+      if (newIdx !== adIndex && newIdx >= 0 && newIdx < dots.length) {
+        adIndex = newIdx;
+        dots.forEach((d, i) => d.classList.toggle("active", i === adIndex));
+      }
+    });
+
+    setInterval(() => {
+      if (!track.clientWidth) return;
+      window.setNabtaAdSlide(adIndex + 1);
+    }, 5000);
+  })();
+
   function normalizeHandle(val) {
     return String(val ?? "").trim().replace(/^@+/, "").toLowerCase();
   }
@@ -2842,7 +2943,6 @@
   let piAuthenticatedUser = null;
   let piHasPaymentsScope = false;
 
-  /* ================= سلة المشتريات (Cart) ================= */
   function getCartStorageKey() {
     const handle = getCurrentUserHandle();
     return handle ? `nabta_cart_${handle}` : "nabta_cart_guest";
@@ -3835,7 +3935,6 @@
     }
   }
 
-  /* ================= إدارة طلبات المشتري المطوّرة ================= */
   function classifyBuyerOrderBucket(status) {
     const s = String(status || "pending_escrow").toLowerCase();
     if (s === "disputed") return "disputed";
@@ -4073,7 +4172,6 @@
     await Promise.all([loadProductsFromApi(), loadMerchantOrdersAndSummary()]);
   }
 
-  /* ================= نظام الإشعارات والترحيب الدائم متعدد اللغات ================= */
   async function triggerNotification({
     recipientUsername,
     actorUsername = "",
@@ -4545,7 +4643,7 @@
     const peer = normalizeHandle(peerHandle);
 
     if (!me) {
-      alert(t("walletDisconnected"));
+      alert(t("connectWallet"));
       return;
     }
     if (!peer || me === peer) return;
@@ -4668,7 +4766,7 @@
   async function openInboxModal() {
     const me = getCurrentUserHandle();
     if (!me) {
-      alert(t("walletDisconnected"));
+      alert(t("connectWallet"));
       return;
     }
 
@@ -5062,7 +5160,7 @@
     const activeUser = normalizeHandle(piAuthenticatedUser) || enteredHandle;
 
     if (!activeUser) {
-      alert(t("walletDisconnected"));
+      alert(t("connectWallet"));
       return;
     }
 
@@ -5212,7 +5310,7 @@
   }
 </script>
 
-<!-- القائمة الجانبية المدمجة لنبتة أفرو (وتضم اختيار اللغة) -->
+<!-- القائمة الجانبية المدمجة لنبتة أفرو (وتضم لوحة التاجر واختيار اللغة) -->
 <script>
 (function () {
   if (window.__NABTA_SIDEBAR_LOADED__) return;
@@ -5354,9 +5452,12 @@
     </div>
 
     <nav class="nabta-sb-nav">
-      <a class="nabta-sb-link" href="./index.html">
+      <button class="nabta-sb-link" id="nabta-sb-home-btn" type="button">
         <span>🏠 الرئيسية والمتجر</span>
-      </a>
+      </button>
+      <button class="nabta-sb-link" id="nabta-sb-merchant-btn" type="button">
+        <span>🏪 لوحة التاجر</span>
+      </button>
       <button class="nabta-sb-link publish-link" id="nabta-sb-publish-btn" type="button">
         <span>🌱 انشر منتجك / كن تاجراً</span>
       </button>
@@ -5392,6 +5493,21 @@
 
   backdrop.addEventListener("click", closeDrawer);
   drawer.querySelector("#nabta-sb-close").addEventListener("click", closeDrawer);
+
+  drawer.querySelector("#nabta-sb-home-btn").addEventListener("click", () => {
+    closeDrawer();
+    if (typeof window.navigateTo === "function") {
+      window.navigateTo("home");
+    }
+  });
+
+  drawer.querySelector("#nabta-sb-merchant-btn").addEventListener("click", () => {
+    closeDrawer();
+    if (typeof window.navigateTo === "function") {
+      window.navigateTo("merchant");
+    }
+  });
+
   drawer.querySelector("#nabta-sb-publish-btn").addEventListener("click", () => {
     closeDrawer();
     if (typeof window.startSellerPublishFlow === "function") {
