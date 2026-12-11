@@ -681,6 +681,103 @@
       margin-top: 2px;
     }
 
+    /* تحسينات قسم المجتمع */
+    .community-toolbar-card {
+      background: #ffffff;
+      margin: 4px 16px 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .community-post-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 12px;
+      border: 1px solid #e6e8ec;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .community-post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .community-tag-pill {
+      background: #f4ecf7;
+      color: var(--primary);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 800;
+    }
+
+    .community-post-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-main);
+      line-height: 1.4;
+    }
+
+    .community-post-excerpt {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .community-post-stats {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 700;
+      padding-top: 4px;
+      border-top: 1px solid #f0f2f5;
+    }
+
+    .community-like-btn {
+      background: #fdf2e9;
+      color: #b9770e;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .community-like-btn.liked {
+      background: #eafaf1;
+      color: var(--secondary-dark);
+    }
+
+    .community-comment-item {
+      background: #f8f9fa;
+      border: 1px solid #e6e8ec;
+      border-radius: 11px;
+      padding: 8px 10px;
+      margin-bottom: 7px;
+      font-size: 12px;
+    }
+
     .merchant-locked-card {
       background: var(--card-bg);
       margin: 18px 16px;
@@ -1880,6 +1977,55 @@
       <span>🤝</span><span id="navLabel-community">المجتمع</span>
     </button>
   </nav>
+</div>
+
+<!-- نافذة إنشاء منشور جديد في المجتمع -->
+<div class="modal-backdrop" id="communityPostModal" onclick="closeModalById('communityPostModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size:15.5px;font-weight:800;color:var(--primary);">✍️ نشر موضوع في المجتمع</h3>
+      <button type="button" class="modal-close" onclick="closeModalById('communityPostModal')">✕</button>
+    </div>
+    <form onsubmit="submitCommunityPost(event)">
+      <div class="form-group">
+        <label class="form-label" for="commPostChip">القسم المجتمعي *</label>
+        <select id="commPostChip" class="form-control" required>
+          <option value="مناقشات المزارعين">مناقشات المزارعين</option>
+          <option value="تجارب وقصص نجاح">تجارب وقصص نجاح</option>
+          <option value="أسعار السوق اليوم">أسعار السوق اليوم</option>
+          <option value="التعاونيات والمبادرات">التعاونيات والمبادرات</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="commPostTitle">عنوان الموضوع *</label>
+        <input type="text" id="commPostTitle" class="form-control" placeholder="مثال: أسعار الأعلاف والسمسم اليوم" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="commPostBody">تفاصيل المشاركة *</label>
+        <textarea id="commPostBody" class="form-control" placeholder="اكتب سؤالك أو تجربتك ليستفيد منها الأعضاء..." required></textarea>
+      </div>
+      <button type="submit" class="btn-submit">نشر في المجتمع</button>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة قراءة المنشور والتعليقات -->
+<div class="modal-backdrop" id="communityThreadModal" onclick="closeModalById('communityThreadModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="commThreadTitle" style="font-size:15.5px;font-weight:800;color:var(--primary);"></h3>
+      <button type="button" class="modal-close" onclick="closeModalById('communityThreadModal')">✕</button>
+    </div>
+    <div id="commThreadMeta" style="font-size:11px;color:var(--text-muted);margin-bottom:8px;"></div>
+    <div id="commThreadBody" style="background:#f8f9fa;border-radius:12px;padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:10px;"></div>
+    <div id="commThreadAuthorAction" style="margin-bottom:12px;"></div>
+    <div style="font-size:12.5px;font-weight:800;color:var(--text-main);margin-bottom:6px;">💬 التعليقات والمشاركات (<span id="commThreadCommentsCount">0</span>)</div>
+    <div id="commThreadCommentsList" style="max-height:180px;overflow-y:auto;margin-bottom:10px;"></div>
+    <form onsubmit="submitCommunityComment(event)" style="display:flex;gap:6px;">
+      <input type="text" id="commCommentInput" class="form-control" placeholder="أضف تعليقك أو ردك..." required style="flex:1;">
+      <button type="submit" class="btn-mini-green">إرسال</button>
+    </form>
+  </div>
 </div>
 
 <div class="modal-backdrop" id="cartModal" onclick="closeModalById('cartModal', event)">
@@ -5003,7 +5149,244 @@
     renderSubpageItems(pageKey, chipName);
   }
 
+  // ===== منطق قسم المجتمع التفاعلي =====
+  const COMMUNITY_STORAGE_KEY = "nabta_community_posts_v1";
+  let activeThreadPostId = null;
+
+  function loadCommunityStorageMap() {
+    try {
+      const raw = localStorage.getItem(COMMUNITY_STORAGE_KEY);
+      const parsed = raw ? JSON.parse(raw) : {};
+      return parsed && typeof parsed === "object" ? parsed : {};
+    } catch (_) {
+      return {};
+    }
+  }
+
+  function saveCommunityStorageMap(map) {
+    try {
+      localStorage.setItem(COMMUNITY_STORAGE_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
+  function enrichCommunityItems() {
+    const storeMap = loadCommunityStorageMap();
+    const customPosts = Array.isArray(storeMap.customPosts) ? storeMap.customPosts : [];
+    const likesMap = storeMap.likes || {};
+    const commentsMap = storeMap.comments || {};
+    const me = getCurrentUserHandle();
+
+    const baseCommunity = catalogItems.filter(i => i && i.isCommunity);
+    return [...customPosts, ...baseCommunity].map(post => {
+      const pid = String(post.id);
+      const comments = Array.isArray(commentsMap[pid]) ? commentsMap[pid] : [];
+      const baseCount = parseInt(String(post.priceText || "").replace(/\D+/g, ""), 10) || 0;
+      const totalReplies = Math.max(baseCount, comments.length);
+      const likedByMe = Boolean(me && Array.isArray(likesMap[pid]) && likesMap[pid].includes(me));
+      const likesCount = Array.isArray(likesMap[pid]) ? likesMap[pid].length : 0;
+
+      return {
+        ...post,
+        isCommunity: true,
+        category: "community",
+        authorHandle: normalizeHandle(post.sellerUsername || post.authorHandle || ADMIN_HANDLE),
+        likesCount,
+        likedByMe,
+        repliesCount: totalReplies,
+        comments
+      };
+    });
+  }
+
+  function openCommunityPostModal() {
+    const selectEl = document.getElementById("commPostChip");
+    const currentChip = activeChipByPage["community"];
+    if (selectEl && currentChip && Array.from(selectEl.options).some(o => o.value === currentChip)) {
+      selectEl.value = currentChip;
+    }
+    document.getElementById("communityPostModal").classList.add("open");
+  }
+
+  function submitCommunityPost(event) {
+    event.preventDefault();
+    const chip = document.getElementById("commPostChip").value;
+    const title = document.getElementById("commPostTitle").value.trim();
+    const body = document.getElementById("commPostBody").value.trim();
+    if (!title || !body) return;
+
+    const me = getCurrentUserHandle() || "member";
+    const storeMap = loadCommunityStorageMap();
+    const customPosts = Array.isArray(storeMap.customPosts) ? storeMap.customPosts : [];
+
+    const newPost = {
+      id: "COMM-" + Date.now(),
+      name: title,
+      desc: body,
+      category: "community",
+      chip,
+      location: "مجتمع Nabta Afro",
+      icon: "💬",
+      isCommunity: true,
+      approvalStatus: "approved",
+      isActive: true,
+      sellerUsername: me,
+      priceText: "0 مشاركة",
+      createdAt: new Date().toLocaleDateString()
+    };
+
+    storeMap.customPosts = [newPost, ...customPosts];
+    saveCommunityStorageMap(storeMap);
+
+    activeChipByPage["community"] = chip;
+    document.getElementById("commPostTitle").value = "";
+    document.getElementById("commPostBody").value = "";
+    closeModalById("communityPostModal");
+    initSubpage("community");
+  }
+
+  function toggleCommunityLike(postId) {
+    const me = getCurrentUserHandle();
+    if (!me) {
+      alert(t("connectWallet"));
+      return;
+    }
+    const storeMap = loadCommunityStorageMap();
+    storeMap.likes = storeMap.likes || {};
+    const pid = String(postId);
+    const list = Array.isArray(storeMap.likes[pid]) ? storeMap.likes[pid] : [];
+    if (list.includes(me)) {
+      storeMap.likes[pid] = list.filter(u => u !== me);
+    } else {
+      storeMap.likes[pid] = [...list, me];
+    }
+    saveCommunityStorageMap(storeMap);
+    initSubpage("community");
+  }
+
+  function openCommunityThreadModal(postId) {
+    const posts = enrichCommunityItems();
+    const post = posts.find(p => String(p.id) === String(postId));
+    if (!post) return;
+
+    activeThreadPostId = String(post.id);
+    document.getElementById("commThreadTitle").textContent = post.name;
+    document.getElementById("commThreadMeta").textContent = `@${post.authorHandle || ADMIN_HANDLE} • ${post.chip || ""}`;
+    document.getElementById("commThreadBody").textContent = post.desc || "";
+
+    const me = getCurrentUserHandle();
+    const authorBox = document.getElementById("commThreadAuthorAction");
+    if (authorBox) {
+      authorBox.innerHTML = (post.authorHandle && post.authorHandle !== me)
+        ? `<button type="button" class="btn-mini-outline" onclick="closeModalById('communityThreadModal'); openChatModal({ peerHandle: '${escapeHtml(post.authorHandle)}', productName: '${escapeHtml(post.name)}' });">💬 مراسلة @${escapeHtml(post.authorHandle)}</button>`
+        : "";
+    }
+
+    renderCommunityThreadComments(post);
+    document.getElementById("communityThreadModal").classList.add("open");
+  }
+
+  function renderCommunityThreadComments(post) {
+    const listEl = document.getElementById("commThreadCommentsList");
+    const countEl = document.getElementById("commThreadCommentsCount");
+    const comments = Array.isArray(post.comments) ? post.comments : [];
+    if (countEl) countEl.textContent = String(comments.length);
+    if (!listEl) return;
+
+    if (!comments.length) {
+      listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:10px;">لا توجد تعليقات بعد. كن أول من يشارك برأيه.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = comments.map(c => `
+      <div class="community-comment-item">
+        <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--primary);font-weight:800;margin-bottom:3px;">
+          <span>@${escapeHtml(c.author || "member")}</span>
+          <span style="color:var(--text-muted);">${escapeHtml(c.time || "")}</span>
+        </div>
+        <div style="color:var(--text-main);line-height:1.45;">${escapeHtml(c.text || "")}</div>
+      </div>
+    `).join("");
+  }
+
+  function submitCommunityComment(event) {
+    event.preventDefault();
+    if (!activeThreadPostId) return;
+    const input = document.getElementById("commCommentInput");
+    const text = (input?.value || "").trim();
+    if (!text) return;
+
+    const me = getCurrentUserHandle() || "member";
+    const storeMap = loadCommunityStorageMap();
+    storeMap.comments = storeMap.comments || {};
+    const existing = Array.isArray(storeMap.comments[activeThreadPostId]) ? storeMap.comments[activeThreadPostId] : [];
+    existing.push({
+      author: me,
+      text,
+      time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    });
+    storeMap.comments[activeThreadPostId] = existing;
+    saveCommunityStorageMap(storeMap);
+
+    input.value = "";
+    initSubpage("community");
+    const updatedPost = enrichCommunityItems().find(p => String(p.id) === String(activeThreadPostId));
+    if (updatedPost) renderCommunityThreadComments(updatedPost);
+  }
+
   function renderSubpageItems(pageKey, chipName) {
+    if (pageKey === "community") {
+      const sectionEl = document.getElementById("page-community");
+      if (sectionEl && !document.getElementById("communityToolbarCard")) {
+        const chipsBar = document.getElementById("chips-community");
+        const bar = document.createElement("div");
+        bar.id = "communityToolbarCard";
+        bar.className = "community-toolbar-card";
+        bar.innerHTML = `
+          <div>
+            <div style="font-size:13px;font-weight:800;color:var(--primary);">مساحة نقاش وتبادل خبرات المزارعين</div>
+            <div style="font-size:11px;color:var(--text-muted);">شارك الأسئلة، الأسعار، والتجارب الزراعية</div>
+          </div>
+          <button type="button" class="btn-mini-green" onclick="openCommunityPostModal()">+ مشاركة جديدة</button>
+        `;
+        if (chipsBar && chipsBar.parentNode) {
+          chipsBar.parentNode.insertBefore(bar, chipsBar.nextSibling);
+        }
+      }
+
+      const grid = document.getElementById("grid-community");
+      if (!grid) return;
+
+      const posts = enrichCommunityItems().filter(p => !chipName || p.chip === chipName);
+      if (!posts.length) {
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">${escapeHtml(t("noSubpageItems"))}</div>`;
+        return;
+      }
+
+      grid.innerHTML = posts.map(post => `
+        <div class="community-post-card">
+          <div class="community-post-header">
+            <span class="community-tag-pill">${escapeHtml(post.chip || "المجتمع")}</span>
+            <span>@${escapeHtml(post.authorHandle || ADMIN_HANDLE)}</span>
+          </div>
+          <div class="community-post-title">${escapeHtml(post.name)}</div>
+          <div class="community-post-excerpt">${escapeHtml(post.desc || "")}</div>
+          <div class="community-post-stats">
+            <span>💬 ${escapeHtml(String(post.repliesCount))} مشاركة</span>
+            <span>👍 ${escapeHtml(String(post.likesCount))}</span>
+          </div>
+          <div class="card-actions">
+            <button type="button" class="community-like-btn ${post.likedByMe ? "liked" : ""}" onclick="toggleCommunityLike('${escapeHtml(String(post.id))}')">
+              ${post.likedByMe ? "✓ أعجبني" : "👍 إعجاب"}
+            </button>
+            <button type="button" class="btn-details" onclick="openCommunityThreadModal('${escapeHtml(String(post.id))}')">
+              قراءة والتعليق
+            </button>
+          </div>
+        </div>
+      `).join("");
+      return;
+    }
+
     const grid = document.getElementById(`grid-${pageKey}`);
     if (!grid) return;
     const items = catalogItems.filter(item => {
@@ -5549,7 +5932,8 @@
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, width, height);
           const dataUrl = canvas.toDataURL("image/jpeg", quality);
-          const kbSize = Math.max(1, Math.round(((dataUrl.length * 3) / 4) / 1024));
+          const base64Length = dataUrl.split(",")[1]?.length || 0;
+          const kbSize = Math.round((base64Length * 0.75) / 1024);
           resolve({ dataUrl, kbSize });
         };
         img.onerror = reject;
@@ -5564,142 +5948,145 @@
     const files = Array.from(event.target.files || []);
     const errorEl = document.getElementById("imgError");
     errorEl.textContent = "";
+
     if (!files.length) return;
 
-    const availableSlots = MAX_IMAGES - compressedImages.length;
-    if (availableSlots <= 0) {
-      errorEl.textContent = `${MAX_IMAGES} / ${MAX_IMAGES}`;
+    const remainingSlots = MAX_IMAGES - compressedImages.length;
+    if (remainingSlots <= 0) {
+      errorEl.textContent = `${MAX_IMAGES}`;
       event.target.value = "";
       return;
     }
 
-    const toProcess = files.slice(0, availableSlots);
-    for (const file of toProcess) {
+    const filesToProcess = files.slice(0, remainingSlots);
+    for (const file of filesToProcess) {
+      if (!file.type.startsWith("image/")) continue;
       try {
-        compressedImages.push(await compressImageFile(file));
-      } catch (_) {
-        errorEl.textContent = "Image compression error.";
+        const compressed = await compressImageFile(file, 1000, 0.72);
+        compressedImages.push(compressed);
+      } catch (err) {
+        console.error("Image compression error:", err);
       }
     }
+
+    if (files.length > remainingSlots) {
+      errorEl.textContent = `${MAX_IMAGES}`;
+    }
+
     renderImagesPreview();
     event.target.value = "";
   }
 
-  function removeImage(idx) {
-    compressedImages.splice(idx, 1);
+  function removeImage(index) {
+    compressedImages.splice(index, 1);
     document.getElementById("imgError").textContent = "";
     renderImagesPreview();
   }
 
   function renderImagesPreview() {
-    document.getElementById("imgCounter").textContent = `${compressedImages.length} / ${MAX_IMAGES}`;
-    document.getElementById("imagesPreview").innerHTML = compressedImages.map((img, idx) => `
+    const previewEl = document.getElementById("imagesPreview");
+    const counterEl = document.getElementById("imgCounter");
+    counterEl.textContent = `${compressedImages.length} / ${MAX_IMAGES}`;
+
+    previewEl.innerHTML = compressedImages.map((img, idx) => `
       <div class="img-thumb">
-        <img src="${escapeHtml(img.dataUrl)}" alt="Image ${idx + 1}">
-        <button type="button" class="img-remove" onclick="removeImage(${idx})">×</button>
-        <div class="img-badge">${img.kbSize} KB</div>
+        <img src="${escapeHtml(img.dataUrl)}" alt="img-${idx + 1}">
+        <button type="button" class="img-remove" onclick="removeImage(${idx})" title="حذف">×</button>
+        <div class="img-badge">${img.kbSize}KB</div>
       </div>
     `).join("");
   }
 
   async function handlePublish(event) {
     event.preventDefault();
-
-    const storeName = (document.getElementById("sellerDisplayName")?.value || "").trim();
-    const enteredHandle = normalizeHandle(document.getElementById("sellerHandleInput")?.value || "");
-    const activeUser = normalizeHandle(piAuthenticatedUser) || enteredHandle;
-
-    if (!activeUser) {
-      alert(t("connectWallet"));
-      return;
-    }
-
-    setCurrentUserHandle(activeUser);
-    setUserApprovedMerchant(activeUser, true);
-    loadSellerStateFromStorage();
-
-    const name = document.getElementById("prodName").value.trim();
-    const category = document.getElementById("prodCategory").value;
-    if (!category || category === "auctions") {
-      showAuctionsSoonNotice();
-      return;
-    }
-
-    const chip = document.getElementById("prodSubchip").value;
-    const qty = document.getElementById("prodQty").value;
-    const unit = document.getElementById("prodUnit").value;
-    const location = document.getElementById("prodLocation").value.trim();
-    const desc = document.getElementById("prodDesc").value.trim();
-    const priceNum = parseFloat(document.getElementById("prodPrice").value);
-    if (!storeName || !name || !category || !chip || !qty || isNaN(priceNum) || !location || !desc) return;
-    const priceText = category === "services" && unit === "day" ? `${priceNum} π / day` : `${priceNum} π`;
-
     const submitBtn = document.getElementById("publishSubmitBtn");
     submitBtn.disabled = true;
     submitBtn.textContent = "...";
 
-    const imagesUrls = compressedImages.map(img => img.dataUrl);
-    const photoUrl = imagesUrls[0] || null;
-    const qtyLabel = `${qty} ${unit}`;
+    const storeName = (document.getElementById("sellerDisplayName")?.value || "").trim();
+    const rawHandleInput = (document.getElementById("sellerHandleInput")?.value || "").trim();
+    const handle = normalizeHandle(rawHandleInput) || getCurrentUserHandle();
+
+    if (handle && !getCurrentUserHandle()) {
+      setCurrentUserHandle(handle);
+    }
+
+    let cat = document.getElementById("prodCategory").value;
+    if (cat === "auctions") {
+      showAuctionsSoonNotice();
+      cat = "plants";
+    }
+    const chip = document.getElementById("prodSubchip").value;
+    const name = document.getElementById("prodName").value.trim();
+    const qtyVal = document.getElementById("prodQty").value.trim();
+    const unitVal = document.getElementById("prodUnit").value;
+    const qtyLabel = `${qtyVal} ${unitVal}`;
+    const location = document.getElementById("prodLocation").value.trim();
+    const desc = document.getElementById("prodDesc").value.trim();
+
+    const priceNum = parseFloat(document.getElementById("prodPrice").value || "0") || 0;
+    const priceText = `${priceNum} π`;
+
+    if (storeName) {
+      merchantProfile.storeName = storeName;
+    }
+    if (location) {
+      merchantProfile.city = location;
+    }
+    if (handle) {
+      try {
+        localStorage.setItem(`nabta_merchant_profile_${handle}`, JSON.stringify(merchantProfile));
+      } catch (_) {}
+      renderMerchantProfile();
+    }
+
+    const payload = {
+      name,
+      category: cat,
+      chip,
+      price_num: priceNum,
+      price_text: priceText,
+      qty_label: qtyLabel,
+      location,
+      delivery_area: location,
+      description: desc,
+      photo_url: compressedImages[0]?.dataUrl || "",
+      images: compressedImages,
+      seller_username: handle || null,
+      approval_status: "pending_approval",
+      is_active: false
+    };
 
     try {
       const res = await fetch("/api/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          category,
-          chip,
-          qty_label: qtyLabel,
-          price_num: priceNum,
-          price_text: priceText,
-          location,
-          description: desc,
-          photo_url: photoUrl,
-          images: imagesUrls,
-          seller_username: activeUser,
-          store_name: storeName,
-          approval_status: "pending_approval",
-          review_status: "pending_approval",
-          is_approved: false,
-          is_active: false
-        })
+        body: JSON.stringify(payload)
       });
-
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Failed to submit product for review.");
+        throw new Error(data.error || "Failed to publish product");
       }
 
+      const createdId = data.product?.id ? String(data.product.id) : null;
       await triggerNotification({
         recipientUsername: ADMIN_HANDLE,
-        actorUsername: activeUser,
+        actorUsername: handle || "seller",
         notifType: "product_review",
-        title: `🌱 ${name}`,
-        body: `@${activeUser} (${storeName}) • ${priceText}`,
-        targetTab: "moderation",
-        referenceId: data.product?.id ? String(data.product.id) : null
+        title: `📝 ${name}`,
+        body: `@${handle || "seller"} (${priceText})`,
+        targetTab: "products",
+        referenceId: createdId
       });
 
-      merchantProfile.storeName = storeName;
-      merchantProfile.city = location;
-      try {
-        localStorage.setItem(`nabta_merchant_profile_${activeUser}`, JSON.stringify(merchantProfile));
-      } catch (_) {}
-
-      activeChipByPage[category] = chip;
       document.getElementById("productForm").reset();
-      handleCategoryModeChange();
       compressedImages = [];
       renderImagesPreview();
       closeModalById("addProductModal");
-      syncMerchantGateVisibility();
-      renderMerchantProfile();
-
       await loadProductsFromApi();
-      alert(`@${activeUser} (${t("pendingLabel")})`);
+      alert(`${name}`);
     } catch (err) {
-      alert(err?.message || "Publish error.");
+      alert(err?.message || "Error");
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = t("publishBtn");
@@ -5711,284 +6098,248 @@
       showAuctionsSoonNotice();
       return;
     }
-
     activePage = pageKey;
     document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    document.getElementById(`page-${pageKey}`).classList.add("active");
+    const targetPage = document.getElementById(`page-${pageKey}`);
+    if (targetPage) targetPage.classList.add("active");
 
-    document.getElementById("backBtn").style.display = pageKey === "home" ? "none" : "block";
+    document.getElementById("backBtn").style.display = pageKey === "home" ? "none" : "inline-block";
 
-    syncAdminVisibility();
-    syncMerchantGateVisibility();
-
-    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-    const activeNav = document.getElementById(`nav-${pageKey}`);
-    if (activeNav) activeNav.classList.add("active");
-
+    document.querySelectorAll(".bottom-nav .nav-item").forEach(n => n.classList.remove("active"));
     if (pageKey === "home") {
-      applyFilters();
-      loadProductsFromApi();
-      loadHomeBannersFromSupabase();
-    } else if (pageKey === "merchant") {
-      loadMerchantProfileFromStorage();
-      renderMerchantKpis();
-      render30DaysSalesChart();
-      renderMerchantProductsList();
-      if (isApprovedMerchant) {
-        loadMerchantOrdersAndSummary();
-      }
-    } else {
+      document.getElementById("nav-home")?.classList.add("active");
+    } else if (pageKey === "community") {
+      document.getElementById("nav-community")?.classList.add("active");
+    }
+
+    if (pageKey !== "home" && pageKey !== "merchant" && pageKey !== "auctions") {
       initSubpage(pageKey);
+    }
+
+    if (pageKey === "merchant") {
+      loadMerchantProfileFromStorage();
+      syncMerchantGateVisibility();
+      refreshMerchantDashboardData();
     }
 
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
+  (function initNabtaSidebar() {
+    if (document.getElementById("nabta-sidebar-backdrop")) return;
+
+    const style = document.createElement("style");
+    style.textContent = `
+      #nabta-sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        z-index: 9998;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s ease, visibility 0.25s ease;
+      }
+      #nabta-sidebar-backdrop.open {
+        opacity: 1;
+        visibility: visible;
+      }
+      #nabta-sidebar-drawer {
+        position: fixed;
+        top: 0;
+        inset-inline-start: 0;
+        width: 280px;
+        max-width: 84vw;
+        height: 100vh;
+        background: #0f172a;
+        color: #f8fafc;
+        z-index: 9999;
+        transform: translateX(100%);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        display: flex;
+        flex-direction: column;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+      }
+      html[dir="ltr"] #nabta-sidebar-drawer {
+        transform: translateX(-100%);
+      }
+      #nabta-sidebar-drawer.open {
+        transform: translateX(0);
+      }
+      .nabta-sb-header {
+        padding: 18px 16px;
+        background: linear-gradient(135deg, #14532d, #166534);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .nabta-sb-brand {
+        font-weight: 800;
+        font-size: 16px;
+        letter-spacing: 0.3px;
+        color: #ffffff;
+        direction: ltr;
+        unicode-bidi: isolate;
+      }
+      #nabta-sb-close {
+        background: rgba(255, 255, 255, 0.15);
+        border: none;
+        color: #ffffff;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        font-size: 18px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .nabta-sb-lang-box {
+        padding: 10px 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(255, 255, 255, 0.03);
+      }
+      .nabta-sb-lang-label {
+        font-size: 11px;
+        color: #94a3b8;
+        margin-bottom: 6px;
+        font-weight: 700;
+      }
+      .nabta-sb-nav {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .nabta-sb-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 12px;
+        border-radius: 10px;
+        color: #e2e8f0;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        background: transparent;
+        border: none;
+        width: 100%;
+        text-align: start;
+        cursor: pointer;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+      .nabta-sb-link:hover {
+        background: rgba(34, 197, 94, 0.16);
+        color: #4ade80;
+      }
+      .nabta-sb-footer {
+        padding: 12px 16px;
+        font-size: 12px;
+        color: #94a3b8;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        text-align: center;
+      }
+    `;
+    document.head.appendChild(style);
+
+    const backdrop = document.createElement("div");
+    backdrop.id = "nabta-sidebar-backdrop";
+
+    const drawer = document.createElement("aside");
+    drawer.id = "nabta-sidebar-drawer";
+    drawer.setAttribute("aria-label", "القائمة الجانبية");
+
+    const currentOrdersCount = document.getElementById("ordersCount")?.textContent || "0";
+
+    drawer.innerHTML = `
+      <div class="nabta-sb-header">
+        <span class="nabta-sb-brand">Nabta Afro</span>
+        <button id="nabta-sb-close" type="button" aria-label="إغلاق القائمة">✕</button>
+      </div>
+      <div class="nabta-sb-lang-box">
+        <div class="nabta-sb-lang-label" id="nabta-sb-lang-label">${escapeHtml(t("langDrawerLabel"))}</div>
+        <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
+          <option value="ar">العربية (AR)</option>
+          <option value="en">English (EN)</option>
+          <option value="zh">中文 (ZH)</option>
+        </select>
+      </div>
+      <nav class="nabta-sb-nav">
+        <button type="button" class="nabta-sb-link" id="nabta-sb-home-link">🏠 <span id="drawerNavHome">${escapeHtml(t("nav_home"))}</span></button>
+        <button type="button" class="nabta-sb-link" id="nabta-sb-merchant-link">🏪 <span id="drawerNavMerchant">${escapeHtml(t("merchantTitle"))}</span></button>
+        <button type="button" class="nabta-sb-link" id="nabta-sb-orders-link">🧾 <span id="drawerNavOrders">${escapeHtml(t("nav_orders"))} (${escapeHtml(currentOrdersCount)})</span></button>
+        <button type="button" class="nabta-sb-link" id="nabta-sb-chat-link">💬 <span id="drawerNavChat">${escapeHtml(t("nav_chat"))}</span></button>
+        <a class="nabta-sb-link" id="nabta-sb-admin-link" href="/admin.html" style="display:none;">🛡️ الإدارة / Admin</a>
+      </nav>
+      <div class="nabta-sb-footer">Nabta Afro • Mainnet</div>
+    `;
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(drawer);
+
+    const openDrawer = () => {
+      syncAdminVisibility();
+      backdrop.classList.add("open");
+      drawer.classList.add("open");
+    };
+
+    const closeDrawer = () => {
+      backdrop.classList.remove("open");
+      drawer.classList.remove("open");
+    };
+
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("#nabta-menu-trigger")) {
+        e.preventDefault();
+        openDrawer();
+      }
+    });
+
+    drawer.querySelector("#nabta-sb-close").addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    drawer.querySelector("#nabta-sb-home-link").addEventListener("click", () => {
+      closeDrawer();
+      navigateTo("home");
+    });
+
+    drawer.querySelector("#nabta-sb-merchant-link").addEventListener("click", () => {
+      closeDrawer();
+      navigateTo("merchant");
+    });
+
+    drawer.querySelector("#nabta-sb-orders-link").addEventListener("click", () => {
+      closeDrawer();
+      openOrdersModal();
+    });
+
+    drawer.querySelector("#nabta-sb-chat-link").addEventListener("click", () => {
+      closeDrawer();
+      openInboxModal();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDrawer();
+    });
+  })();
+
   applyLanguageUI();
   loadCartFromStorage();
-  loadSellerStateFromStorage();
   loadMerchantProfileFromStorage();
   syncAdminVisibility();
-  syncMerchantGateVisibility();
-  recalculateMerchantSummaryFromOrders([]);
+  handleCategoryModeChange();
   generateOrderQr();
+  renderMerchantKpis();
+  render30DaysSalesChart();
+  renderMerchantProductsList();
   applyFilters();
   loadProductsFromApi();
   loadOrdersFromApi();
+  loadMerchantOrdersAndSummary();
   loadUserNotifications();
-  if (isApprovedMerchant) {
-    loadMerchantOrdersAndSummary();
-  }
 </script>
 
-<script>
-(function () {
-  if (window.__NABTA_SIDEBAR_LOADED__) return;
-  window.__NABTA_SIDEBAR_LOADED__ = true;
-
-  const style = document.createElement("style");
-  style.id = "nabta-sidebar-styles";
-  style.textContent = `
-    #nabta-sidebar-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(2px);
-      z-index: 9999;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-    #nabta-sidebar-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    #nabta-sidebar-drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: min(82vw, 310px);
-      background: #0f172a;
-      color: #f8fafc;
-      border-left: 1px solid #334155;
-      z-index: 10000;
-      transform: translateX(100%);
-      transition: transform 0.24s ease;
-      display: flex;
-      flex-direction: column;
-      padding: 18px 14px;
-      font-family: 'Cairo', system-ui, sans-serif;
-      direction: rtl;
-      text-align: right;
-    }
-    #nabta-sidebar-drawer.open {
-      transform: translateX(0);
-    }
-    .nabta-sb-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 14px;
-      border-bottom: 1px solid #1e293b;
-      margin-bottom: 14px;
-    }
-    .nabta-sb-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: #4ade80;
-    }
-    .nabta-sb-sub {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 2px;
-    }
-    #nabta-sb-close {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .nabta-sb-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .nabta-sb-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      text-decoration: none;
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .nabta-sb-link.publish-link {
-      background: rgba(22, 163, 74, 0.18);
-      border-color: #16a34a;
-      color: #86efac;
-    }
-    .nabta-sb-link.admin-link {
-      background: rgba(142, 68, 173, 0.22);
-      border-color: #a855f7;
-      color: #e9d5ff;
-    }
-    .nabta-sb-lang-box {
-      margin-top: 8px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .nabta-sb-lang-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: #e2e8f0;
-    }
-    .nabta-sb-footer {
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid #1e293b;
-      font-size: 11px;
-      color: #94a3b8;
-    }
-  `;
-  document.head.appendChild(style);
-
-  const backdrop = document.createElement("div");
-  backdrop.id = "nabta-sidebar-backdrop";
-
-  const drawer = document.createElement("aside");
-  drawer.id = "nabta-sidebar-drawer";
-  drawer.setAttribute("aria-label", "القائمة الجانبية لنبتة أفرو");
-  drawer.innerHTML = `
-    <div class="nabta-sb-header">
-      <div>
-        <div class="nabta-sb-title">Nabta Afro</div>
-        <div class="nabta-sb-sub">Mainnet • سوق الزراعة والماشية</div>
-      </div>
-      <button id="nabta-sb-close" type="button">✕</button>
-    </div>
-
-    <nav class="nabta-sb-nav">
-      <button class="nabta-sb-link" id="nabta-sb-home-btn" type="button">
-        <span>🏠 الرئيسية والمتجر</span>
-      </button>
-      <button class="nabta-sb-link" id="nabta-sb-merchant-btn" type="button">
-        <span>🏪 لوحة التاجر</span>
-      </button>
-      <button class="nabta-sb-link publish-link" id="nabta-sb-publish-btn" type="button">
-        <span>🌱 انشر منتجك / كن تاجراً</span>
-      </button>
-      <a class="nabta-sb-link admin-link" id="nabta-sb-admin-link" href="./admin-dashboard.html" style="display:none;">
-        <span>🛡️ لوحة الإدارة (@aamergamil)</span>
-      </a>
-
-      <div class="nabta-sb-lang-box">
-        <label class="nabta-sb-lang-label" for="langSelect" id="nabta-sb-lang-label">🌐 اللغة / Language / 语言</label>
-        <select id="langSelect" class="lang-select" aria-label="Language" onchange="setLanguage(this.value, true)">
-          <option value="ar">العربية</option>
-          <option value="en">English</option>
-          <option value="zh">中文</option>
-        </select>
-      </div>
-    </nav>
-
-    <div class="nabta-sb-footer">
-      نشر المنتجات يخضع لمراجعة الإدارة وضمان الجودة على شبكة Mainnet.
-    </div>
-  `;
-
-  function openDrawer() {
-    if (typeof syncAdminVisibility === "function") syncAdminVisibility();
-    backdrop.classList.add("open");
-    drawer.classList.add("open");
-  }
-
-  function closeDrawer() {
-    backdrop.classList.remove("open");
-    drawer.classList.remove("open");
-  }
-
-  backdrop.addEventListener("click", closeDrawer);
-  drawer.querySelector("#nabta-sb-close").addEventListener("click", closeDrawer);
-
-  drawer.querySelector("#nabta-sb-home-btn").addEventListener("click", () => {
-    closeDrawer();
-    if (typeof window.navigateTo === "function") {
-      window.navigateTo("home");
-    }
-  });
-
-  drawer.querySelector("#nabta-sb-merchant-btn").addEventListener("click", () => {
-    closeDrawer();
-    if (typeof window.navigateTo === "function") {
-      window.navigateTo("merchant");
-    }
-  });
-
-  drawer.querySelector("#nabta-sb-publish-btn").addEventListener("click", () => {
-    closeDrawer();
-    if (typeof window.startSellerPublishFlow === "function") {
-      window.startSellerPublishFlow();
-    }
-  });
-
-  function mount() {
-    if (!document.getElementById("nabta-sidebar-backdrop")) {
-      document.body.appendChild(backdrop);
-      document.body.appendChild(drawer);
-    }
-    const trigger = document.getElementById("nabta-menu-trigger");
-    if (trigger && !trigger.dataset.bound) {
-      trigger.dataset.bound = "1";
-      trigger.addEventListener("click", openDrawer);
-    }
-    if (typeof applyLanguageUI === "function") {
-      applyLanguageUI();
-    }
-    if (typeof syncAdminVisibility === "function") {
-      syncAdminVisibility();
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mount);
-  } else {
-    mount();
-  }
-})();
-</script>
 </body>
 </html>
