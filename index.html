@@ -1851,7 +1851,7 @@
 
       <div class="merchant-panel-card">
         <div class="panel-card-header">
-          <span class="panel-card-title" id="myProductsListTitle">إدارة منتجاتي (<span id="merchantCount">0</span>)</span>
+          <span class="panel-card-title" id="myProductsListTitle"><span id="myProductsListTitleText">إدارة منتجاتي</span> (<span id="merchantCount">0</span>)</span>
           <button type="button" class="btn-mini-outline" onclick="refreshMerchantDashboardData()" id="refreshMyProdsBtn">تحديث</button>
         </div>
         <div id="merchantProductsList"></div>
@@ -1952,12 +1952,12 @@
 
     <form id="productForm" onsubmit="handlePublish(event)">
       <div class="form-group">
-        <label class="form-label" for="sellerDisplayName"><span>اسم المتجر أو البائع *</span></label>
+        <label class="form-label" for="sellerDisplayName"><span id="labelSellerDisplayName">* اسم المتجر أو البائع</span></label>
         <input type="text" id="sellerDisplayName" class="form-control" placeholder="مثال: مزرعة الخير الزراعية" required>
       </div>
 
       <div class="form-group">
-        <label class="form-label" for="sellerHandleInput"><span>يوزر حسابك (Pi Username) *</span></label>
+        <label class="form-label" for="sellerHandleInput"><span id="labelSellerHandleInput">* يوزر حسابك (Pi Username)</span></label>
         <input type="text" id="sellerHandleInput" class="form-control" placeholder="مثال: mohamed_agro" required>
       </div>
 
@@ -2194,6 +2194,129 @@
   const SUPABASE_URL = "https://vasibwuhotyawgeamttc.supabase.co/rest/v1/";
   const SUPABASE_ANON_KEY = "sb_publishable_x521cd9gs5O20_swlO_psw_pvY_SGj2";
 
+  const BATCH_2_TRANSLATIONS = {
+    en: {
+      forumNewTopicBtn: "New Topic +",
+      forumSortLabel: "Sort topics:",
+      forumSortEngaged: "Most Engaged",
+      forumSortLatest: "Latest",
+      forumBoardAll: "All",
+      forumBoardCrops: "Crops & Grains",
+      forumBoardLivestock: "Livestock",
+      forumBoardIrrigation: "Irrigation & Energy",
+      forumBoardMarketing: "Marketing & Export",
+      forumPinnedBadge: "Pinned",
+      forumLikeBtn: "Like",
+      forumLikedBtn: "Liked ✓",
+      forumReplyLabel: "Reply",
+      forumRepliesPlural: "Replies",
+      forumCommentLabel: "Comment",
+      forumOpenTopicBtn: "Open Topic & Replies",
+      forumModalTitle: "Open New Topic in Forum",
+      forumBoardFieldLabel: "* Forum Board",
+      forumTopicTitleLabel: "* Topic Title",
+      forumTopicTitlePlaceholder: "e.g. Best way to fertilize wheat in sandy soil",
+      forumTopicDetailsLabel: "* Topic Details",
+      forumTopicDetailsPlaceholder: "Explain your question or experience in detail so members can help...",
+      forumPublishBtn: "Publish Topic",
+      communityTabCoops: "Cooperatives & Initiatives",
+      productSellerNameLabel: "* Store or Seller Name",
+      productSellerNamePlaceholder: "e.g. Al-Khair Agricultural Farm",
+      productPiUsernameLabel: "* Your Account (Pi Username)",
+      productPiUsernamePlaceholder: "e.g. mohamed_agro",
+      productCatPlants: "Plants & Crops",
+      productSubcatSeeds: "Seeds & Grains",
+      unitKg: "Kilogram (kg)",
+      unitTon: "Ton (ton)",
+      unitGram: "Gram (g)",
+      unitHead: "Head (head)",
+      unitLiter: "Liter (L)",
+      unitUnit: "Unit (unit)",
+      unitDay: "Day (day)",
+      merchantManageProducts: "My Products Management"
+    },
+    zh: {
+      forumNewTopicBtn: "发布新话题 +",
+      forumSortLabel: "话题排序：",
+      forumSortEngaged: "最热门",
+      forumSortLatest: "最新",
+      forumBoardAll: "全部",
+      forumBoardCrops: "农作物与谷物",
+      forumBoardLivestock: "畜牧养殖",
+      forumBoardIrrigation: "灌溉与能源",
+      forumBoardMarketing: "营销与出口",
+      forumPinnedBadge: "置顶",
+      forumLikeBtn: "点赞",
+      forumLikedBtn: "已点赞 ✓",
+      forumReplyLabel: "回复",
+      forumRepliesPlural: "回复",
+      forumCommentLabel: "评论",
+      forumOpenTopicBtn: "查看话题与回复",
+      forumModalTitle: "在论坛发布新话题",
+      forumBoardFieldLabel: "* 论坛板块",
+      forumTopicTitleLabel: "* 话题标题",
+      forumTopicTitlePlaceholder: "例如：沙地小麦的最佳施肥方法",
+      forumTopicDetailsLabel: "* 话题详情",
+      forumTopicDetailsPlaceholder: "详细说明你的问题或经验，以便其他会员为你提供建议...",
+      forumPublishBtn: "发布话题",
+      communityTabCoops: "合作社与倡议",
+      productSellerNameLabel: "* 店铺或卖家名称",
+      productSellerNamePlaceholder: "例如：丰收农业农场",
+      productPiUsernameLabel: "* 你的账号 (Pi Username)",
+      productPiUsernamePlaceholder: "例如：mohamed_agro",
+      productCatPlants: "植物作物",
+      productSubcatSeeds: "种子与谷物",
+      unitKg: "千克 (kg)",
+      unitTon: "吨 (ton)",
+      unitGram: "克 (g)",
+      unitHead: "头/只 (head)",
+      unitLiter: "升 (L)",
+      unitUnit: "件/单位 (unit)",
+      unitDay: "天 (day)",
+      merchantManageProducts: "我的商品管理"
+    },
+    ar: {
+      forumNewTopicBtn: "موضوع جديد +",
+      forumSortLabel: "ترتيب المواضيع:",
+      forumSortEngaged: "الأكثر تفاعلاً",
+      forumSortLatest: "الأحدث",
+      forumBoardAll: "الكل",
+      forumBoardCrops: "المحاصيل والحبوب",
+      forumBoardLivestock: "الثروة الحيوانية",
+      forumBoardIrrigation: "الري والطاقة",
+      forumBoardMarketing: "التسويق والتصدير",
+      forumPinnedBadge: "مثبت",
+      forumLikeBtn: "إعجاب",
+      forumLikedBtn: "أعجبني ✓",
+      forumReplyLabel: "رد",
+      forumRepliesPlural: "ردود",
+      forumCommentLabel: "تعليق",
+      forumOpenTopicBtn: "فتح الموضوع والردود",
+      forumModalTitle: "فتح موضوع جديد في المنتدى",
+      forumBoardFieldLabel: "* قسم المنتدى",
+      forumTopicTitleLabel: "* عنوان الموضوع",
+      forumTopicTitlePlaceholder: "مثال: أفضل طريقة لتسميد القمح في الأراضي الرملية",
+      forumTopicDetailsLabel: "* تفاصيل الموضوع",
+      forumTopicDetailsPlaceholder: "اشرح سؤالك أو تجربتك بالتفصيل ليتمكن الأعضاء من إفادتك...",
+      forumPublishBtn: "نشر الموضوع",
+      communityTabCoops: "التعاونيات والمبادرات",
+      productSellerNameLabel: "* اسم المتجر أو البائع",
+      productSellerNamePlaceholder: "مثال: مزرعة الخير الزراعية",
+      productPiUsernameLabel: "* يوزر حسابك (Pi Username)",
+      productPiUsernamePlaceholder: "مثال: mohamed_agro",
+      productCatPlants: "النباتات",
+      productSubcatSeeds: "البذور والحبوب",
+      unitKg: "كجم (kg)",
+      unitTon: "طن (ton)",
+      unitGram: "جرام (g)",
+      unitHead: "رأس (head)",
+      unitLiter: "لتر (L)",
+      unitUnit: "وحدة (unit)",
+      unitDay: "يوم (day)",
+      merchantManageProducts: "إدارة منتجاتي"
+    }
+  };
+
   const BATCH_3_TRANSLATIONS = {
     en: {
       locationGiza: "Giza",
@@ -2239,6 +2362,126 @@
     }
   };
 
+  const EXTRA_TRANSLATIONS = {
+    zh: {
+      chatEmpty: "暂无历史会话。你可以在商品详情页联系任何卖家。",
+      communityTabPrices: "今日行情",
+      communityTabStories: "经验与成功案例",
+      communityTabDiscussions: "农户交流",
+      communitySharePrompt: "分享你的农业问题或种植经验",
+      communityNewTopicBtn: "发布话题 +",
+      communityModalTitle: "在社区发布话题",
+      communityBoardLabel: "* 社区板块",
+      communityTopicTitleLabel: "* 话题标题",
+      communityTopicTitlePlaceholder: "例如：今日饲料与芝麻价格",
+      communityDetailsLabel: "* 发布内容",
+      communityDetailsPlaceholder: "输入你的问题或经验，供大家参考...",
+      communitySubmitBtn: "发布到社区",
+      likeText: "点赞",
+      commentText: "评论",
+      openTopicReplies: "查看话题与回复",
+      chooseMainCategory: "请选择主分类",
+      catPlants: "植物作物",
+      catAnimals: "牲畜养殖",
+      catInputs: "农业投入",
+      catAuctionsSoon: "竞拍专场 (即将上线)",
+      catServices: "农业服务",
+      subcatSeedsGrains: "种子与谷物",
+      unitKg: "千克 (kg)",
+      unitTon: "吨 (ton)",
+      unitGram: "克 (g)",
+      unitHead: "头/只 (head)",
+      unitLiter: "升 (L)",
+      unitUnit: "件/单位 (unit)",
+      unitDay: "天 (day)",
+      shopNameLabel: "* 店铺或卖家名称",
+      shopNamePlaceholder: "@aamergamil 店铺",
+      piUsernameLabel: "* 你的账号 (Pi Username)",
+      myProductsManage: "我的商品管理",
+      yourMerchantProduct: "你的商品（商家后台）",
+      messageSeller: "联系卖家",
+      highQualityText: "优质品质"
+    },
+    ar: {
+      chatEmpty: "لا توجد محادثات سابقة بعد. يمكنك مراسلة أي بائع من صفحة تفاصيل المنتج.",
+      communityTabPrices: "أسعار السوق اليوم",
+      communityTabStories: "تجارب وقصص نجاح",
+      communityTabDiscussions: "مناقشات المزارعين",
+      communitySharePrompt: "شارك سؤالك أو تجربتك الزراعية",
+      communityNewTopicBtn: "نشر موضوع +",
+      communityModalTitle: "نشر موضوع في المجتمع",
+      communityBoardLabel: "* القسم المجتمعي",
+      communityTopicTitleLabel: "* عنوان الموضوع",
+      communityTopicTitlePlaceholder: "مثال: أسعار الأعلاف والسمسم اليوم",
+      communityDetailsLabel: "* تفاصيل المشاركة",
+      communityDetailsPlaceholder: "اكتب سؤالك أو تجربتك ليستفيد منها الأعضاء...",
+      communitySubmitBtn: "نشر في المجتمع",
+      likeText: "إعجاب",
+      commentText: "تعليق",
+      openTopicReplies: "فتح الموضوع والردود",
+      chooseMainCategory: "اختر الصنف الرئيسي",
+      catPlants: "النباتات",
+      catAnimals: "الحيوانات",
+      catInputs: "المدخلات",
+      catAuctionsSoon: "المزادات (SOON)",
+      catServices: "الخدمات",
+      subcatSeedsGrains: "البذور والحبوب",
+      unitKg: "كجم (kg)",
+      unitTon: "طن (ton)",
+      unitGram: "جرام (g)",
+      unitHead: "رأس (head)",
+      unitLiter: "لتر (L)",
+      unitUnit: "وحدة (unit)",
+      unitDay: "يوم (day)",
+      shopNameLabel: "* اسم المتجر أو البائع",
+      shopNamePlaceholder: "متجر @aamergamil",
+      piUsernameLabel: "* يوزر حسابك (Pi Username)",
+      myProductsManage: "إدارة منتجاتي",
+      yourMerchantProduct: "منتجك (لوحة التاجر)",
+      messageSeller: "مراسلة البائع",
+      highQualityText: "عالي الجودة"
+    },
+    en: {
+      chatEmpty: "No previous chats yet. You can message any seller from the product details page.",
+      communityTabPrices: "Today's Market Prices",
+      communityTabStories: "Experiences & Success Stories",
+      communityTabDiscussions: "Farmers Discussions",
+      communitySharePrompt: "Share your farming question or experience",
+      communityNewTopicBtn: "New Topic +",
+      communityModalTitle: "Post a Topic in Community",
+      communityBoardLabel: "* Community Board",
+      communityTopicTitleLabel: "* Topic Title",
+      communityTopicTitlePlaceholder: "Example: Today's feed and sesame prices",
+      communityDetailsLabel: "* Post Details",
+      communityDetailsPlaceholder: "Write your question or experience for members to benefit...",
+      communitySubmitBtn: "Post to Community",
+      likeText: "Like",
+      commentText: "Comment",
+      openTopicReplies: "Open Topic & Replies",
+      chooseMainCategory: "Choose Main Category",
+      catPlants: "Plants & Crops",
+      catAnimals: "Livestock",
+      catInputs: "Farm Inputs",
+      catAuctionsSoon: "Auctions (SOON)",
+      catServices: "Services",
+      subcatSeedsGrains: "Seeds & Grains",
+      unitKg: "kg",
+      unitTon: "ton",
+      unitGram: "g",
+      unitHead: "head",
+      unitLiter: "L",
+      unitUnit: "unit",
+      unitDay: "day",
+      shopNameLabel: "* Store or Seller Name",
+      shopNamePlaceholder: "@aamergamil Store",
+      piUsernameLabel: "* Your Account (Pi Username)",
+      myProductsManage: "My Products Management",
+      yourMerchantProduct: "Your Product (Merchant Hub)",
+      messageSeller: "Message Seller",
+      highQualityText: "High Quality"
+    }
+  };
+
   const FALLBACK_BANNERS = [
     {
       badge_text: `🎉 ${BATCH_3_TRANSLATIONS.ar.bannerGreetingTitle}`,
@@ -2255,6 +2498,9 @@
 
   const I18N = {
     ar: {
+      ...BATCH_2_TRANSLATIONS.ar,
+      ...BATCH_3_TRANSLATIONS.ar,
+      ...EXTRA_TRANSLATIONS.ar,
       pageTitle: "Nabta Afro - سوق زراعي متكامل (Mainnet)",
       back: "← عودة",
       walletBrowserHint: "Mainnet: افتح داخل Pi Browser للربط",
@@ -2262,18 +2508,6 @@
       connected: "متصل",
       reconnect: "إعادة الربط",
       langDrawerLabel: "🌐 اللغة / Language / 语言",
-      drawerMarket: BATCH_3_TRANSLATIONS.ar.drawerMarket,
-      drawerMerchant: BATCH_3_TRANSLATIONS.ar.drawerMerchant,
-      drawerPostProduct: BATCH_3_TRANSLATIONS.ar.drawerPostProduct,
-      drawerOrders: BATCH_3_TRANSLATIONS.ar.drawerOrders,
-      drawerChat: BATCH_3_TRANSLATIONS.ar.drawerChat,
-      drawerAdmin: BATCH_3_TRANSLATIONS.ar.drawerAdmin,
-      bannerGreetingTitle: BATCH_3_TRANSLATIONS.ar.bannerGreetingTitle,
-      bannerNewYearText: BATCH_3_TRANSLATIONS.ar.bannerNewYearText,
-      bannerBlessingsText: BATCH_3_TRANSLATIONS.ar.bannerBlessingsText,
-      bannerBrowseBtn: BATCH_3_TRANSLATIONS.ar.bannerBrowseBtn,
-      cardYourMerchantProduct: BATCH_3_TRANSLATIONS.ar.cardYourMerchantProduct,
-      locationGiza: BATCH_3_TRANSLATIONS.ar.locationGiza,
       publishBannerBtn: "انشر منتجك",
       searchPlaceholder: "ابحث عن بذور، مواشي، أسمدة، أو موقع...",
       filterTitle: "تصفية المنتجات",
@@ -2383,7 +2617,7 @@
       genQrBtnText: "توليد كود QR",
       releaseEscrowBtnText: "تأكيد التسليم وتحرير الضمان",
       chart30dTitle: "مخطط مبيعات آخر 30 يوم",
-      myProductsListTitle: "إدارة منتجاتي",
+      myProductsListTitle: EXTRA_TRANSLATIONS.ar.myProductsManage,
       refreshMyProdsBtn: "تحديث",
       addModalTitle: "إرسال طلب نشر منتج للمراجعة",
       chooseSubchip: "اختر القسم الفرعي",
@@ -2424,6 +2658,9 @@
       welcomeBodyPlain: (u) => `أهلاً وسهلاً بك يا @${u} في نبتة أفرو (Nabta Afro) — سوقك الزراعي والحيواني المتكامل على شبكة Pi Mainnet. يسعدنا انضمامك إلينا! يمكنك الآن تصفح المنتجات الزراعية والمواشي والمدخلات، مراسلة البائعين مباشرة، أو بدء بيع منتجاتك بكل أمان عبر نظام الضمان (Escrow).`
     },
     en: {
+      ...BATCH_2_TRANSLATIONS.en,
+      ...BATCH_3_TRANSLATIONS.en,
+      ...EXTRA_TRANSLATIONS.en,
       pageTitle: "Nabta Afro - Agricultural Marketplace (Mainnet)",
       back: "← Back",
       walletBrowserHint: "Mainnet: Open in Pi Browser to connect",
@@ -2431,18 +2668,6 @@
       connected: "Connected",
       reconnect: "Reconnect",
       langDrawerLabel: "🌐 Language / اللغة / 语言",
-      drawerMarket: BATCH_3_TRANSLATIONS.en.drawerMarket,
-      drawerMerchant: BATCH_3_TRANSLATIONS.en.drawerMerchant,
-      drawerPostProduct: BATCH_3_TRANSLATIONS.en.drawerPostProduct,
-      drawerOrders: BATCH_3_TRANSLATIONS.en.drawerOrders,
-      drawerChat: BATCH_3_TRANSLATIONS.en.drawerChat,
-      drawerAdmin: BATCH_3_TRANSLATIONS.en.drawerAdmin,
-      bannerGreetingTitle: BATCH_3_TRANSLATIONS.en.bannerGreetingTitle,
-      bannerNewYearText: BATCH_3_TRANSLATIONS.en.bannerNewYearText,
-      bannerBlessingsText: BATCH_3_TRANSLATIONS.en.bannerBlessingsText,
-      bannerBrowseBtn: BATCH_3_TRANSLATIONS.en.bannerBrowseBtn,
-      cardYourMerchantProduct: BATCH_3_TRANSLATIONS.en.cardYourMerchantProduct,
-      locationGiza: BATCH_3_TRANSLATIONS.en.locationGiza,
       publishBannerBtn: "List Product",
       searchPlaceholder: "Search seeds, livestock, inputs, or location...",
       filterTitle: "Filter Products",
@@ -2552,7 +2777,7 @@
       genQrBtnText: "Generate QR",
       releaseEscrowBtnText: "Confirm Delivery & Release Escrow",
       chart30dTitle: "Last 30 Days Sales Chart",
-      myProductsListTitle: "Manage My Products",
+      myProductsListTitle: EXTRA_TRANSLATIONS.en.myProductsManage,
       refreshMyProdsBtn: "Refresh",
       addModalTitle: "Submit Product for Review",
       chooseSubchip: "Choose subcategory",
@@ -2593,6 +2818,9 @@
       welcomeBodyPlain: (u) => `Welcome, @${u}, to Nabta Afro — your agricultural and livestock marketplace on Pi Mainnet. We are glad to have you here! Browse crops, livestock, and inputs, message sellers directly, or start selling safely with our Escrow protection.`
     },
     zh: {
+      ...BATCH_2_TRANSLATIONS.zh,
+      ...BATCH_3_TRANSLATIONS.zh,
+      ...EXTRA_TRANSLATIONS.zh,
       pageTitle: "Nabta Afro - 农业综合集市 (Mainnet)",
       back: "← 返回",
       walletBrowserHint: "Mainnet：请在 Pi Browser 中打开以连接",
@@ -2600,18 +2828,6 @@
       connected: "已连接",
       reconnect: "重新连接",
       langDrawerLabel: "🌐 语言 / Language / 语言",
-      drawerMarket: BATCH_3_TRANSLATIONS.zh.drawerMarket,
-      drawerMerchant: BATCH_3_TRANSLATIONS.zh.drawerMerchant,
-      drawerPostProduct: BATCH_3_TRANSLATIONS.zh.drawerPostProduct,
-      drawerOrders: BATCH_3_TRANSLATIONS.zh.drawerOrders,
-      drawerChat: BATCH_3_TRANSLATIONS.zh.drawerChat,
-      drawerAdmin: BATCH_3_TRANSLATIONS.zh.drawerAdmin,
-      bannerGreetingTitle: BATCH_3_TRANSLATIONS.zh.bannerGreetingTitle,
-      bannerNewYearText: BATCH_3_TRANSLATIONS.zh.bannerNewYearText,
-      bannerBlessingsText: BATCH_3_TRANSLATIONS.zh.bannerBlessingsText,
-      bannerBrowseBtn: BATCH_3_TRANSLATIONS.zh.bannerBrowseBtn,
-      cardYourMerchantProduct: BATCH_3_TRANSLATIONS.zh.cardYourMerchantProduct,
-      locationGiza: BATCH_3_TRANSLATIONS.zh.locationGiza,
       publishBannerBtn: "发布商品",
       searchPlaceholder: "搜索种子、牲畜、农资或地区...",
       filterTitle: "筛选商品",
@@ -2721,7 +2937,7 @@
       genQrBtnText: "生成二维码",
       releaseEscrowBtnText: "确认收货并释放托管",
       chart30dTitle: "近 30 天销售趋势",
-      myProductsListTitle: "管理我的商品",
+      myProductsListTitle: EXTRA_TRANSLATIONS.zh.myProductsManage,
       refreshMyProdsBtn: "刷新",
       addModalTitle: "提交商品等待审核",
       chooseSubchip: "选择子分类",
@@ -2832,10 +3048,31 @@
     const filterCatSelect = document.getElementById("filterCategory");
     if (filterCatSelect && filterCatSelect.options.length >= 5) {
       filterCatSelect.options[0].text = t("allCategories");
-      filterCatSelect.options[1].text = `🌱 ${t("cat_plants")}`;
-      filterCatSelect.options[2].text = `🐄 ${t("cat_animals")}`;
-      filterCatSelect.options[3].text = `💧 ${t("cat_inputs")}`;
-      filterCatSelect.options[4].text = `🛠️ ${t("cat_services")}`;
+      filterCatSelect.options[1].text = `🌱 ${t("productCatPlants")}`;
+      filterCatSelect.options[2].text = `🐄 ${t("catAnimals")}`;
+      filterCatSelect.options[3].text = `💧 ${t("catInputs")}`;
+      filterCatSelect.options[4].text = `🛠️ ${t("catServices")}`;
+    }
+
+    const prodCatSelect = document.getElementById("prodCategory");
+    if (prodCatSelect && prodCatSelect.options.length >= 6) {
+      prodCatSelect.options[0].text = t("chooseMainCategory");
+      prodCatSelect.options[1].text = `🌱 ${t("productCatPlants")}`;
+      prodCatSelect.options[2].text = `🐄 ${t("catAnimals")}`;
+      prodCatSelect.options[3].text = `💧 ${t("catInputs")}`;
+      prodCatSelect.options[4].text = `📣 ${t("catAuctionsSoon")}`;
+      prodCatSelect.options[5].text = `🛠️ ${t("catServices")}`;
+    }
+
+    const prodUnitSelect = document.getElementById("prodUnit");
+    if (prodUnitSelect && prodUnitSelect.options.length >= 7) {
+      prodUnitSelect.options[0].text = t("unitKg");
+      prodUnitSelect.options[1].text = t("unitTon");
+      prodUnitSelect.options[2].text = t("unitGram");
+      prodUnitSelect.options[3].text = t("unitHead");
+      prodUnitSelect.options[4].text = t("unitLiter");
+      prodUnitSelect.options[5].text = t("unitUnit");
+      prodUnitSelect.options[6].text = t("unitDay");
     }
 
     ["plants", "animals", "inputs", "auctions", "services", "community"].forEach((cat) => {
@@ -2893,9 +3130,14 @@
     setText("genQrBtnText", t("genQrBtnText"));
     setText("releaseEscrowBtn", t("releaseEscrowBtnText"));
     setText("chart30dTitle", t("chart30dTitle"));
+    setText("myProductsListTitleText", t("merchantManageProducts"));
     setText("refreshMyProdsBtn", t("refreshMyProdsBtn"));
 
     setText("addModalTitle", t("addModalTitle"));
+    setText("labelSellerDisplayName", t("productSellerNameLabel"));
+    setPlaceholder("sellerDisplayName", t("productSellerNamePlaceholder"));
+    setText("labelSellerHandleInput", t("productPiUsernameLabel"));
+    setPlaceholder("sellerHandleInput", t("productPiUsernamePlaceholder"));
     setText("labelProdCategory", t("labelProdCategory"));
     setText("labelProdSubchip", t("labelProdSubchip"));
     setText("labelProdName", t("labelProdName"));
@@ -3180,6 +3422,17 @@
     services: ["النقل والشحن الزراعي", "الاستشارات والمهندسين", "تأجير المعدات", "التخزين والتبريد"],
     community: ["مناقشات المزارعين", "تجارب وقصص نجاح", "أسعار السوق اليوم", "التعاونيات والمبادرات"]
   };
+
+  function getLocalizedChipLabel(chipKey) {
+    const map = {
+      "البذور والحبوب": t("productSubcatSeeds"),
+      "مناقشات المزارعين": t("communityTabDiscussions"),
+      "تجارب وقصص نجاح": t("communityTabStories"),
+      "أسعار السوق اليوم": t("communityTabPrices"),
+      "التعاونيات والمبادرات": t("communityTabCoops")
+    };
+    return map[chipKey] || chipKey;
+  }
 
   const recommendedUnitBySubchip = {
     "البذور والحبوب": "ton",
@@ -4943,7 +5196,7 @@
     const canBuy = !item.isCommunity && !isOwner;
     const buyLabel = t("buyBtn");
     const cartIconLabel = t("addToCartBtn");
-    const detailsLabel = item.isCommunity ? t("readPostBtn") : t("detailsBtn");
+    const detailsLabel = item.isCommunity ? t("forumOpenTopicBtn") : t("detailsBtn");
 
     const ownerBadgeHTML = (!item.isCommunity && isOwner)
       ? `<div style="font-size:10.5px;color:var(--primary);font-weight:700;background:#f4ecf7;border-radius:8px;padding:5px 6px;text-align:center;width:100%;">${escapeHtml(t("cardYourMerchantProduct"))}</div>`
@@ -5089,7 +5342,7 @@
 
     chipsContainer.innerHTML = chips.map(chip => `
       <button type="button" class="chip ${chip === selectedChip ? 'active' : ''}" onclick="selectChip('${pageKey}', '${escapeHtml(chip)}', this)">
-        ${escapeHtml(chip)}
+        ${escapeHtml(getLocalizedChipLabel(chip))}
       </button>
     `).join("");
 
@@ -5147,7 +5400,7 @@
       : "";
 
     const chatBtnHTML = (!item.isCommunity && sellerForChat && sellerForChat !== currentMe)
-      ? `<button type="button" class="btn-details" style="width:100%;padding:9px;margin-top:8px;font-size:12.5px;" onclick="closeModalById('productModal'); openChatModal({ peerHandle: '${escapeHtml(sellerForChat)}', productId: '${escapeHtml(String(item.id || ""))}', productName: '${escapeHtml(item.name || "")}' });">💬 @${escapeHtml(sellerForChat)}</button>`
+      ? `<button type="button" class="btn-details" style="width:100%;padding:9px;margin-top:8px;font-size:12.5px;" onclick="closeModalById('productModal'); openChatModal({ peerHandle: '${escapeHtml(sellerForChat)}', productId: '${escapeHtml(String(item.id || ""))}', productName: '${escapeHtml(item.name || "")}' });">💬 ${escapeHtml(t("messageSeller"))} (@${escapeHtml(sellerForChat)})</button>`
       : "";
 
     document.getElementById("modalBody").innerHTML = `
@@ -5155,7 +5408,7 @@
       <p style="margin-bottom:6px;"><strong>${escapeHtml(t("priceField"))}</strong> <span style="color:var(--secondary);font-weight:800;">${escapeHtml(item.priceText)}</span></p>
       ${item.qty ? `<p style="margin-bottom:6px;"><strong>${escapeHtml(t("availableField"))}</strong> ${escapeHtml(item.qty)}</p>` : ""}
       ${item.location ? `<p style="margin-bottom:6px;"><strong>${escapeHtml(t("locationField"))}</strong> ${escapeHtml(item.location)}</p>` : ""}
-      ${item.chip ? `<p style="margin-bottom:6px;"><strong>${escapeHtml(t("subchipField"))}</strong> ${escapeHtml(item.chip)}</p>` : ""}
+      ${item.chip ? `<p style="margin-bottom:6px;"><strong>${escapeHtml(t("subchipField"))}</strong> ${escapeHtml(getLocalizedChipLabel(item.chip))}</p>` : ""}
       <p style="margin-top:8px;padding:10px;background:#f8f9fa;border-radius:10px;">${escapeHtml(item.desc || t("defaultDesc"))}</p>
       ${buyBtnHTML}
       ${cartBtnHTML}
@@ -5218,7 +5471,7 @@
       if (!res.ok || !data.ok || !Array.isArray(data.messages)) return;
 
       if (!data.messages.length) {
-        box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">...</div>`;
+        box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;padding:12px;">${escapeHtml(t("chatEmpty"))}</div>`;
         return;
       }
 
@@ -5313,7 +5566,7 @@
       const rows = Array.isArray(data.messages) ? data.messages : [];
 
       if (!rows.length) {
-        listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">0</div>`;
+        listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;line-height:1.6;">${escapeHtml(t("chatEmpty"))}</div>`;
         return;
       }
 
@@ -5614,7 +5867,7 @@
     const subSelect = document.getElementById("prodSubchip");
     const chips = subpagesChips[cat] || [];
     subSelect.innerHTML = `<option value="">${escapeHtml(t("chooseSubchip"))}</option>` +
-      chips.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      chips.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(getLocalizedChipLabel(c))}</option>`).join("");
 
     if (chips.length > 0) {
       subSelect.value = chips[0];
@@ -5675,28 +5928,30 @@
 
     const toProcess = files.slice(0, availableSlots);
     for (const file of toProcess) {
+      if (!file.type.startsWith("image/")) continue;
       try {
-        compressedImages.push(await compressImageFile(file));
-      } catch (_) {
-        errorEl.textContent = "Image compression error.";
-      }
+        const compressed = await compressImageFile(file);
+        compressedImages.push(compressed);
+      } catch (_) {}
     }
+
     renderImagesPreview();
     event.target.value = "";
   }
 
-  function removeImage(idx) {
-    compressedImages.splice(idx, 1);
-    document.getElementById("imgError").textContent = "";
+  function removeCompressedImage(index) {
+    compressedImages.splice(index, 1);
     renderImagesPreview();
   }
 
   function renderImagesPreview() {
-    document.getElementById("imgCounter").textContent = `${compressedImages.length} / ${MAX_IMAGES}`;
-    document.getElementById("imagesPreview").innerHTML = compressedImages.map((img, idx) => `
+    const previewEl = document.getElementById("imagesPreview");
+    const counterEl = document.getElementById("imgCounter");
+    counterEl.textContent = `${compressedImages.length} / ${MAX_IMAGES}`;
+    previewEl.innerHTML = compressedImages.map((img, idx) => `
       <div class="img-thumb">
-        <img src="${escapeHtml(img.dataUrl)}" alt="Image ${idx + 1}">
-        <button type="button" class="img-remove" onclick="removeImage(${idx})">×</button>
+        <img src="${escapeHtml(img.dataUrl)}" alt="Photo ${idx + 1}">
+        <button type="button" class="img-remove" onclick="removeCompressedImage(${idx})">×</button>
         <div class="img-badge">${img.kbSize} KB</div>
       </div>
     `).join("");
@@ -5704,105 +5959,99 @@
 
   async function handlePublish(event) {
     event.preventDefault();
-
-    const storeName = (document.getElementById("sellerDisplayName")?.value || "").trim();
-    const enteredHandle = normalizeHandle(document.getElementById("sellerHandleInput")?.value || "");
-    const activeUser = normalizeHandle(piAuthenticatedUser) || enteredHandle;
-
-    if (!activeUser) {
-      alert(t("connectWallet"));
-      return;
-    }
-
-    setCurrentUserHandle(activeUser);
-    setUserApprovedMerchant(activeUser, true);
-    loadSellerStateFromStorage();
-
-    const name = document.getElementById("prodName").value.trim();
-    const category = document.getElementById("prodCategory").value;
-    if (!category || category === "auctions") {
-      showAuctionsSoonNotice();
-      return;
-    }
-
-    const chip = document.getElementById("prodSubchip").value;
-    const qty = document.getElementById("prodQty").value;
-    const unit = document.getElementById("prodUnit").value;
-    const location = document.getElementById("prodLocation").value.trim();
-    const desc = document.getElementById("prodDesc").value.trim();
-    const priceNum = parseFloat(document.getElementById("prodPrice").value);
-    if (!storeName || !name || !category || !chip || !qty || isNaN(priceNum) || !location || !desc) return;
-    const priceText = category === "services" && unit === "day" ? `${priceNum} π / day` : `${priceNum} π`;
-
     const submitBtn = document.getElementById("publishSubmitBtn");
     submitBtn.disabled = true;
-    submitBtn.textContent = "...";
 
-    const imagesUrls = compressedImages.map(img => img.dataUrl);
-    const photoUrl = imagesUrls[0] || null;
-    const qtyLabel = `${qty} ${unit}`;
+    const rawHandleInput = document.getElementById("sellerHandleInput")?.value || "";
+    const sellerHandle = normalizeHandle(piAuthenticatedUser || rawHandleInput);
+    const storeNameInput = (document.getElementById("sellerDisplayName")?.value || "").trim();
+
+    if (!sellerHandle) {
+      alert("يرجى إدخال يوزر حسابك أو ربط محفظة Pi.");
+      submitBtn.disabled = false;
+      return;
+    }
+
+    setCurrentUserHandle(sellerHandle);
+
+    let category = document.getElementById("prodCategory").value;
+    if (category === "auctions") {
+      showAuctionsSoonNotice();
+      category = "plants";
+      document.getElementById("prodCategory").value = "plants";
+    }
+
+    const chip = document.getElementById("prodSubchip").value || (subpagesChips[category] && subpagesChips[category][0]) || "البذور والحبوب";
+    const name = document.getElementById("prodName").value.trim();
+    const qtyNum = parseFloat(document.getElementById("prodQty").value || "1") || 1;
+    const unit = document.getElementById("prodUnit").value || "kg";
+    const qtyLabel = `${qtyNum} ${unit}`;
+    const location = document.getElementById("prodLocation").value.trim();
+    const desc = document.getElementById("prodDesc").value.trim();
+    const priceNum = Math.max(0.01, parseFloat(document.getElementById("prodPrice").value || "0.01") || 0.01);
+    const priceText = `${priceNum} π`;
+
+    if (storeNameInput) {
+      merchantProfile.storeName = storeNameInput;
+    }
+    if (location && !merchantProfile.city) {
+      merchantProfile.city = location;
+    }
+    try {
+      localStorage.setItem(`nabta_merchant_profile_${sellerHandle}`, JSON.stringify(merchantProfile));
+    } catch (_) {}
+    renderMerchantProfile();
+
+    const payload = {
+      name,
+      category,
+      chip,
+      qty_label: qtyLabel,
+      price_num: priceNum,
+      price_text: priceText,
+      is_auction: false,
+      location,
+      description: desc,
+      photo_url: compressedImages[0]?.dataUrl || "",
+      images: compressedImages,
+      approval_status: "pending_approval",
+      is_active: true,
+      seller_username: sellerHandle
+    };
 
     try {
       const res = await fetch("/api/products", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name,
-          category,
-          chip,
-          qty_label: qtyLabel,
-          price_num: priceNum,
-          price_text: priceText,
-          location,
-          description: desc,
-          photo_url: photoUrl,
-          images: imagesUrls,
-          seller_username: activeUser,
-          store_name: storeName,
-          approval_status: "pending_approval",
-          review_status: "pending_approval",
-          is_approved: false,
-          is_active: false
-        })
+        body: JSON.stringify(payload)
       });
-
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.ok) {
-        throw new Error(data.error || "Failed to submit product for review.");
+        throw new Error(data.error || "Failed to publish product.");
       }
 
       await triggerNotification({
         recipientUsername: ADMIN_HANDLE,
-        actorUsername: activeUser,
+        actorUsername: sellerHandle,
         notifType: "product_review",
         title: `🌱 ${name}`,
-        body: `@${activeUser} (${storeName}) • ${priceText}`,
-        targetTab: "moderation",
+        body: `@${sellerHandle} • ${priceText} • ${location}`,
+        targetTab: "products",
         referenceId: data.product?.id ? String(data.product.id) : null
       });
 
-      merchantProfile.storeName = storeName;
-      merchantProfile.city = location;
-      try {
-        localStorage.setItem(`nabta_merchant_profile_${activeUser}`, JSON.stringify(merchantProfile));
-      } catch (_) {}
-
-      activeChipByPage[category] = chip;
       document.getElementById("productForm").reset();
-      handleCategoryModeChange();
       compressedImages = [];
       renderImagesPreview();
       closeModalById("addProductModal");
-      syncMerchantGateVisibility();
-      renderMerchantProfile();
 
       await loadProductsFromApi();
-      alert(`@${activeUser} (${t("pendingLabel")})`);
+      syncAdminVisibility();
+      navigateTo("merchant");
     } catch (err) {
-      alert(err?.message || "Publish error.");
+      alert(err?.message || "Error");
     } finally {
       submitBtn.disabled = false;
-      submitBtn.textContent = t("publishBtn");
     }
   }
 
@@ -5812,264 +6061,248 @@
       return;
     }
 
-    activePage = pageKey;
-    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    document.getElementById(`page-${pageKey}`).classList.add("active");
-
-    document.getElementById("backBtn").style.display = pageKey === "home" ? "none" : "block";
-
-    syncAdminVisibility();
-    syncMerchantGateVisibility();
-
-    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
-    const activeNav = document.getElementById(`nav-${pageKey}`);
-    if (activeNav) activeNav.classList.add("active");
-
-    if (pageKey === "home") {
-      applyFilters();
-      loadProductsFromApi();
-      loadHomeBannersFromSupabase();
-    } else if (pageKey === "merchant") {
+    if (pageKey === "merchant") {
+      syncAdminVisibility();
       loadMerchantProfileFromStorage();
-      renderMerchantKpis();
-      render30DaysSalesChart();
       renderMerchantProductsList();
-      if (isApprovedMerchant) {
-        loadMerchantOrdersAndSummary();
-      }
-    } else {
-      initSubpage(pageKey);
+      loadMerchantOrdersAndSummary();
     }
 
+    activePage = pageKey;
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    const targetPage = document.getElementById(`page-${pageKey}`) || document.getElementById("page-home");
+    if (targetPage) targetPage.classList.add("active");
+
+    document.getElementById("backBtn").style.display = pageKey === "home" ? "none" : "inline-block";
+    document.querySelectorAll(".nav-item").forEach(btn => btn.classList.remove("active"));
+    if (pageKey === "home") {
+      document.getElementById("nav-home").classList.add("active");
+      applyFilters();
+    } else if (pageKey === "community") {
+      document.getElementById("nav-community").classList.add("active");
+      initSubpage("community");
+    } else if (subpagesChips[pageKey]) {
+      initSubpage(pageKey);
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  applyLanguageUI();
-  loadCartFromStorage();
-  loadSellerStateFromStorage();
-  loadMerchantProfileFromStorage();
-  syncAdminVisibility();
-  syncMerchantGateVisibility();
-  recalculateMerchantSummaryFromOrders([]);
-  generateOrderQr();
-  applyFilters();
-  loadProductsFromApi();
-  loadOrdersFromApi();
-  loadUserNotifications();
-  if (isApprovedMerchant) {
-    loadMerchantOrdersAndSummary();
+  function handleBackNavigation() {
+    if (activePage !== "home") {
+      navigateTo("home");
+    } else {
+      window.history.back();
+    }
   }
-</script>
 
-<script>
-(function () {
-  if (window.__NABTA_SIDEBAR_LOADED__) return;
-  window.__NABTA_SIDEBAR_LOADED__ = true;
+  (function injectNabtaSidebar() {
+    if (document.getElementById("nabta-sidebar-backdrop")) return;
 
-  const style = document.createElement("style");
-  style.id = "nabta-sidebar-styles";
-  style.textContent = `
-    #nabta-sidebar-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.6);
-      backdrop-filter: blur(2px);
-      z-index: 9999;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease;
-    }
-    #nabta-sidebar-backdrop.open {
-      opacity: 1;
-      pointer-events: auto;
-    }
-    #nabta-sidebar-drawer {
-      position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      width: min(82vw, 310px);
-      background: #0f172a;
-      color: #f8fafc;
-      border-left: 1px solid #334155;
-      z-index: 10000;
-      transform: translateX(100%);
-      transition: transform 0.24s ease;
-      display: flex;
-      flex-direction: column;
-      padding: 18px 14px;
-      font-family: 'Cairo', system-ui, sans-serif;
-      direction: rtl;
-      text-align: right;
-    }
-    #nabta-sidebar-drawer.open {
-      transform: translateX(0);
-    }
-    .nabta-sb-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding-bottom: 14px;
-      border-bottom: 1px solid #1e293b;
-      margin-bottom: 14px;
-    }
-    .nabta-sb-title {
-      font-size: 16px;
-      font-weight: 800;
-      color: #4ade80;
-    }
-    .nabta-sb-sub {
-      font-size: 11px;
-      color: #94a3b8;
-      margin-top: 2px;
-    }
-    #nabta-sb-close {
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 13px;
-      cursor: pointer;
-    }
-    .nabta-sb-nav {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .nabta-sb-link {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      text-decoration: none;
-      background: #1e293b;
-      color: #f8fafc;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 11px 12px;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .nabta-sb-link.publish-link {
-      background: rgba(22, 163, 74, 0.18);
-      border-color: #16a34a;
-      color: #86efac;
-    }
-    .nabta-sb-link.admin-link {
-      background: rgba(142, 68, 173, 0.22);
-      border-color: #a855f7;
-      color: #e9d5ff;
-    }
-    .nabta-sb-lang-box {
-      margin-top: 8px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 10px 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-    .nabta-sb-lang-label {
-      font-size: 12px;
-      font-weight: 800;
-      color: #e2e8f0;
-    }
-    .nabta-sb-footer {
-      margin-top: auto;
-      padding-top: 12px;
-      border-top: 1px solid #1e293b;
-      font-size: 11px;
-      color: #64748b;
-      text-align: center;
-    }
-  `;
-  document.head.appendChild(style);
+    const style = document.createElement("style");
+    style.textContent = `
+      #nabta-sidebar-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        backdrop-filter: blur(2px);
+        z-index: 9998;
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.25s ease, visibility 0.25s ease;
+      }
+      #nabta-sidebar-backdrop.open {
+        opacity: 1;
+        visibility: visible;
+      }
+      #nabta-sidebar-drawer {
+        position: fixed;
+        top: 0;
+        inset-inline-start: 0;
+        width: 280px;
+        max-width: 84vw;
+        height: 100vh;
+        background: #0f172a;
+        color: #f8fafc;
+        z-index: 9999;
+        transform: translateX(100%);
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        display: flex;
+        flex-direction: column;
+        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+      }
+      body[dir="ltr"] #nabta-sidebar-drawer {
+        transform: translateX(-100%);
+      }
+      #nabta-sidebar-drawer.open {
+        transform: translateX(0);
+      }
+      .nabta-sb-header {
+        padding: 18px 16px;
+        background: linear-gradient(135deg, #14532d 0%, #166534 100%);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      }
+      .nabta-sb-brand {
+        font-size: 17px;
+        font-weight: 800;
+        color: #ffffff;
+        letter-spacing: 0.3px;
+      }
+      .nabta-sb-close {
+        background: rgba(255, 255, 255, 0.15);
+        border: none;
+        color: #ffffff;
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        font-size: 18px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .nabta-sb-lang-box {
+        padding: 10px 14px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        background: rgba(15, 23, 42, 0.75);
+      }
+      .nabta-sb-lang-label {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        color: #94a3b8;
+        margin-bottom: 6px;
+      }
+      .nabta-sb-nav {
+        padding: 12px 10px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        flex: 1;
+        overflow-y: auto;
+      }
+      .nabta-sb-link {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 12px;
+        border-radius: 10px;
+        color: #e2e8f0;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        transition: background 0.2s ease, color 0.2s ease;
+        cursor: pointer;
+      }
+      .nabta-sb-link:hover {
+        background: rgba(34, 197, 94, 0.16);
+        color: #4ade80;
+      }
+      .nabta-sb-link.admin-link {
+        margin-top: 8px;
+        background: rgba(234, 179, 8, 0.12);
+        color: #facc15;
+        border: 1px solid rgba(250, 204, 21, 0.25);
+        display: none;
+      }
+      .nabta-sb-link.admin-link:hover {
+        background: rgba(234, 179, 8, 0.22);
+      }
+      .nabta-sb-footer {
+        padding: 12px 16px;
+        font-size: 11.5px;
+        color: #94a3b8;
+        border-top: 1px solid rgba(255, 255, 255, 0.08);
+        text-align: center;
+      }
+    `;
+    document.head.appendChild(style);
 
-  const backdrop = document.createElement("div");
-  backdrop.id = "nabta-sidebar-backdrop";
+    const backdrop = document.createElement("div");
+    backdrop.id = "nabta-sidebar-backdrop";
 
-  const drawer = document.createElement("aside");
-  drawer.id = "nabta-sidebar-drawer";
-  drawer.setAttribute("aria-label", "القائمة الرئيسية");
-
-  const initLang = typeof currentLang !== "undefined" ? currentLang : "ar";
-  const dTr = (BATCH_3_TRANSLATIONS && BATCH_3_TRANSLATIONS[initLang]) || BATCH_3_TRANSLATIONS.ar;
-
-  drawer.innerHTML = `
-    <div class="nabta-sb-header">
-      <div>
-        <div class="nabta-sb-title">🌿 Nabta Afro</div>
-        <div class="nabta-sb-sub">Pi Network Mainnet</div>
+    const drawer = document.createElement("aside");
+    drawer.id = "nabta-sidebar-drawer";
+    drawer.setAttribute("aria-label", "القائمة الجانبية");
+    drawer.innerHTML = `
+      <div class="nabta-sb-header">
+        <span class="nabta-sb-brand">🌿 Nabta Afro</span>
+        <button type="button" class="nabta-sb-close" id="nabta-sb-close-btn" aria-label="إغلاق القائمة">×</button>
       </div>
-      <button id="nabta-sb-close" type="button" aria-label="إغلاق القائمة">✕</button>
-    </div>
-    <nav class="nabta-sb-nav">
-      <a class="nabta-sb-link" href="#home" data-nav="home"><span id="nabta-sb-home-label">🏠 ${dTr.drawerMarket}</span><span>←</span></a>
-      <a class="nabta-sb-link" href="#merchant" data-nav="merchant"><span id="nabta-sb-merchant-label">🏪 ${dTr.drawerMerchant}</span><span>←</span></a>
-      <a class="nabta-sb-link publish-link" href="#publish" data-nav="publish"><span id="nabta-sb-publish-label">🌱 ${dTr.drawerPostProduct}</span><span>+</span></a>
-      <a class="nabta-sb-link admin-link" id="nabta-sb-admin-link" href="admin.html" style="display:none;"><span id="nabta-sb-admin-label">🛡️ ${dTr.drawerAdmin} (@aamergamil)</span><span>↗</span></a>
       <div class="nabta-sb-lang-box">
-        <label class="nabta-sb-lang-label" id="nabta-sb-lang-label" for="langSelect">🌐 اللغة / Language / 语言</label>
+        <label class="nabta-sb-lang-label" for="langSelect" id="nabta-sb-lang-label">🌐 اللغة / Language / 语言</label>
         <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
           <option value="ar">العربية (AR)</option>
           <option value="en">English (EN)</option>
           <option value="zh">中文 (ZH)</option>
         </select>
       </div>
-    </nav>
-    <div class="nabta-sb-footer">Nabta Afro • Mainnet</div>
-  `;
+      <nav class="nabta-sb-nav">
+        <a class="nabta-sb-link" id="nabta-sb-home-link" href="javascript:void(0)"><span id="nabta-sb-home-label">🏠 السوق</span></a>
+        <a class="nabta-sb-link" id="nabta-sb-merchant-link" href="javascript:void(0)"><span id="nabta-sb-merchant-label">🏪 لوحة التاجر</span></a>
+        <a class="nabta-sb-link" id="nabta-sb-publish-link" href="javascript:void(0)"><span id="nabta-sb-publish-label">🌱 انشر منتجك</span></a>
+        <a class="nabta-sb-link admin-link" id="nabta-sb-admin-link" href="admin.html"><span id="nabta-sb-admin-label">🛡️ لوحة الإدارة (@aamergamil)</span></a>
+      </nav>
+      <div class="nabta-sb-footer">Nabta Afro • Pi Mainnet</div>
+    `;
 
-  document.body.appendChild(backdrop);
-  document.body.appendChild(drawer);
+    document.body.appendChild(backdrop);
+    document.body.appendChild(drawer);
 
-  function openDrawer() {
-    if (typeof syncAdminVisibility === "function") syncAdminVisibility();
-    backdrop.classList.add("open");
-    drawer.classList.add("open");
-  }
+    function openDrawer() {
+      syncAdminVisibility();
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+    }
 
-  function closeDrawer() {
-    backdrop.classList.remove("open");
-    drawer.classList.remove("open");
-  }
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+    }
 
-  document.addEventListener("click", (e) => {
-    const trigger = e.target.closest("#nabta-menu-trigger, .menu-btn, [data-menu-toggle]");
-    if (trigger) {
+    document.getElementById("nabta-menu-trigger").addEventListener("click", openDrawer);
+    document.getElementById("nabta-sb-close-btn").addEventListener("click", closeDrawer);
+    backdrop.addEventListener("click", closeDrawer);
+
+    document.getElementById("nabta-sb-home-link").addEventListener("click", (e) => {
       e.preventDefault();
-      e.stopPropagation();
-      openDrawer();
-      return;
-    }
-    if (e.target === backdrop || e.target.closest("#nabta-sb-close")) {
       closeDrawer();
-      return;
-    }
-    const navLink = e.target.closest("#nabta-sidebar-drawer .nabta-sb-link[data-nav]");
-    if (navLink) {
+      navigateTo("home");
+    });
+
+    document.getElementById("nabta-sb-merchant-link").addEventListener("click", (e) => {
       e.preventDefault();
-      const target = navLink.getAttribute("data-nav");
       closeDrawer();
-      if (target === "publish") {
-        if (typeof startSellerPublishFlow === "function") startSellerPublishFlow();
-        else if (typeof openAddProductModal === "function") openAddProductModal();
-      } else if (typeof navigateTo === "function") {
-        navigateTo(target);
-      }
-    }
-  });
+      navigateTo("merchant");
+    });
 
-  document.addEventListener("keydown", (e) => {
-    if (e.key === "Escape") closeDrawer();
-  });
+    document.getElementById("nabta-sb-publish-link").addEventListener("click", (e) => {
+      e.preventDefault();
+      closeDrawer();
+      startSellerPublishFlow();
+    });
 
-  if (typeof applyLanguageUI === "function") {
-    applyLanguageUI();
-  }
-})();
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeDrawer();
+    });
+  })();
+
+  window.addEventListener("DOMContentLoaded", () => {
+    setLanguage(currentLang, false);
+    handleCategoryModeChange();
+    loadCartFromStorage();
+    loadMerchantProfileFromStorage();
+    syncAdminVisibility();
+    recalculateMerchantSummaryFromOrders([]);
+    generateOrderQr();
+    applyFilters();
+    loadProductsFromApi();
+    loadOrdersFromApi();
+    loadMerchantOrdersAndSummary();
+    loadUserNotifications();
+  });
 </script>
 </body>
 </html>
