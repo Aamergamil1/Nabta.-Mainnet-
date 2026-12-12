@@ -27,6 +27,7 @@
       font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
+    html,
     body {
       background-color: var(--bg-color);
       color: var(--text-main);
@@ -34,6 +35,7 @@
       justify-content: center;
       min-height: 100vh;
       padding-bottom: 84px;
+      overflow-x: hidden;
     }
 
     body[dir="ltr"] {
@@ -2979,6 +2981,23 @@
     }
   };
 
+  function dismissBackdropAndDrawerOnLangChange() {
+    const backdrop = document.getElementById("nabta-sidebar-backdrop");
+    const drawer = document.getElementById("nabta-sidebar-drawer");
+
+    if (backdrop) {
+      backdrop.classList.remove("open");
+      backdrop.setAttribute("data-open", "false");
+      backdrop.style.display = "none";
+      backdrop.style.pointerEvents = "none";
+    }
+    if (drawer) {
+      drawer.classList.remove("open");
+      drawer.setAttribute("data-open", "false");
+      drawer.style.display = "none";
+    }
+  }
+
   function detectDeviceLanguage() {
     try {
       const saved = localStorage.getItem("nabta_lang");
@@ -3190,6 +3209,7 @@
         localStorage.setItem("nabta_lang", lang);
       } catch (_) {}
     }
+    dismissBackdropAndDrawerOnLangChange();
     applyLanguageUI();
     renderDynamicBanners(activeBannerSlides);
     renderCartBadge();
@@ -5902,8 +5922,12 @@
           const ctx = canvas.getContext("2d");
           ctx.drawImage(img, 0, 0, width, height);
           const dataUrl = canvas.toDataURL("image/jpeg", quality);
-          const kbSize = Math.max(1, Math.round(((dataUrl.length * 3) / 4) / 1024));
-          resolve({ dataUrl, kbSize });
+          const approxBytes = Math.round((dataUrl.length * 3) / 4);
+          resolve({
+            name: file.name,
+            dataUrl,
+            kbSize: Math.max(1, Math.round(approxBytes / 1024))
+          });
         };
         img.onerror = reject;
         img.src = e.target.result;
@@ -5915,24 +5939,31 @@
 
   async function handleImagesUpload(event) {
     const files = Array.from(event.target.files || []);
-    const errorEl = document.getElementById("imgError");
-    errorEl.textContent = "";
+    const imgError = document.getElementById("imgError");
+    imgError.textContent = "";
+
     if (!files.length) return;
 
-    const availableSlots = MAX_IMAGES - compressedImages.length;
-    if (availableSlots <= 0) {
-      errorEl.textContent = `${MAX_IMAGES} / ${MAX_IMAGES}`;
+    const remainingSlots = MAX_IMAGES - compressedImages.length;
+    if (remainingSlots <= 0) {
+      imgError.textContent = `5 / 5`;
       event.target.value = "";
       return;
     }
 
-    const toProcess = files.slice(0, availableSlots);
-    for (const file of toProcess) {
+    const batch = files.slice(0, remainingSlots);
+    if (files.length > remainingSlots) {
+      imgError.textContent = `${MAX_IMAGES} / ${files.length}`;
+    }
+
+    for (const file of batch) {
       if (!file.type.startsWith("image/")) continue;
       try {
         const compressed = await compressImageFile(file);
         compressedImages.push(compressed);
-      } catch (_) {}
+      } catch (_) {
+        imgError.textContent = "Error";
+      }
     }
 
     renderImagesPreview();
@@ -5941,82 +5972,105 @@
 
   function removeCompressedImage(index) {
     compressedImages.splice(index, 1);
+    document.getElementById("imgError").textContent = "";
     renderImagesPreview();
   }
 
   function renderImagesPreview() {
-    const previewEl = document.getElementById("imagesPreview");
-    const counterEl = document.getElementById("imgCounter");
-    counterEl.textContent = `${compressedImages.length} / ${MAX_IMAGES}`;
-    previewEl.innerHTML = compressedImages.map((img, idx) => `
+    const preview = document.getElementById("imagesPreview");
+    const counter = document.getElementById("imgCounter");
+    counter.textContent = `${compressedImages.length} / ${MAX_IMAGES}`;
+
+    if (!compressedImages.length) {
+      preview.innerHTML = "";
+      return;
+    }
+
+    preview.innerHTML = compressedImages.map((img, idx) => `
       <div class="img-thumb">
-        <img src="${escapeHtml(img.dataUrl)}" alt="Photo ${idx + 1}">
-        <button type="button" class="img-remove" onclick="removeCompressedImage(${idx})">×</button>
+        <img src="${escapeHtml(img.dataUrl)}" alt="${escapeHtml(img.name)}">
+        <button type="button" class="img-remove" onclick="removeCompressedImage(${idx})" title="حذف">✕</button>
         <div class="img-badge">${img.kbSize} KB</div>
       </div>
     `).join("");
   }
 
+  function formatQtyWithGlobalUnit(qtyVal, unitKey) {
+    const labels = {
+      kg: `${qtyVal} kg`,
+      ton: `${qtyVal} ton`,
+      g: `${qtyVal} g`,
+      head: `${qtyVal} head`,
+      l: `${qtyVal} L`,
+      unit: `${qtyVal} unit`,
+      day: `${qtyVal} day`
+    };
+    return labels[unitKey] || `${qtyVal} ${unitKey}`;
+  }
+
   async function handlePublish(event) {
     event.preventDefault();
-    const submitBtn = document.getElementById("publishSubmitBtn");
-    submitBtn.disabled = true;
+    const imgError = document.getElementById("imgError");
+    imgError.textContent = "";
 
-    const rawHandleInput = document.getElementById("sellerHandleInput")?.value || "";
-    const sellerHandle = normalizeHandle(piAuthenticatedUser || rawHandleInput);
-    const storeNameInput = (document.getElementById("sellerDisplayName")?.value || "").trim();
-
+    const sellerDisplayName = document.getElementById("sellerDisplayName").value.trim();
+    const rawHandle = document.getElementById("sellerHandleInput").value.trim();
+    const sellerHandle = normalizeHandle(rawHandle || getCurrentUserHandle());
     if (!sellerHandle) {
-      alert("يرجى إدخال يوزر حسابك أو ربط محفظة Pi.");
-      submitBtn.disabled = false;
+      alert("يرجى إدخال يوزر حسابك (Pi Username) أو ربط محفظة Pi.");
+      return;
+    }
+    setCurrentUserHandle(sellerHandle);
+    setUserApprovedMerchant(sellerHandle, true);
+
+    const catSelect = document.getElementById("prodCategory");
+    let category = catSelect.value;
+    if (category === "auctions") {
+      showAuctionsSoonNotice();
+      catSelect.value = "plants";
+      category = "plants";
+    }
+
+    const chip = document.getElementById("prodSubchip").value;
+    const name = document.getElementById("prodName").value.trim();
+    const qtyNum = parseFloat(document.getElementById("prodQty").value);
+    const unitKey = document.getElementById("prodUnit").value;
+    const location = document.getElementById("prodLocation").value.trim();
+    const desc = document.getElementById("prodDesc").value.trim();
+
+    if (!sellerDisplayName || !category || !chip || !name || isNaN(qtyNum) || qtyNum <= 0 || !location || !desc) {
       return;
     }
 
-    setCurrentUserHandle(sellerHandle);
-
-    let category = document.getElementById("prodCategory").value;
-    if (category === "auctions") {
-      showAuctionsSoonNotice();
-      category = "plants";
-      document.getElementById("prodCategory").value = "plants";
+    const qtyFormatted = formatQtyWithGlobalUnit(qtyNum, unitKey);
+    const priceNum = parseFloat(document.getElementById("prodPrice").value);
+    if (isNaN(priceNum) || priceNum <= 0) {
+      alert("يرجى إدخال سعر صحيح أكبر من صفر.");
+      return;
     }
-
-    const chip = document.getElementById("prodSubchip").value || (subpagesChips[category] && subpagesChips[category][0]) || "البذور والحبوب";
-    const name = document.getElementById("prodName").value.trim();
-    const qtyNum = parseFloat(document.getElementById("prodQty").value || "1") || 1;
-    const unit = document.getElementById("prodUnit").value || "kg";
-    const qtyLabel = `${qtyNum} ${unit}`;
-    const location = document.getElementById("prodLocation").value.trim();
-    const desc = document.getElementById("prodDesc").value.trim();
-    const priceNum = Math.max(0.01, parseFloat(document.getElementById("prodPrice").value || "0.01") || 0.01);
     const priceText = `${priceNum} π`;
 
-    if (storeNameInput) {
-      merchantProfile.storeName = storeNameInput;
-    }
-    if (location && !merchantProfile.city) {
-      merchantProfile.city = location;
-    }
-    try {
-      localStorage.setItem(`nabta_merchant_profile_${sellerHandle}`, JSON.stringify(merchantProfile));
-    } catch (_) {}
-    renderMerchantProfile();
+    const submitBtn = document.getElementById("publishSubmitBtn");
+    submitBtn.disabled = true;
+    submitBtn.textContent = "...";
 
     const payload = {
       name,
       category,
       chip,
-      qty_label: qtyLabel,
       price_num: priceNum,
       price_text: priceText,
-      is_auction: false,
+      qty_label: qtyFormatted,
       location,
+      delivery_area: location,
       description: desc,
       photo_url: compressedImages[0]?.dataUrl || "",
       images: compressedImages,
+      is_auction: false,
+      seller_username: sellerHandle,
+      seller_display_name: sellerDisplayName,
       approval_status: "pending_approval",
-      is_active: true,
-      seller_username: sellerHandle
+      is_active: false
     };
 
     try {
@@ -6030,14 +6084,15 @@
         throw new Error(data.error || "Failed to publish product.");
       }
 
+      const createdId = data.product?.id ? String(data.product.id) : null;
       await triggerNotification({
         recipientUsername: ADMIN_HANDLE,
         actorUsername: sellerHandle,
         notifType: "product_review",
         title: `🌱 ${name}`,
-        body: `@${sellerHandle} • ${priceText} • ${location}`,
+        body: `@${sellerHandle} (${sellerDisplayName}) • ${priceText} • ${location}`,
         targetTab: "products",
-        referenceId: data.product?.id ? String(data.product.id) : null
+        referenceId: createdId
       });
 
       document.getElementById("productForm").reset();
@@ -6046,12 +6101,13 @@
       closeModalById("addProductModal");
 
       await loadProductsFromApi();
-      syncAdminVisibility();
       navigateTo("merchant");
+      alert(`${name} (${priceText})`);
     } catch (err) {
       alert(err?.message || "Error");
     } finally {
       submitBtn.disabled = false;
+      submitBtn.textContent = t("publishBtn");
     }
   }
 
@@ -6060,248 +6116,321 @@
       showAuctionsSoonNotice();
       return;
     }
+    activePage = pageKey;
+    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+    const targetPage = document.getElementById(`page-${pageKey}`);
+    if (targetPage) targetPage.classList.add("active");
 
-    if (pageKey === "merchant") {
-      syncAdminVisibility();
+    document.querySelectorAll(".nav-item").forEach(n => n.classList.remove("active"));
+    if (pageKey === "home") {
+      const navHome = document.getElementById("nav-home");
+      if (navHome) navHome.classList.add("active");
+    } else if (pageKey === "community") {
+      const navComm = document.getElementById("nav-community");
+      if (navComm) navComm.classList.add("active");
+    }
+
+    const backBtn = document.getElementById("backBtn");
+    if (backBtn) {
+      backBtn.style.display = pageKey === "home" ? "none" : "inline-block";
+    }
+
+    if (pageKey === "home") {
+      applyFilters();
+    } else if (pageKey === "merchant") {
+      syncMerchantGateVisibility();
       loadMerchantProfileFromStorage();
       renderMerchantProductsList();
       loadMerchantOrdersAndSummary();
-    }
-
-    activePage = pageKey;
-    document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-    const targetPage = document.getElementById(`page-${pageKey}`) || document.getElementById("page-home");
-    if (targetPage) targetPage.classList.add("active");
-
-    document.getElementById("backBtn").style.display = pageKey === "home" ? "none" : "inline-block";
-    document.querySelectorAll(".nav-item").forEach(btn => btn.classList.remove("active"));
-    if (pageKey === "home") {
-      document.getElementById("nav-home").classList.add("active");
-      applyFilters();
-    } else if (pageKey === "community") {
-      document.getElementById("nav-community").classList.add("active");
-      initSubpage("community");
     } else if (subpagesChips[pageKey]) {
       initSubpage(pageKey);
     }
+
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function handleBackNavigation() {
-    if (activePage !== "home") {
-      navigateTo("home");
-    } else {
-      window.history.back();
-    }
-  }
-
-  (function injectNabtaSidebar() {
-    if (document.getElementById("nabta-sidebar-backdrop")) return;
-
-    const style = document.createElement("style");
-    style.textContent = `
-      #nabta-sidebar-backdrop {
-        position: fixed;
-        inset: 0;
-        background: rgba(15, 23, 42, 0.55);
-        backdrop-filter: blur(2px);
-        z-index: 9998;
-        opacity: 0;
-        visibility: hidden;
-        transition: opacity 0.25s ease, visibility 0.25s ease;
-      }
-      #nabta-sidebar-backdrop.open {
-        opacity: 1;
-        visibility: visible;
-      }
-      #nabta-sidebar-drawer {
-        position: fixed;
-        top: 0;
-        inset-inline-start: 0;
-        width: 280px;
-        max-width: 84vw;
-        height: 100vh;
-        background: #0f172a;
-        color: #f8fafc;
-        z-index: 9999;
-        transform: translateX(100%);
-        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-        display: flex;
-        flex-direction: column;
-        box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
-      }
-      body[dir="ltr"] #nabta-sidebar-drawer {
-        transform: translateX(-100%);
-      }
-      #nabta-sidebar-drawer.open {
-        transform: translateX(0);
-      }
-      .nabta-sb-header {
-        padding: 18px 16px;
-        background: linear-gradient(135deg, #14532d 0%, #166534 100%);
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-      }
-      .nabta-sb-brand {
-        font-size: 17px;
-        font-weight: 800;
-        color: #ffffff;
-        letter-spacing: 0.3px;
-      }
-      .nabta-sb-close {
-        background: rgba(255, 255, 255, 0.15);
-        border: none;
-        color: #ffffff;
-        width: 32px;
-        height: 32px;
-        border-radius: 8px;
-        font-size: 18px;
-        cursor: pointer;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .nabta-sb-lang-box {
-        padding: 10px 14px;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        background: rgba(15, 23, 42, 0.75);
-      }
-      .nabta-sb-lang-label {
-        display: block;
-        font-size: 11px;
-        font-weight: 700;
-        color: #94a3b8;
-        margin-bottom: 6px;
-      }
-      .nabta-sb-nav {
-        padding: 12px 10px;
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        flex: 1;
-        overflow-y: auto;
-      }
-      .nabta-sb-link {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 11px 12px;
-        border-radius: 10px;
-        color: #e2e8f0;
-        text-decoration: none;
-        font-size: 14px;
-        font-weight: 600;
-        transition: background 0.2s ease, color 0.2s ease;
-        cursor: pointer;
-      }
-      .nabta-sb-link:hover {
-        background: rgba(34, 197, 94, 0.16);
-        color: #4ade80;
-      }
-      .nabta-sb-link.admin-link {
-        margin-top: 8px;
-        background: rgba(234, 179, 8, 0.12);
-        color: #facc15;
-        border: 1px solid rgba(250, 204, 21, 0.25);
-        display: none;
-      }
-      .nabta-sb-link.admin-link:hover {
-        background: rgba(234, 179, 8, 0.22);
-      }
-      .nabta-sb-footer {
-        padding: 12px 16px;
-        font-size: 11.5px;
-        color: #94a3b8;
-        border-top: 1px solid rgba(255, 255, 255, 0.08);
-        text-align: center;
-      }
-    `;
-    document.head.appendChild(style);
+  (function initNabtaSidebar() {
+    const isRtl = () => document.documentElement.dir === "rtl";
 
     const backdrop = document.createElement("div");
     backdrop.id = "nabta-sidebar-backdrop";
+    backdrop.setAttribute("data-open", "false");
+    backdrop.style.cssText = `
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 9998;
+      display: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    `;
 
     const drawer = document.createElement("aside");
     drawer.id = "nabta-sidebar-drawer";
+    drawer.setAttribute("data-open", "false");
     drawer.setAttribute("aria-label", "القائمة الجانبية");
-    drawer.innerHTML = `
-      <div class="nabta-sb-header">
-        <span class="nabta-sb-brand">🌿 Nabta Afro</span>
-        <button type="button" class="nabta-sb-close" id="nabta-sb-close-btn" aria-label="إغلاق القائمة">×</button>
-      </div>
-      <div class="nabta-sb-lang-box">
-        <label class="nabta-sb-lang-label" for="langSelect" id="nabta-sb-lang-label">🌐 اللغة / Language / 语言</label>
-        <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
-          <option value="ar">العربية (AR)</option>
-          <option value="en">English (EN)</option>
-          <option value="zh">中文 (ZH)</option>
-        </select>
-      </div>
-      <nav class="nabta-sb-nav">
-        <a class="nabta-sb-link" id="nabta-sb-home-link" href="javascript:void(0)"><span id="nabta-sb-home-label">🏠 السوق</span></a>
-        <a class="nabta-sb-link" id="nabta-sb-merchant-link" href="javascript:void(0)"><span id="nabta-sb-merchant-label">🏪 لوحة التاجر</span></a>
-        <a class="nabta-sb-link" id="nabta-sb-publish-link" href="javascript:void(0)"><span id="nabta-sb-publish-label">🌱 انشر منتجك</span></a>
-        <a class="nabta-sb-link admin-link" id="nabta-sb-admin-link" href="admin.html"><span id="nabta-sb-admin-label">🛡️ لوحة الإدارة (@aamergamil)</span></a>
-      </nav>
-      <div class="nabta-sb-footer">Nabta Afro • Pi Mainnet</div>
+    drawer.style.cssText = `
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      width: 275px;
+      max-width: 82vw;
+      background: #0f172a;
+      color: #f8fafc;
+      z-index: 9999;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+      display: none;
+      flex-direction: column;
+      padding: 18px 14px;
+      gap: 10px;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
     `;
+
+    const headerBox = document.createElement("div");
+    headerBox.style.cssText = `
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    `;
+
+    const brandTitle = document.createElement("div");
+    brandTitle.textContent = "Nabta Afro";
+    brandTitle.style.cssText = `
+      font-weight: 800;
+      font-size: 16px;
+      color: #4ade80;
+      letter-spacing: 0.4px;
+      direction: ltr;
+      unicode-bidi: isolate;
+    `;
+
+    const closeBtn = document.createElement("button");
+    closeBtn.type = "button";
+    closeBtn.setAttribute("aria-label", "إغلاق القائمة");
+    closeBtn.textContent = "✕";
+    closeBtn.style.cssText = `
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      font-size: 15px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    `;
+
+    headerBox.appendChild(brandTitle);
+    headerBox.appendChild(closeBtn);
+
+    const langBox = document.createElement("div");
+    langBox.style.cssText = `
+      padding: 6px 2px 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    `;
+
+    const langLabel = document.createElement("div");
+    langLabel.id = "nabta-sb-lang-label";
+    langLabel.textContent = t("langDrawerLabel");
+    langLabel.style.cssText = `
+      font-size: 12px;
+      color: #94a3b8;
+      margin-bottom: 6px;
+      font-weight: 700;
+    `;
+
+    const langSelect = document.createElement("select");
+    langSelect.id = "langSelect";
+    langSelect.className = "lang-select";
+    langSelect.setAttribute("aria-label", "اللغة");
+    langSelect.innerHTML = `
+      <option value="ar">العربية (AR)</option>
+      <option value="en">English (EN)</option>
+      <option value="zh">中文 (ZH)</option>
+    `;
+    langSelect.value = currentLang;
+    langSelect.addEventListener("change", (e) => {
+      const chosenLang = e.target.value;
+      closeDrawer();
+      setLanguage(chosenLang, true);
+    });
+
+    langBox.appendChild(langLabel);
+    langBox.appendChild(langSelect);
+
+    const navList = document.createElement("nav");
+    navList.style.cssText = `
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 4px;
+    `;
+
+    function createNavItem(id, label, onClick) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.id = id;
+      btn.textContent = label;
+      btn.style.cssText = `
+        width: 100%;
+        text-align: start;
+        background: rgba(255, 255, 255, 0.04);
+        color: #f1f5f9;
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: 10px;
+        padding: 11px 12px;
+        font-size: 14px;
+        font-weight: 700;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        transition: background 0.2s ease;
+      `;
+      btn.addEventListener("mouseenter", () => {
+        btn.style.background = "rgba(74, 222, 128, 0.14)";
+      });
+      btn.addEventListener("mouseleave", () => {
+        btn.style.background = "rgba(255, 255, 255, 0.04)";
+      });
+      btn.addEventListener("click", () => {
+        closeDrawer();
+        onClick();
+      });
+      return btn;
+    }
+
+    const homeLink = createNavItem("nabta-sb-home-label", `🏠 ${t("drawerMarket")}`, () => {
+      if (typeof navigateTo === "function") navigateTo("home");
+    });
+
+    const merchantLink = createNavItem("nabta-sb-merchant-label", `🏪 ${t("drawerMerchant")}`, () => {
+      if (typeof navigateTo === "function") navigateTo("merchant");
+    });
+
+    const publishLink = createNavItem("nabta-sb-publish-label", `🌱 ${t("drawerPostProduct")}`, () => {
+      if (typeof startSellerPublishFlow === "function") startSellerPublishFlow();
+    });
+
+    const adminLink = createNavItem("nabta-sb-admin-label", `🛡️ ${t("drawerAdmin")} (@${ADMIN_HANDLE})`, () => {
+      if (!isCurrentUserAdmin()) {
+        alert(`@${ADMIN_HANDLE}`);
+        return;
+      }
+      window.location.href = "/admin.html";
+    });
+    adminLink.style.display = "none";
+
+    navList.appendChild(homeLink);
+    navList.appendChild(merchantLink);
+    navList.appendChild(publishLink);
+    navList.appendChild(adminLink);
+
+    drawer.appendChild(headerBox);
+    drawer.appendChild(langBox);
+    drawer.appendChild(navList);
 
     document.body.appendChild(backdrop);
     document.body.appendChild(drawer);
 
+    function positionDrawerClosed() {
+      drawer.style.display = "flex";
+      if (isRtl()) {
+        drawer.style.right = "0px";
+        drawer.style.left = "auto";
+        drawer.style.transform = "translateX(100%)";
+      } else {
+        drawer.style.left = "0px";
+        drawer.style.right = "auto";
+        drawer.style.transform = "translateX(-100%)";
+      }
+    }
+
     function openDrawer() {
-      syncAdminVisibility();
-      drawer.classList.add("open");
-      backdrop.classList.add("open");
+      positionDrawerClosed();
+      backdrop.style.display = "block";
+      backdrop.style.pointerEvents = "auto";
+      backdrop.setAttribute("data-open", "true");
+      drawer.setAttribute("data-open", "true");
+      requestAnimationFrame(() => {
+        backdrop.style.opacity = "1";
+        backdrop.classList.add("open");
+        drawer.style.transform = "translateX(0)";
+        drawer.classList.add("open");
+      });
     }
 
     function closeDrawer() {
-      drawer.classList.remove("open");
+      backdrop.style.opacity = "0";
       backdrop.classList.remove("open");
+      backdrop.setAttribute("data-open", "false");
+      backdrop.style.pointerEvents = "none";
+      drawer.classList.remove("open");
+      drawer.setAttribute("data-open", "false");
+      if (isRtl()) {
+        drawer.style.transform = "translateX(100%)";
+      } else {
+        drawer.style.transform = "translateX(-100%)";
+      }
+      setTimeout(() => {
+        if (backdrop.getAttribute("data-open") !== "true") {
+          backdrop.style.display = "none";
+        }
+        if (drawer.getAttribute("data-open") !== "true") {
+          drawer.style.display = "none";
+        }
+      }, 280);
     }
 
-    document.getElementById("nabta-menu-trigger").addEventListener("click", openDrawer);
-    document.getElementById("nabta-sb-close-btn").addEventListener("click", closeDrawer);
+    window.nabtaDismissDrawerAndBackdrop = closeDrawer;
+
+    positionDrawerClosed();
+    drawer.style.display = "none";
+
+    const triggerBtn = document.getElementById("nabta-menu-trigger");
+    if (triggerBtn) {
+      triggerBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        openDrawer();
+      });
+    }
+
+    closeBtn.addEventListener("click", closeDrawer);
     backdrop.addEventListener("click", closeDrawer);
-
-    document.getElementById("nabta-sb-home-link").addEventListener("click", (e) => {
-      e.preventDefault();
-      closeDrawer();
-      navigateTo("home");
-    });
-
-    document.getElementById("nabta-sb-merchant-link").addEventListener("click", (e) => {
-      e.preventDefault();
-      closeDrawer();
-      navigateTo("merchant");
-    });
-
-    document.getElementById("nabta-sb-publish-link").addEventListener("click", (e) => {
-      e.preventDefault();
-      closeDrawer();
-      startSellerPublishFlow();
-    });
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeDrawer();
     });
+
+    const dirObserver = new MutationObserver(() => {
+      if (drawer.getAttribute("data-open") !== "true") {
+        positionDrawerClosed();
+        drawer.style.display = "none";
+      }
+    });
+    dirObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["dir", "lang"] });
   })();
 
-  window.addEventListener("DOMContentLoaded", () => {
-    setLanguage(currentLang, false);
-    handleCategoryModeChange();
+  window.addEventListener("DOMContentLoaded", async () => {
+    dismissBackdropAndDrawerOnLangChange();
     loadCartFromStorage();
     loadMerchantProfileFromStorage();
     syncAdminVisibility();
-    recalculateMerchantSummaryFromOrders([]);
+    applyLanguageUI();
+    renderMerchantKpis();
+    render30DaysSalesChart();
     generateOrderQr();
     applyFilters();
-    loadProductsFromApi();
-    loadOrdersFromApi();
-    loadMerchantOrdersAndSummary();
-    loadUserNotifications();
+    renderUserNotificationBadge();
+    await loadProductsFromApi();
+    await Promise.all([loadOrdersFromApi(), loadMerchantOrdersAndSummary(), loadUserNotifications()]);
   });
 </script>
 </body>
