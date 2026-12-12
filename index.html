@@ -2194,12 +2194,57 @@
   const SUPABASE_URL = "https://vasibwuhotyawgeamttc.supabase.co/rest/v1/";
   const SUPABASE_ANON_KEY = "sb_publishable_x521cd9gs5O20_swlO_psw_pvY_SGj2";
 
+  const BATCH_3_TRANSLATIONS = {
+    en: {
+      locationGiza: "Giza",
+      drawerMarket: "Market",
+      drawerMerchant: "Merchant Dashboard",
+      drawerPostProduct: "Post Your Product",
+      drawerOrders: "My Orders",
+      drawerChat: "Chat",
+      drawerAdmin: "Admin Dashboard",
+      bannerGreetingTitle: "Greeting from Nabta Afro Admin",
+      bannerNewYearText: "Happy New Year to you all",
+      bannerBlessingsText: "Thank you for your trust in us, and we wish you a year full of goodness and blessings",
+      bannerBrowseBtn: "Browse Market",
+      cardYourMerchantProduct: "Your Product (Merchant Hub)"
+    },
+    zh: {
+      locationGiza: "吉萨",
+      drawerMarket: "集市",
+      drawerMerchant: "商家工作台",
+      drawerPostProduct: "发布商品",
+      drawerOrders: "我的订单",
+      drawerChat: "聊天",
+      drawerAdmin: "管理后台",
+      bannerGreetingTitle: "来自 Nabta Afro 管理团队的新春问候",
+      bannerNewYearText: "祝大家新年快乐",
+      bannerBlessingsText: "感谢您的信任，祝愿新的一年平安顺遂、福泽绵长",
+      bannerBrowseBtn: "浏览集市",
+      cardYourMerchantProduct: "你的商品（商家后台）"
+    },
+    ar: {
+      locationGiza: "الجيزة",
+      drawerMarket: "السوق",
+      drawerMerchant: "لوحة التاجر",
+      drawerPostProduct: "انشر منتجك",
+      drawerOrders: "طلباتي",
+      drawerChat: "الدردشة",
+      drawerAdmin: "لوحة الإدارة",
+      bannerGreetingTitle: "معايدة من إدارة Nabta Afro",
+      bannerNewYearText: "كل عام وأنتم بخير بمناسبة السنة الجديدة",
+      bannerBlessingsText: "نشكركم لثقتكم بنا، ونتمنى عاماً مليئاً بالخير والبركة",
+      bannerBrowseBtn: "تصفح السوق",
+      cardYourMerchantProduct: "منتجك (لوحة التاجر)"
+    }
+  };
+
   const FALLBACK_BANNERS = [
     {
-      badge_text: "🎉 معايدة من إدارة Nabta Afro",
-      title: "كل عام وأنتم بخير بمناسبة السنة الجديدة",
-      subtitle: "نشكر ثقتكم بنا، ونتمنى عاماً مليئاً بالخير والبركة",
-      cta_label: "تصفح السوق",
+      badge_text: `🎉 ${BATCH_3_TRANSLATIONS.ar.bannerGreetingTitle}`,
+      title: BATCH_3_TRANSLATIONS.ar.bannerNewYearText,
+      subtitle: BATCH_3_TRANSLATIONS.ar.bannerBlessingsText,
+      cta_label: BATCH_3_TRANSLATIONS.ar.bannerBrowseBtn,
       action_type: "scroll",
       action_target: "market",
       bg_gradient: "linear-gradient(135deg, #1b5e20 0%, #2e7d32 60%, #b8860b 100%)",
@@ -2217,6 +2262,18 @@
       connected: "متصل",
       reconnect: "إعادة الربط",
       langDrawerLabel: "🌐 اللغة / Language / 语言",
+      drawerMarket: BATCH_3_TRANSLATIONS.ar.drawerMarket,
+      drawerMerchant: BATCH_3_TRANSLATIONS.ar.drawerMerchant,
+      drawerPostProduct: BATCH_3_TRANSLATIONS.ar.drawerPostProduct,
+      drawerOrders: BATCH_3_TRANSLATIONS.ar.drawerOrders,
+      drawerChat: BATCH_3_TRANSLATIONS.ar.drawerChat,
+      drawerAdmin: BATCH_3_TRANSLATIONS.ar.drawerAdmin,
+      bannerGreetingTitle: BATCH_3_TRANSLATIONS.ar.bannerGreetingTitle,
+      bannerNewYearText: BATCH_3_TRANSLATIONS.ar.bannerNewYearText,
+      bannerBlessingsText: BATCH_3_TRANSLATIONS.ar.bannerBlessingsText,
+      bannerBrowseBtn: BATCH_3_TRANSLATIONS.ar.bannerBrowseBtn,
+      cardYourMerchantProduct: BATCH_3_TRANSLATIONS.ar.cardYourMerchantProduct,
+      locationGiza: BATCH_3_TRANSLATIONS.ar.locationGiza,
       publishBannerBtn: "انشر منتجك",
       searchPlaceholder: "ابحث عن بذور، مواشي، أسمدة، أو موقع...",
       filterTitle: "تصفية المنتجات",
@@ -2374,6 +2431,18 @@
       connected: "Connected",
       reconnect: "Reconnect",
       langDrawerLabel: "🌐 Language / اللغة / 语言",
+      drawerMarket: BATCH_3_TRANSLATIONS.en.drawerMarket,
+      drawerMerchant: BATCH_3_TRANSLATIONS.en.drawerMerchant,
+      drawerPostProduct: BATCH_3_TRANSLATIONS.en.drawerPostProduct,
+      drawerOrders: BATCH_3_TRANSLATIONS.en.drawerOrders,
+      drawerChat: BATCH_3_TRANSLATIONS.en.drawerChat,
+      drawerAdmin: BATCH_3_TRANSLATIONS.en.drawerAdmin,
+      bannerGreetingTitle: BATCH_3_TRANSLATIONS.en.bannerGreetingTitle,
+      bannerNewYearText: BATCH_3_TRANSLATIONS.en.bannerNewYearText,
+      bannerBlessingsText: BATCH_3_TRANSLATIONS.en.bannerBlessingsText,
+      bannerBrowseBtn: BATCH_3_TRANSLATIONS.en.bannerBrowseBtn,
+      cardYourMerchantProduct: BATCH_3_TRANSLATIONS.en.cardYourMerchantProduct,
+      locationGiza: BATCH_3_TRANSLATIONS.en.locationGiza,
       publishBannerBtn: "List Product",
       searchPlaceholder: "Search seeds, livestock, inputs, or location...",
       filterTitle: "Filter Products",
@@ -2531,6 +2600,18 @@
       connected: "已连接",
       reconnect: "重新连接",
       langDrawerLabel: "🌐 语言 / Language / 语言",
+      drawerMarket: BATCH_3_TRANSLATIONS.zh.drawerMarket,
+      drawerMerchant: BATCH_3_TRANSLATIONS.zh.drawerMerchant,
+      drawerPostProduct: BATCH_3_TRANSLATIONS.zh.drawerPostProduct,
+      drawerOrders: BATCH_3_TRANSLATIONS.zh.drawerOrders,
+      drawerChat: BATCH_3_TRANSLATIONS.zh.drawerChat,
+      drawerAdmin: BATCH_3_TRANSLATIONS.zh.drawerAdmin,
+      bannerGreetingTitle: BATCH_3_TRANSLATIONS.zh.bannerGreetingTitle,
+      bannerNewYearText: BATCH_3_TRANSLATIONS.zh.bannerNewYearText,
+      bannerBlessingsText: BATCH_3_TRANSLATIONS.zh.bannerBlessingsText,
+      bannerBrowseBtn: BATCH_3_TRANSLATIONS.zh.bannerBrowseBtn,
+      cardYourMerchantProduct: BATCH_3_TRANSLATIONS.zh.cardYourMerchantProduct,
+      locationGiza: BATCH_3_TRANSLATIONS.zh.locationGiza,
       publishBannerBtn: "发布商品",
       searchPlaceholder: "搜索种子、牲畜、农资或地区...",
       filterTitle: "筛选商品",
@@ -2728,6 +2809,10 @@
 
     setText("backBtn", t("back"));
     setText("nabta-sb-lang-label", t("langDrawerLabel"));
+    setText("nabta-sb-home-label", `🏠 ${t("drawerMarket")}`);
+    setText("nabta-sb-merchant-label", `🏪 ${t("drawerMerchant")}`);
+    setText("nabta-sb-publish-label", `🌱 ${t("drawerPostProduct")}`);
+    setText("nabta-sb-admin-label", `🛡️ ${t("drawerAdmin")} (@${ADMIN_HANDLE})`);
     setText("piConnectBtn", piAuthenticatedUser ? t("connected") : t("connectWallet"));
     setText("publishBannerBtn", t("publishBannerBtn"));
 
@@ -2760,13 +2845,13 @@
       setText(`subTitle-${sub}`, t(`sub_${sub}`));
     });
 
-    setText("navLabel-home", t("nav_home"));
+    setText("navLabel-home", t("drawerMarket"));
     const navOrdersLabel = document.getElementById("navLabel-orders");
     if (navOrdersLabel) {
       const currentOrdersCount = document.getElementById("ordersCount")?.textContent || "0";
-      navOrdersLabel.innerHTML = `${escapeHtml(t("nav_orders"))} (<span id="ordersCount">${escapeHtml(currentOrdersCount)}</span>)`;
+      navOrdersLabel.innerHTML = `${escapeHtml(t("drawerOrders"))} (<span id="ordersCount">${escapeHtml(currentOrdersCount)}</span>)`;
     }
-    setText("navLabel-chat", t("nav_chat"));
+    setText("navLabel-chat", t("drawerChat"));
     setText("navLabel-community", t("nav_community"));
 
     setText("cartModalTitle", t("cartModalTitle"));
@@ -2864,6 +2949,7 @@
       } catch (_) {}
     }
     applyLanguageUI();
+    renderDynamicBanners(activeBannerSlides);
     renderCartBadge();
     renderMerchantKpis();
     renderMerchantProductsList();
@@ -2940,7 +3026,21 @@
     const dotsBox = document.getElementById("nabtaAdDots");
     if (!track || !dotsBox) return;
 
-    activeBannerSlides = Array.isArray(banners) && banners.length ? banners : [...FALLBACK_BANNERS];
+    const isDefaultGreeting =
+      Array.isArray(banners) &&
+      banners.length === 1 &&
+      banners[0] === FALLBACK_BANNERS[0];
+
+    activeBannerSlides = isDefaultGreeting
+      ? [{
+          ...FALLBACK_BANNERS[0],
+          badge_text: `🎉 ${t("bannerGreetingTitle")}`,
+          title: t("bannerNewYearText"),
+          subtitle: t("bannerBlessingsText"),
+          cta_label: t("bannerBrowseBtn")
+        }]
+      : (Array.isArray(banners) && banners.length ? banners : [...FALLBACK_BANNERS]);
+
     currentAdSlideIndex = 0;
 
     track.innerHTML = activeBannerSlides.map((b) => {
@@ -2948,7 +3048,7 @@
       const imgHtml = hasImg
         ? `<img src="${escapeHtml(String(b.image_url).trim())}" alt="${escapeHtml(b.title || "")}" class="nabta-ad-slide-media" onerror="this.style.display='none'">`
         : "";
-      const ctaText = b.cta_label || t("publishBannerBtn");
+      const ctaText = b.cta_label || t("bannerBrowseBtn");
       const actType = b.action_type || "scroll";
       const actTarget = b.action_target || "market";
 
@@ -4846,7 +4946,7 @@
     const detailsLabel = item.isCommunity ? t("readPostBtn") : t("detailsBtn");
 
     const ownerBadgeHTML = (!item.isCommunity && isOwner)
-      ? `<div style="font-size:10.5px;color:var(--primary);font-weight:700;background:#f4ecf7;border-radius:8px;padding:5px 6px;text-align:center;width:100%;">منتجك (لوحة التاجر)</div>`
+      ? `<div style="font-size:10.5px;color:var(--primary);font-weight:700;background:#f4ecf7;border-radius:8px;padding:5px 6px;text-align:center;width:100%;">${escapeHtml(t("cardYourMerchantProduct"))}</div>`
       : "";
 
     return `
@@ -5881,7 +5981,8 @@
       padding-top: 12px;
       border-top: 1px solid #1e293b;
       font-size: 11px;
-      color: #94a3b8;
+      color: #64748b;
+      text-align: center;
     }
   `;
   document.head.appendChild(style);
@@ -5891,44 +5992,38 @@
 
   const drawer = document.createElement("aside");
   drawer.id = "nabta-sidebar-drawer";
-  drawer.setAttribute("aria-label", "القائمة الجانبية لنبتة أفرو");
+  drawer.setAttribute("aria-label", "القائمة الرئيسية");
+
+  const initLang = typeof currentLang !== "undefined" ? currentLang : "ar";
+  const dTr = (BATCH_3_TRANSLATIONS && BATCH_3_TRANSLATIONS[initLang]) || BATCH_3_TRANSLATIONS.ar;
+
   drawer.innerHTML = `
     <div class="nabta-sb-header">
       <div>
-        <div class="nabta-sb-title">Nabta Afro</div>
-        <div class="nabta-sb-sub">Mainnet • سوق الزراعة والماشية</div>
+        <div class="nabta-sb-title">🌿 Nabta Afro</div>
+        <div class="nabta-sb-sub">Pi Network Mainnet</div>
       </div>
-      <button id="nabta-sb-close" type="button">✕</button>
+      <button id="nabta-sb-close" type="button" aria-label="إغلاق القائمة">✕</button>
     </div>
-
     <nav class="nabta-sb-nav">
-      <button class="nabta-sb-link" id="nabta-sb-home-btn" type="button">
-        <span>🏠 الرئيسية والمتجر</span>
-      </button>
-      <button class="nabta-sb-link" id="nabta-sb-merchant-btn" type="button">
-        <span>🏪 لوحة التاجر</span>
-      </button>
-      <button class="nabta-sb-link publish-link" id="nabta-sb-publish-btn" type="button">
-        <span>🌱 انشر منتجك / كن تاجراً</span>
-      </button>
-      <a class="nabta-sb-link admin-link" id="nabta-sb-admin-link" href="./admin-dashboard.html" style="display:none;">
-        <span>🛡️ لوحة الإدارة (@aamergamil)</span>
-      </a>
-
+      <a class="nabta-sb-link" href="#home" data-nav="home"><span id="nabta-sb-home-label">🏠 ${dTr.drawerMarket}</span><span>←</span></a>
+      <a class="nabta-sb-link" href="#merchant" data-nav="merchant"><span id="nabta-sb-merchant-label">🏪 ${dTr.drawerMerchant}</span><span>←</span></a>
+      <a class="nabta-sb-link publish-link" href="#publish" data-nav="publish"><span id="nabta-sb-publish-label">🌱 ${dTr.drawerPostProduct}</span><span>+</span></a>
+      <a class="nabta-sb-link admin-link" id="nabta-sb-admin-link" href="admin.html" style="display:none;"><span id="nabta-sb-admin-label">🛡️ ${dTr.drawerAdmin} (@aamergamil)</span><span>↗</span></a>
       <div class="nabta-sb-lang-box">
-        <label class="nabta-sb-lang-label" for="langSelect" id="nabta-sb-lang-label">🌐 اللغة / Language / 语言</label>
-        <select id="langSelect" class="lang-select" aria-label="Language" onchange="setLanguage(this.value, true)">
-          <option value="ar">العربية</option>
-          <option value="en">English</option>
-          <option value="zh">中文</option>
+        <label class="nabta-sb-lang-label" id="nabta-sb-lang-label" for="langSelect">🌐 اللغة / Language / 语言</label>
+        <select id="langSelect" class="lang-select" onchange="setLanguage(this.value)">
+          <option value="ar">العربية (AR)</option>
+          <option value="en">English (EN)</option>
+          <option value="zh">中文 (ZH)</option>
         </select>
       </div>
     </nav>
-
-    <div class="nabta-sb-footer">
-      نشر المنتجات يخضع لمراجعة الإدارة وضمان الجودة على شبكة Mainnet.
-    </div>
+    <div class="nabta-sb-footer">Nabta Afro • Mainnet</div>
   `;
+
+  document.body.appendChild(backdrop);
+  document.body.appendChild(drawer);
 
   function openDrawer() {
     if (typeof syncAdminVisibility === "function") syncAdminVisibility();
@@ -5941,52 +6036,38 @@
     drawer.classList.remove("open");
   }
 
-  backdrop.addEventListener("click", closeDrawer);
-  drawer.querySelector("#nabta-sb-close").addEventListener("click", closeDrawer);
-
-  drawer.querySelector("#nabta-sb-home-btn").addEventListener("click", () => {
-    closeDrawer();
-    if (typeof window.navigateTo === "function") {
-      window.navigateTo("home");
+  document.addEventListener("click", (e) => {
+    const trigger = e.target.closest("#nabta-menu-trigger, .menu-btn, [data-menu-toggle]");
+    if (trigger) {
+      e.preventDefault();
+      e.stopPropagation();
+      openDrawer();
+      return;
+    }
+    if (e.target === backdrop || e.target.closest("#nabta-sb-close")) {
+      closeDrawer();
+      return;
+    }
+    const navLink = e.target.closest("#nabta-sidebar-drawer .nabta-sb-link[data-nav]");
+    if (navLink) {
+      e.preventDefault();
+      const target = navLink.getAttribute("data-nav");
+      closeDrawer();
+      if (target === "publish") {
+        if (typeof startSellerPublishFlow === "function") startSellerPublishFlow();
+        else if (typeof openAddProductModal === "function") openAddProductModal();
+      } else if (typeof navigateTo === "function") {
+        navigateTo(target);
+      }
     }
   });
 
-  drawer.querySelector("#nabta-sb-merchant-btn").addEventListener("click", () => {
-    closeDrawer();
-    if (typeof window.navigateTo === "function") {
-      window.navigateTo("merchant");
-    }
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") closeDrawer();
   });
 
-  drawer.querySelector("#nabta-sb-publish-btn").addEventListener("click", () => {
-    closeDrawer();
-    if (typeof window.startSellerPublishFlow === "function") {
-      window.startSellerPublishFlow();
-    }
-  });
-
-  function mount() {
-    if (!document.getElementById("nabta-sidebar-backdrop")) {
-      document.body.appendChild(backdrop);
-      document.body.appendChild(drawer);
-    }
-    const trigger = document.getElementById("nabta-menu-trigger");
-    if (trigger && !trigger.dataset.bound) {
-      trigger.dataset.bound = "1";
-      trigger.addEventListener("click", openDrawer);
-    }
-    if (typeof applyLanguageUI === "function") {
-      applyLanguageUI();
-    }
-    if (typeof syncAdminVisibility === "function") {
-      syncAdminVisibility();
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mount);
-  } else {
-    mount();
+  if (typeof applyLanguageUI === "function") {
+    applyLanguageUI();
   }
 })();
 </script>
