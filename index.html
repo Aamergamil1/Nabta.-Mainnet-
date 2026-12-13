@@ -178,4 +178,2062 @@
       font-weight: 700;
       cursor: pointer;
       outline: none;
+    }.pi-connect-btn {
+      background: var(--secondary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
     }
+
+    .page {
+      display: none;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    .publish-cta-banner {
+      margin: 12px 16px 4px;
+      background: linear-gradient(135deg, #14532d, #1e8449);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 4px 12px rgba(30, 132, 73, 0.22);
+    }
+
+    .publish-cta-title {
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 2px;
+    }
+
+    .publish-cta-sub {
+      font-size: 10.5px;
+      opacity: 0.92;
+    }
+
+    .publish-cta-btn {
+      background: #ffffff;
+      color: #14532d;
+      border: none;
+      border-radius: 11px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .search-wrapper {
+      padding: 10px 16px 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .search-box {
+      flex: 1;
+      background-color: var(--card-bg);
+      border-radius: 24px;
+      padding: 9px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      border: 1px solid transparent;
+    }
+
+    .search-box:focus-within {
+      border-color: var(--primary);
+    }
+
+    .search-box input {
+      border: none;
+      outline: none;
+      background: transparent;
+      width: 100%;
+      font-size: 13.5px;
+      color: var(--text-main);
+    }
+
+    .filter-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+
+    .filter-panel {
+      display: none;
+      background-color: var(--card-bg);
+      margin: 6px 16px 10px;
+      padding: 12px 14px;
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.07);
+      border: 1px solid var(--border-color);
+    }
+
+    .filter-panel.open {
+      display: block;
+    }
+
+    .filter-panel-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .filter-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .filter-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .btn-apply-filter {
+      flex: 1;
+      background-color: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 7px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-reset-filter {
+      background-color: #ecf0f1;
+      color: var(--text-main);
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .section-title {
+      padding: 10px 16px 6px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .categories-strip {
+      display: flex;
+      overflow-x: auto;
+      gap: 12px;
+      padding: 8px 16px 14px;
+      scrollbar-width: none;
+    }
+
+    .categories-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .category-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-width: 68px;
+      cursor: pointer;
+      position: relative;
+      }.category-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background-color: var(--card-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.06);
+      margin-bottom: 6px;
+      border: 2px solid transparent;
+    }
+
+    .category-item.selected .category-circle {
+      border-color: var(--secondary);
+      background-color: #eafaf1;
+    }
+
+    .category-icon {
+      font-size: 26px;
+    }
+
+    .category-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      text-align: center;
+    }
+
+    .soon-tag {
+      position: absolute;
+      top: -2px;
+      inset-inline-end: 2px;
+      background-color: var(--warning);
+      color: #FFFFFF;
+      font-size: 8.5px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 8px;
+    }
+
+    .products-two-col-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 4px 16px 16px;
+    }
+
+    .subpage-header {
+      padding: 14px 16px 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .subpage-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .chips-bar {
+      display: flex;
+      overflow-x: auto;
+      gap: 8px;
+      padding: 6px 16px 12px;
+      scrollbar-width: none;
+    }
+
+    .chips-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip {
+      background-color: var(--card-bg);
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 6px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border-color: var(--primary);
+    }
+
+    .subpage-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      padding: 4px 16px 16px;
+    }
+
+    .product-card {
+      background-color: var(--card-bg);
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #ECEFF2;
+    }
+
+    .product-img {
+      height: 112px;
+      background: linear-gradient(135deg, #f5eef8, #eafaf1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      overflow: hidden;
+    }
+
+    .product-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .product-info {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+
+    .product-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 3px;
+      line-height: 1.35;
+    }
+
+    .product-meta-line {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .product-price {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--secondary);
+      margin-bottom: 8px;
+    }
+
+    .community-meta {
+      font-size: 11px;
+      color: var(--primary);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: auto;
+      flex-wrap: wrap;
+    }
+
+    .btn-buy {
+      flex: 1;
+      background-color: var(--secondary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-cart-add {
+      background-color: #eafaf1;
+      color: var(--secondary-dark);
+      border: 1px solid #a9dfbf;
+      border-radius: 9px;
+      padding: 6px 7px;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }.btn-details {
+      width: 100%;
+      background-color: #F4ECF7;
+      color: var(--primary);
+      border: none;
+      border-radius: 9px;
+      padding: 5px 4px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+
+    .merchant-locked-card {
+      background: var(--card-bg);
+      margin: 18px 16px;
+      padding: 20px 16px;
+      border-radius: 18px;
+      border: 1px solid var(--border-color);
+      text-align: center;
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .merchant-kpis {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding: 10px 16px 6px;
+    }
+
+    .kpi-card {
+      background: var(--card-bg);
+      border-radius: 15px;
+      padding: 12px 11px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .kpi-value.green { color: var(--secondary); }
+    .kpi-value.purple { color: var(--primary); }
+    .kpi-value.orange { color: var(--warning); }
+
+    .kpi-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .merchant-panel-card {
+      background: var(--card-bg);
+      margin: 10px 16px;
+      padding: 14px;
+      border-radius: 18px;
+      border: 1px solid var(--border-color);
+      box-shadow: 0 3px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .panel-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .panel-card-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .profile-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .profile-avatar {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--primary);
+      background: #f5eef8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .profile-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .btn-mini-outline {
+      background: #f5eef8;
+      color: var(--primary);
+      border: 1px solid #d7bde2;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-mini-green {
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-mini-green:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .chart-30d {
+      display: flex;
+      align-items: flex-end;
+      gap: 4px;
+      height: 92px;
+      padding: 8px 6px 4px;
+      background: #fafbfc;
+      border-radius: 12px;
+      border: 1px solid #eef0f2;
+      overflow-x: auto;
+    }
+
+    .chart-bar-col {
+      flex: 1;
+      min-width: 7px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+
+    .chart-bar {
+      width: 100%;
+      border-radius: 4px 4px 0 0;
+      background: linear-gradient(180deg, var(--primary), var(--secondary));
+      min-height: 4px;
+      transition: height 0.25s ease;
+    }
+
+    .qr-box {
+      background: #f8f9fa;
+      border: 1px dashed #c8b2d6;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 10px;
+      text-align: center;
+      }.merchant-prod-item {
+      border: 1px solid #eceef2;
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 10px;
+      background: #fcfcfd;
+    }
+
+    .merchant-prod-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .status-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .status-pill.active {
+      background: #eafaf1;
+      color: var(--secondary-dark);
+    }
+
+    .status-pill.pending {
+      background: #fef5e7;
+      color: #b9770e;
+    }
+
+    .status-pill.hidden {
+      background: #fdedec;
+      color: var(--danger);
+    }
+
+    .merchant-prod-actions {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn-action-sm {
+      border: none;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-edit-sm { background: #ebf5fb; color: #1f618d; }
+    .btn-toggle-sm { background: #fef5e7; color: #b9770e; }
+    .btn-del-sm { background: #fdedec; color: #c0392b; }
+
+    .fab-add-btn {
+      position: fixed;
+      bottom: 76px;
+      inset-inline-end: max(18px, calc(50vw - 202px));
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--secondary), var(--secondary-dark));
+      color: #ffffff;
+      border: 2px solid #ffffff;
+      font-size: 26px;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(39, 174, 96, 0.42);
+      cursor: pointer;
+      z-index: 140;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .fab-add-btn.visible {
+      display: flex;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-bottom: 5px;
+    }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-color);
+      font-size: 13px;
+      color: var(--text-main);
+      background-color: #fcfcfd;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .form-control:focus {
+      border-color: var(--primary);
+      background-color: #fff;
+    }
+
+    textarea.form-control {
+      resize: vertical;
+      min-height: 68px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .upload-box {
+      border: 2px dashed #c8b2d6;
+      background-color: #faf7fc;
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .upload-box:hover {
+      border-color: var(--primary);
+      background-color: #f4ecf9;
+    }
+
+    .upload-box input[type="file"] {
+      display: none;
+    }
+
+    .upload-icon {
+      font-size: 22px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .upload-text {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .upload-sub {
+      font-size: 10.5px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .images-preview {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 10px;
+    }
+
+    .img-thumb {
+      position: relative;
+      border-radius: 10px;
+      overflow: hidden;
+      height: 64px;
+      border: 1px solid var(--border-color);
+      background: #f1f3f5;
+    }
+
+    .img-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }.img-remove {
+      position: absolute;
+      top: 2px;
+      inset-inline-start: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(231, 76, 60, 0.9);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      line-height: 1;
+    }
+
+    .img-badge {
+      position: absolute;
+      bottom: 0;
+      right: 0;
+      left: 0;
+      background: rgba(0, 0, 0, 0.6);
+      color: #fff;
+      font-size: 8.5px;
+      text-align: center;
+      padding: 1px 0;
+    }
+
+    .error-msg {
+      color: var(--danger);
+      font-size: 11.5px;
+      font-weight: 700;
+      margin-top: 5px;
+      min-height: 15px;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background-color: var(--secondary);
+      color: #fff;
+      border: none;
+      border-radius: 13px;
+      padding: 11px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(39, 174, 96, 0.25);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .terms-list {
+      background: #f8f9fa;
+      border: 1px solid #e6e8ec;
+      border-radius: 12px;
+      padding: 12px;
+      margin: 10px 0 12px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: var(--text-main);
+    }
+
+    .terms-list li {
+      margin-inline-start: 16px;
+      margin-bottom: 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.55);
+      z-index: 250;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #fff;
+      width: 100%;
+      max-width: 410px;
+      border-radius: 18px;
+      padding: 16px;
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .welcome-modal-card {
+      background: linear-gradient(145deg, #14532d 0%, #27ae60 48%, #6F3C9B 100%);
+      color: #ffffff;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 22px;
+      padding: 22px 18px;
+      box-shadow: 0 16px 38px rgba(20, 83, 45, 0.38);
+      border: 1.5px solid rgba(255, 255, 255, 0.28);
+      text-align: center;
+    }
+
+    .welcome-badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      color: #ffffff;
+      border-radius: 999px;
+      padding: 4px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .welcome-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .welcome-text {
+      background: rgba(15, 23, 42, 0.24);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 15px;
+      padding: 13px 12px;
+      font-size: 13px;
+      line-height: 1.7;
+      color: #f8fafc;
+      margin-bottom: 16px;
+      text-align: start;
+    }
+
+    .welcome-cta-btn {
+      width: 100%;
+      background: #ffffff;
+      color: #14532d;
+      border: none;
+      border-radius: 14px;
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .modal-close {
+      background: #f1f3f5;
+      border: none;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .order-summary-box {
+      background: #f8f9fa;
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin: 10px 0;
+      font-size: 12.5px;
+    }
+
+    .cart-item-card {
+      background: #f8f9fa;
+      border: 1px solid #e5e8eb;
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }.cart-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .cart-item-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .cart-qty-stepper {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #dce1e6;
+      border-radius: 9px;
+      padding: 2px 6px;
+    }
+
+    .cart-step-btn {
+      background: #f4f5f7;
+      color: var(--text-main);
+      border: none;
+      border-radius: 6px;
+      width: 22px;
+      height: 22px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cart-remove-btn {
+      background: #fdedec;
+      color: var(--danger);
+      border: none;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .orders-filter-tabs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid #eef0f2;
+      scrollbar-width: none;
+    }
+
+    .orders-filter-tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .order-tab-btn {
+      background: #f4f5f7;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .order-tab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    .order-item-card {
+      background: #f8f9fa;
+      border-radius: 14px;
+      padding: 11px 12px;
+      margin-bottom: 10px;
+      font-size: 12px;
+      border: 1px solid #e5e8eb;
+    }
+
+    .order-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .order-status-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .order-status-badge.escrow {
+      background: #fef5e7;
+      color: #b9770e;
+    }
+
+    .order-status-badge.completed {
+      background: #eafaf1;
+      color: var(--secondary-dark);
+    }
+
+    .order-status-badge.disputed {
+      background: #fdedec;
+      color: var(--danger);
+    }
+
+    .order-meta-grid {
+      color: var(--text-muted);
+      font-size: 11px;
+      line-height: 1.5;
+      margin-bottom: 6px;
+    }
+
+    .order-tx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #ffffff;
+      border: 1px solid #eceff2;
+      border-radius: 9px;
+      padding: 5px 8px;
+      font-size: 10.5px;
+      color: var(--secondary-dark);
+      margin-bottom: 8px;
+    }
+
+    .order-tx-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-weight: 700;
+    }
+
+    .btn-copy-tx {
+      background: #f4ecf7;
+      color: var(--primary);
+      border: none;
+      border-radius: 7px;
+      padding: 3px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .order-actions-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-order-confirm {
+      flex: 1;
+      background: var(--secondary);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 6px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-order-confirm:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-order-chat {
+      background: #f4ecf7;
+      color: var(--primary);
+      border: none;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      }.btn-order-dispute {
+      background: #fdedec;
+      color: var(--danger);
+      border: none;
+      border-radius: 9px;
+      padding: 6px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .user-notif-item {
+      background: #f8f9fa;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 9px 11px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+
+    .user-notif-item.unread {
+      border-color: var(--secondary);
+      background: #eafaf1;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 440px;
+      background: #FFFFFF;
+      border-top: 1px solid #eaeaea;
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 120;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      background: none;
+      border: none;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+    }
+
+    .nav-item span:first-child {
+      font-size: 18px;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header class="top-header">
+    <button class="back-btn" id="backBtn" onclick="navigateTo('home')">← عودة</button>
+    <div class="logo">Nabta Afro</div>
+    <div class="header-right-actions">
+      <button class="notif-header-btn" id="userNotifBellBtn" type="button" onclick="openUserNotificationsModal()" title="الإشعارات">
+        <span>🔔</span>
+        <span class="notif-badge-pill zero" id="userNotifCount">0</span>
+      </button>
+      <button class="cart-header-btn" id="cartHeaderBtn" type="button" onclick="openCartModal()">
+        <span>🛒</span>
+        <span id="cartLabelText">السلة</span>
+        (<span id="cartCount">0</span>)
+      </button>
+      <button class="orders-badge" id="ordersBadgeBtn" onclick="openOrdersModal()">🧾 <span id="ordersLabelText">طلباتي</span> (<span id="ordersCount">0</span>)</button>
+    </div>
+  </header>
+
+  <div class="pi-wallet-bar">
+    <span id="piWalletStatus">🟢 شبكة Mainnet: غير متصل</span>
+    <div class="pi-wallet-actions">
+      <select id="langSelect" class="lang-select" aria-label="Language" onchange="setLanguage(this.value, true)">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="zh">中文</option>
+      </select>
+      <button type="button" class="pi-connect-btn" id="piConnectBtn" onclick="connectPiMainnet()">ربط محفظة Pi</button>
+    </div>
+  </div>
+
+  <!-- ==================== الصفحة الرئيسية ==================== -->
+  <main id="page-home" class="page active">
+    <div class="publish-cta-banner">
+      <div>
+        <div class="publish-cta-title" id="publishBannerTitle">🌱 انشر منتجك أو كن تاجراً على Mainnet</div>
+        <div class="publish-cta-sub" id="publishBannerSub">مراجعة المنتجات من الإدارة قبل النشر العام • عمولة المنصة 5%</div>
+      </div>
+      <button type="button" class="publish-cta-btn" id="publishBannerBtn" onclick="startSellerPublishFlow()">انشر منتجك</button>
+    </div>
+
+    <div class="search-wrapper">
+      <div class="search-box">
+        <span>🔍</span>
+        <input type="text" id="searchInput" placeholder="ابحث عن بذور، مواشي، أسمدة، أو موقع..." oninput="applyFilters()" onkeyup="applyFilters()">
+      </div>
+      <button type="button" class="filter-btn" id="filterToggleBtn" title="تصفية النتائج" onclick="toggleFilterPanel()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line>
+          <line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line>
+          <line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line>
+          <line x1="17" y1="16" x2="23" y2="16"></line>
+        </svg>
+      </button>
+    </div>
+
+    <div class="filter-panel" id="filterPanel">
+      <div class="filter-panel-title">
+        <span id="filterPanelTitleText">تصفية المنتجات</span>
+        <span id="filterCloseText" style="font-size: 11px; color: var(--text-muted); cursor: pointer;" onclick="toggleFilterPanel()">إغلاق ✕</span>
+      </div>
+      <div class="filter-grid">
+        <div>
+          <label class="form-label" for="filterCategory" id="filterCatLabel">الصنف</label>
+          <select id="filterCategory" class="form-control" onchange="syncCategoryHighlight(); applyFilters();">
+            <option value="all">كل الأصناف</option>
+            <option value="plants">🌱 النباتات</option>
+            <option value="animals">🐄 الحيوانات</option>
+            <option value="inputs">💧 المدخلات</option>
+            <option value="services">🛠️ الخدمات</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label" for="filterMaxPrice" id="filterPriceLabel">أقصى سعر (π)</label>
+          <input type="number" step="0.01" id="filterMaxPrice" class="form-control" placeholder="مثال: 100" oninput="applyFilters()">
+        </div>
+      </div>
+      <div>
+        <label class="form-label" for="filterLocation" id="filterLocLabel">الموقع الجغرافي</label>
+        <input type="text" id="filterLocation" class="form-control" placeholder="مثال: حدائق أكتوبر، الفيوم..." oninput="applyFilters()">
+      </div>
+      <div class="filter-actions">
+        <button type="button" class="btn-apply-filter" id="btnApplyFilter" onclick="toggleFilterPanel()">تطبيق</button>
+        <button type="button" class="btn-reset-filter" id="btnResetFilter" onclick="resetFilters()">إعادة ضبط</button>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <span id="sectionsTitleText">أقسام السوق</span>
+      <span id="allResetLinkText" style="font-size: 11.5px; color: var(--secondary); cursor: pointer;" onclick="resetFilters()">الكل</span>
+    </div>
+
+    <div class="categories-strip">
+      <div class="category-item" id="cat-btn-plants" onclick="filterHomeByCategory('plants')">
+        <div class="category-circle"><span class="category-icon">🌱</span></div>
+        <span class="category-label" id="catLabel-plants">النباتات</span>
+      </div>
+
+      <div class="category-item" id="cat-btn-animals" onclick="filterHomeByCategory('animals')">
+        <div class="category-circle"><span class="category-icon">🐄</span></div>
+        <span class="category-label" id="catLabel-animals">الحيوانات</span>
+      </div>
+
+      <div class="category-item" id="cat-btn-inputs" onclick="filterHomeByCategory('inputs')">
+        <div class="category-circle"><span class="category-icon">💧</span></div>
+        <span class="category-label" id="catLabel-inputs">المدخلات</span>
+      </div>
+
+      <div class="category-item" id="cat-btn-auctions" onclick="showAuctionsSoonNotice()">
+        <div class="category-circle"><span class="category-icon">📣</span></div>
+        <span class="category-label" id="catLabel-auctions">المزادات</span>
+        <span class="soon-tag">SOON</span>
+      </div>
+
+      <div class="category-item" id="cat-btn-services" onclick="filterHomeByCategory('services')">
+        <div class="category-circle"><span class="category-icon">🛠️</span></div>
+        <span class="category-label" id="catLabel-services">الخدمات</span>
+      </div>
+
+      <div class="category-item" id="cat-btn-community" onclick="navigateTo('community')">
+        <div class="category-circle"><span class="category-icon">🤝</span></div>
+        <span class="category-label" id="catLabel-community">المجتمع</span>
+      </div>
+    </div><div class="section-title">
+      <span id="homeProductsTitle">منتجات السوق</span>
+      <span id="homeSubpageLink" style="font-size: 11.5px; color: var(--primary); cursor: pointer;" onclick="openSelectedSubpage()">الأقسام الفرعية</span>
+    </div>
+
+    <div class="products-two-col-grid" id="homeProductsGrid"></div>
+  </main>
+
+  <!-- ==================== الصفحات الفرعية ==================== -->
+  <section id="page-plants" class="page">
+    <div class="subpage-header"><h2 class="subpage-title" id="subTitle-plants">المنتجات النباتية 🌱</h2></div>
+    <div class="chips-bar" id="chips-plants"></div>
+    <div class="subpage-grid" id="grid-plants"></div>
+  </section>
+
+  <section id="page-animals" class="page">
+    <div class="subpage-header"><h2 class="subpage-title" id="subTitle-animals">الحيوانات 🐄</h2></div>
+    <div class="chips-bar" id="chips-animals"></div>
+    <div class="subpage-grid" id="grid-animals"></div>
+  </section>
+
+  <section id="page-inputs" class="page">
+    <div class="subpage-header"><h2 class="subpage-title" id="subTitle-inputs">المدخلات 💧</h2></div>
+    <div class="chips-bar" id="chips-inputs"></div>
+    <div class="subpage-grid" id="grid-inputs"></div>
+  </section>
+
+  <section id="page-auctions" class="page">
+    <div class="subpage-header"><h2 class="subpage-title" id="subTitle-auctions">المزادات 📣 (SOON)</h2></div>
+    <div style="padding:24px 16px;text-align:center;color:var(--text-muted);" id="auctionsSoonPageBox">SOON</div>
+  </section>
+
+  <section id="page-services" class="page">
+    <div class="subpage-header"><h2 class="subpage-title" id="subTitle-services">الخدمات الزراعية 🛠️</h2></div>
+    <div class="chips-bar" id="chips-services"></div>
+    <div class="subpage-grid" id="grid-services"></div>
+  </section>
+
+  <section id="page-community" class="page">
+    <div class="subpage-header"><h2 class="subpage-title" id="subTitle-community">المجتمع الزراعي 🤝</h2></div>
+    <div class="chips-bar" id="chips-community"></div>
+    <div class="subpage-grid" id="grid-community"></div>
+  </section>
+
+  <!-- ==================== لوحة التاجر ==================== -->
+  <section id="page-merchant" class="page">
+    <div id="merchantLockedGate" class="merchant-locked-card">
+      <div style="font-size:40px;margin-bottom:8px;">🏪</div>
+      <h2 style="font-size:16.5px;font-weight:800;color:var(--primary);margin-bottom:6px;">لوحة التاجر الخاصة بحسابك</h2>
+      <p style="font-size:12.5px;color:var(--text-muted);line-height:1.6;margin-bottom:14px;">
+        كل مستخدم لديه لوحة تاجر مستقلة خاصة بحسابه ومنتجاته فقط. اضغط على <strong>ربط محفظة Pi</strong> أو <strong>انشر منتجك</strong> للموافقة على الشروط وإرسال طلبك للمراجعة.
+      </p>
+      <div style="display:flex;gap:8px;flex-direction:column;">
+        <button type="button" class="btn-submit" onclick="startSellerPublishFlow()">انشر منتجك أو كن تاجراً</button>
+        <button type="button" class="btn-details" style="padding:9px;" onclick="connectPiMainnet()">ربط محفظة Pi الخاصة بي</button>
+      </div>
+    </div>
+
+    <div id="merchantApprovedContent" style="display:none;">
+      <div class="subpage-header">
+        <h2 class="subpage-title" id="merchantPageTitle">لوحة التاجر 🏪</h2>
+        <button type="button" class="btn-mini-green" onclick="startSellerPublishFlow()">+ <span id="addProdShortBtn">إضافة منتج</span></button>
+      </div>
+
+      <div class="merchant-panel-card">
+        <div class="profile-box">
+          <div class="profile-avatar" id="merchantAvatarBox">🏪</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:14px;font-weight:800;color:var(--text-main);" id="merchantProfileNameDisplay">متجري الزراعي</div>
+            <div style="font-size:11px;color:var(--text-muted);" id="merchantProfileMetaDisplay">@user • الموقع</div><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap;">
+              <label class="btn-mini-outline" for="profilePhotoInput">
+                📷 <span id="uploadAvatarBtnText">رفع صورة الملف</span>
+                <input type="file" id="profilePhotoInput" accept="image/*" style="display:none;" onchange="handleProfilePhotoUpload(event)">
+              </label>
+              <button type="button" class="btn-mini-outline" onclick="toggleProfileEditForm()" id="editProfileToggleBtn">تعديل الملف</button>
+            </div>
+          </div>
+        </div>
+
+        <form id="profileEditForm" style="display:none;border-top:1px solid #eef0f2;padding-top:10px;" onsubmit="saveMerchantProfile(event)">
+          <div class="form-group">
+            <label class="form-label" for="profileStoreName"><span id="labelStoreName">اسم المتجر / التاجر</span></label>
+            <input type="text" id="profileStoreName" class="form-control">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="profileCity"><span id="labelStoreCity">الموقع الجغرافي</span></label>
+            <input type="text" id="profileCity" class="form-control">
+          </div>
+          <button type="submit" class="btn-mini-green" id="saveProfileBtn">حفظ الملف الشخصي</button>
+        </form>
+      </div>
+
+      <div class="merchant-kpis">
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span id="kpiTotalSalesLabel">إجمالي المبيعات</span>
+            <span>💰</span>
+          </div>
+          <div class="kpi-value green" id="kpiTotalSalesVal">0 π</div>
+          <div class="kpi-sub" id="kpiTotalSalesSub">Mainnet (عمولة 5%)</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span id="kpiNewOrdersLabel">الطلبات الجديدة</span>
+            <span>📦</span>
+          </div>
+          <div class="kpi-value purple" id="kpiNewOrdersVal">0</div>
+          <div class="kpi-sub" id="kpiDisputeAlertSub">معلّق / نزاعات: 0</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span id="kpiEscrowLabel">الرصيد المحجوز</span>
+            <span>🔒</span>
+          </div>
+          <div class="kpi-value orange" id="kpiEscrowVal">0 π</div>
+          <div class="kpi-sub" id="kpiEscrowSub">بانتظار تأكيد التسليم</div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-top">
+            <span id="kpiWithdrawableLabel">المتاح للسحب</span>
+            <span>💳</span>
+          </div>
+          <div class="kpi-value green" id="kpiWithdrawableVal">0 π</div>
+          <button type="button" class="btn-mini-green" style="margin-top:4px;padding:4px 8px;font-size:10.5px;" onclick="requestMerchantWithdraw()" id="withdrawBtnText">طلب سحب</button>
+        </div>
+      </div>
+
+      <div class="merchant-panel-card">
+        <div class="panel-card-header">
+          <span class="panel-card-title" id="escrowQrTitle">تأكيد التسليم وتحرير الضمان + QR</span>
+          <span style="font-size:11px;color:var(--secondary);font-weight:800;">ESCROW</span>
+        </div>
+        <div class="row-2">
+          <div>
+            <label class="form-label" for="escrowOrderCode"><span id="labelEscrowCode">رقم الطلب / رمز التسليم</span></label>
+            <input type="text" id="escrowOrderCode" class="form-control" placeholder="مثال: ORD-1042" value="ORD-1042">
+          </div>
+          <div>
+            <label class="form-label" for="escrowAmountInput"><span id="labelEscrowAmount">مبلغ التحرير (π)</span></label>
+            <input type="number" step="0.01" min="0.01" id="escrowAmountInput" class="form-control" value="1.2">
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;">
+          <button type="button" class="btn-mini-outline" style="flex:1;padding:8px;" onclick="generateOrderQr()" id="genQrBtnText">توليد كود QR</button><button type="button" class="btn-mini-green" style="flex:1;padding:8px;" id="releaseEscrowBtn" onclick="confirmDeliveryAndReleaseEscrow()">تأكيد التسليم وتحرير الضمان</button>
+        </div>
+
+        <div class="qr-box" id="qrResultBox">
+          <div id="qrSvgHolder" style="display:flex;justify-content:center;margin-bottom:6px;"></div>
+          <div style="font-size:11px;font-weight:800;color:var(--primary);" id="qrCaptionText">QR جاهز لمسح رمز التسليم: ORD-1042</div>
+        </div>
+      </div>
+
+      <div class="merchant-panel-card">
+        <div class="panel-card-header">
+          <span class="panel-card-title">💬 صندوق رسائل المشترين</span>
+          <button type="button" class="btn-mini-green" onclick="openInboxModal()">فتح المحادثات</button>
+        </div>
+        <div style="font-size:12px;color:var(--text-muted);">
+          استعرض رسائل المشترين حول منتجاتك وردّ عليهم مباشرة.
+        </div>
+      </div>
+
+      <div class="merchant-panel-card">
+        <div class="panel-card-header">
+          <span class="panel-card-title" id="chart30dTitle">مخطط مبيعات آخر 30 يوم</span>
+          <span style="font-size:11px;color:var(--text-muted);font-weight:700;" id="chart30dTotal">0 π</span>
+        </div>
+        <div class="chart-30d" id="sales30dChart"></div>
+      </div>
+
+      <div class="merchant-panel-card">
+        <div class="panel-card-header">
+          <span class="panel-card-title" id="myProductsListTitle">إدارة منتجاتي (<span id="merchantCount">0</span>)</span>
+          <button type="button" class="btn-mini-outline" onclick="refreshMerchantDashboardData()" id="refreshMyProdsBtn">تحديث</button>
+        </div>
+        <div id="merchantProductsList"></div>
+      </div>
+    </div>
+  </section>
+
+  <button type="button" class="fab-add-btn" id="fabAddProduct" title="إضافة منتج جديد" onclick="startSellerPublishFlow()">+</button>
+
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="nav-home" onclick="navigateTo('home')">
+      <span>🏠</span><span id="navLabel-home">السوق</span>
+    </button>
+    <button class="nav-item" id="nav-auctions" onclick="showAuctionsSoonNotice()">
+      <span>📣</span><span id="navLabel-auctions">المزادات (SOON)</span>
+    </button>
+    <button class="nav-item" id="nav-services" onclick="navigateTo('services')">
+      <span>🛠️</span><span id="navLabel-services">الخدمات</span>
+    </button>
+    <button class="nav-item" id="nav-merchant" onclick="navigateTo('merchant')">
+      <span>🏪</span><span id="navLabel-merchant">لوحة التاجر</span>
+    </button>
+    <button class="nav-item" id="nav-community" onclick="navigateTo('community')">
+      <span>🤝</span><span id="navLabel-community">المجتمع</span>
+    </button>
+  </nav>
+</div>
+
+<!-- نافذة سلة المشتريات المطوّرة -->
+<div class="modal-backdrop" id="cartModal" onclick="closeModalById('cartModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="cartModalTitle" style="font-size: 16px; font-weight: 800; color: var(--secondary);">🛒 سلة المشتريات (Mainnet)</h3>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" class="btn-mini-outline" id="clearCartBtn" onclick="clearCartItems()">إفراغ السلة</button>
+        <button type="button" class="modal-close" onclick="closeModalById('cartModal')">✕</button>
+      </div>
+    </div>
+
+    <div id="cartItemsContainer" style="max-height:240px;overflow-y:auto;"></div>
+
+    <div id="cartCheckoutBox" style="border-top:1px solid #eef0f2;padding-top:10px;margin-top:8px;">
+      <div class="form-group" style="margin-bottom:8px;">
+        <label class="form-label" for="cartDeliveryAddress"><span id="cartAddressLabel">عنوان التسليم *</span></label>
+        <input type="text" id="cartDeliveryAddress" class="form-control" placeholder="مثال: مساكن دهشور، حدائق أكتوبر"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;margin-bottom:10px;">
+        <span id="cartTotalLabel">الإجمالي الكلي (Mainnet):</span>
+        <span style="color:var(--secondary);" id="cartTotalPrice">0 π</span>
+      </div>
+      <button type="button" id="cartCheckoutPayBtn" class="btn-buy" style="width:100%;padding:10px;font-size:13px;" onclick="checkoutCartWithPi()">
+        π إتمام الدفع عبر Pi Mainnet
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة الترحيب الملونة للمستخدم الجديد (متعددة اللغات) -->
+<div class="modal-backdrop" id="welcomeUserModal" onclick="closeModalById('welcomeUserModal', event)">
+  <div class="welcome-modal-card" onclick="event.stopPropagation()">
+    <div class="welcome-badge" id="welcomeUserHandleBadge">@username</div>
+    <h3 class="welcome-title" id="welcomeModalTitleText">مرحباً بك في عائلة Nabta Afro 🌱</h3>
+    <div class="welcome-text" id="welcomeUserMessageBody"></div>
+    <button type="button" class="welcome-cta-btn" id="welcomeCtaBtnText" onclick="closeModalById('welcomeUserModal')">ابدأ التصفح الآن</button>
+  </div>
+</div>
+
+<!-- نافذة شروط النشر والبيع -->
+<div class="modal-backdrop" id="sellerTermsModal" onclick="closeModalById('sellerTermsModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 style="font-size: 15.5px; font-weight: 800; color: var(--primary);">📜 شروط النشر والبيع على Nabta Afro</h3>
+      <button type="button" class="modal-close" onclick="closeModalById('sellerTermsModal')">✕</button>
+    </div>
+    <p style="font-size: 12.5px; color: var(--text-muted); line-height: 1.55;">
+      بصفتك بائعاً أو تاجراً يطلب نشر منتج على Mainnet، يرجى الموافقة على الشروط التالية قبل تعبئة الاستمارة المبسطة:
+    </p>
+    <ul class="terms-list">
+      <li>الالتزام بصحة بيانات المنتج، الجودة، الكمية أو الوزن الفعلي، والموقع الجغرافي.</li>
+      <li>الالتزام بنظام الضمان (Escrow) وتسليم الطلبات المتفق عليها، مع خصم عمولة المنصة <strong>5%</strong> عند تحرير المستحقات.</li>
+      <li>يخضع كل منتج جديد لمراجعة الإدارة أو المشرفين قبل ظهوره للعامة في الصفحة الرئيسية.</li>
+      <li>يحق للإدارة حجب أو حذف أي منتج مخالف للقوانين أو شروط المنصة فوراً.</li>
+      <li>تُحتفظ بسجلات الرسائل داخل المنصة لأغراض فضّ النزاعات وحماية المستخدمين والامتثال القانوني وفق سياسة الخصوصية.</li>
+    </ul>
+    <label style="display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;margin-bottom:12px;cursor:pointer;">
+      <input type="checkbox" id="agreeSellerTermsCheckbox">
+      <span>أوافق على جميع شروط النشر والبيع والالتزام بالمراجعة</span>
+    </label>
+    <button type="button" class="btn-submit" onclick="acceptTermsAndOpenForm()">موافقة والمتابعة للاستمارة</button>
+  </div>
+</div>
+
+<!-- نافذة الاستمارة المبسطة لإرسال طلب نشر منتج للمراجعة -->
+<div class="modal-backdrop" id="addProductModal" onclick="closeModalById('addProductModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="addModalTitle" style="font-size: 16px; font-weight: 800; color: var(--primary);">إرسال طلب نشر منتج للمراجعة</h3>
+      <button type="button" class="modal-close" onclick="closeModalById('addProductModal')">✕</button>
+    </div>
+
+    <form id="productForm" onsubmit="handlePublish(event)">
+      <div class="form-group">
+        <label class="form-label" for="sellerDisplayName"><span>اسم المتجر أو البائع *</span></label>
+        <input type="text" id="sellerDisplayName" class="form-control" placeholder="مثال: مزرعة الخير الزراعية" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="sellerHandleInput"><span>يوزر حسابك (Pi Username) *</span></label>
+        <input type="text" id="sellerHandleInput" class="form-control" placeholder="مثال: mohamed_agro" required>
+      </div><div class="form-group">
+        <div class="form-label">
+          <span id="labelProdImages">صور المنتج (حتى 5 صور مضغوطة)</span>
+          <span class="hint" id="imgCounter">0 / 5</span>
+        </div>
+        <label class="upload-box" for="imagesInput">
+          <span class="upload-icon">🖼️</span>
+          <div class="upload-text" id="uploadImgText">اضغط لاختيار الصور وضغطها تلقائياً</div>
+          <div class="upload-sub" id="uploadImgSub">حتى 5 صور • 10 صور والفيديو ضمن باقة الاشتراكات</div>
+          <input type="file" id="imagesInput" accept="image/*" multiple onchange="handleImagesUpload(event)">
+        </label>
+        <div class="error-msg" id="imgError"></div>
+        <div class="images-preview" id="imagesPreview"></div>
+      </div>
+
+      <button type="submit" id="publishSubmitBtn" class="btn-submit">إرسال الطلب للمراجعة</button>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة تعديل منتج -->
+<div class="modal-backdrop" id="editProductModal" onclick="closeModalById('editProductModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="editModalTitle" style="font-size: 15.5px; font-weight: 800; color: var(--primary);">تعديل المنتج</h3>
+      <button type="button" class="modal-close" onclick="closeModalById('editProductModal')">✕</button>
+    </div>
+    <form id="editProductForm" onsubmit="submitEditProduct(event)">
+      <input type="hidden" id="editProdId">
+      <div class="form-group">
+        <label class="form-label" for="editProdName"><span id="labelEditName">اسم المنتج</span></label>
+        <input type="text" id="editProdName" class="form-control" required>
+      </div>
+      <div class="form-group row-2">
+        <div>
+          <label class="form-label" for="editProdPrice"><span id="labelEditPrice">السعر (π)</span></label>
+          <input type="number" step="0.01" min="0" id="editProdPrice" class="form-control" required>
+        </div>
+        <div>
+          <label class="form-label" for="editProdQty"><span id="labelEditQty">الكمية / الوزن</span></label>
+          <input type="text" id="editProdQty" class="form-control" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="editProdLocation"><span id="labelEditLocation">الموقع الجغرافي</span></label>
+        <input type="text" id="editProdLocation" class="form-control" required>
+      </div>
+      <button type="submit" class="btn-submit" id="saveEditProdBtn">حفظ التعديلات</button>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة عرض تفاصيل المنتج -->
+<div class="modal-backdrop" id="productModal" onclick="closeModalById('productModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="modalTitle" style="font-size: 16px; font-weight: 800; color: var(--primary);"></h3>
+      <button type="button" class="modal-close" onclick="closeModalById('productModal')">✕</button>
+    </div>
+    <div id="modalBody" style="font-size: 13px; color: var(--text-main); line-height: 1.6;"></div>
+  </div>
+</div>
+
+<!-- نافذة إتمام الشراء بمحفظة Pi Mainnet -->
+<div class="modal-backdrop" id="buyModal" onclick="closeModalById('buyModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="buyModalTitle" style="font-size: 15.5px; font-weight: 800; color: var(--secondary);">🛒 الدفع بمحفظة Pi (Mainnet)</h3>
+      <button type="button" class="modal-close" onclick="closeModalById('buyModal')">✕</button>
+    </div>
+    <form id="buyForm" onsubmit="confirmPurchaseWithPi(event)">
+      <div class="order-summary-box" id="buySummary"></div>
+      <div class="form-group">
+        <label class="form-label" for="buyQty"><span id="buyQtyLabel">الكمية المطلوبة *</span></label><input type="number" id="buyQty" class="form-control" min="1" value="1" oninput="updateBuyTotal()" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="buyAddress"><span id="buyAddressLabel">عنوان التسليم *</span></label>
+        <input type="text" id="buyAddress" class="form-control" placeholder="مثال: مساكن دهشور، حدائق أكتوبر" required>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;font-weight:800;font-size:14px;margin-bottom:12px;">
+        <span id="buyTotalLabel">الإجمالي المستحق (Mainnet):</span>
+        <span style="color:var(--secondary);" id="buyTotalPrice">0 π</span>
+      </div>
+      <button type="submit" id="piPaySubmitBtn" class="btn-buy" style="width:100%;padding:10px;font-size:13px;">
+        π دفع حقيقي عبر Pi Mainnet
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة سجل الطلبات المطوّرة للمشترين -->
+<div class="modal-backdrop" id="ordersModal" onclick="closeModalById('ordersModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="ordersModalTitle" style="font-size: 16px; font-weight: 800; color: var(--primary);">🧾 سجل مشتريات Mainnet</h3>
+      <button type="button" class="modal-close" onclick="closeModalById('ordersModal')">✕</button>
+    </div>
+    <div class="orders-filter-tabs" id="ordersFilterTabs">
+      <button type="button" class="order-tab-btn active" data-filter="all" onclick="setBuyerOrdersFilter('all', this)" id="orderTabAll">الكل</button>
+      <button type="button" class="order-tab-btn" data-filter="escrow" onclick="setBuyerOrdersFilter('escrow', this)" id="orderTabEscrow">الضمان (Escrow)</button>
+      <button type="button" class="order-tab-btn" data-filter="completed" onclick="setBuyerOrdersFilter('completed', this)" id="orderTabCompleted">مكتمل</button>
+      <button type="button" class="order-tab-btn" data-filter="disputed" onclick="setBuyerOrdersFilter('disputed', this)" id="orderTabDisputed">نزاع</button>
+    </div>
+    <div id="ordersListBody" style="font-size: 12.5px; color: var(--text-main);"></div>
+  </div>
+</div>
+
+<!-- نافذة إشعارات المستخدم -->
+<div class="modal-backdrop" id="userNotificationsModal" onclick="closeModalById('userNotificationsModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="userNotifModalTitle" style="font-size: 15.5px; font-weight: 800; color: var(--primary);">🔔 إشعاراتي</h3>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button type="button" class="btn-mini-outline" id="markAllNotifsBtn" onclick="markAllUserNotificationsRead()">قراءة الكل</button>
+        <button type="button" class="modal-close" onclick="closeModalById('userNotificationsModal')">✕</button>
+      </div>
+    </div>
+    <div id="userNotificationsList" style="max-height:320px;overflow-y:auto;">
+      <div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">لا توجد إشعارات حالياً.</div>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة الدردشة -->
+<div class="modal-backdrop" id="chatModal" onclick="closeModalById('chatModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div>
+        <h3 id="chatModalTitle" style="font-size: 15px; font-weight: 800; color: var(--primary);">💬 محادثة</h3>
+        <div id="chatModalSubtitle" style="font-size: 11px; color: var(--text-muted);"></div>
+      </div>
+      <button type="button" class="modal-close" onclick="closeModalById('chatModal')">✕</button>
+    </div>
+
+    <div id="chatMessagesBox" style="background:#f8f9fa;border:1px solid #e6e8ec;border-radius:12px;padding:10px;height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
+      <div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">لا توجد رسائل بعد. ابدأ المحادثة الآن.</div>
+    </div><form id="chatSendForm" onsubmit="handleSendChatMessage(event)" style="display:flex;gap:8px;">
+      <input type="text" id="chatMessageInput" class="form-control" placeholder="اكتب رسالتك هنا..." required style="flex:1;">
+      <button type="submit" id="chatSendBtn" class="btn-mini-green" style="padding:0 14px;">إرسال</button>
+    </form>
+  </div>
+</div>
+
+<!-- نافذة صندوق المحادثات -->
+<div class="modal-backdrop" id="inboxModal" onclick="closeModalById('inboxModal', event)">
+  <div class="modal-card" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <h3 id="inboxModalTitle" style="font-size:15.5px;font-weight:800;color:var(--primary);">💬 محادثاتي</h3>
+      <button type="button" class="modal-close" onclick="closeModalById('inboxModal')">✕</button>
+    </div>
+    <div id="inboxThreadsList" style="display:flex;flex-direction:column;gap:8px;max-height:320px;overflow-y:auto;">
+      <div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">جاري تحميل المحادثات...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const PLATFORM_COMMISSION_RATE = 0.05; // عمولة المنصة 5%
+  const ADMIN_HANDLE = "aamergamil";
+
+  const I18N = {
+    ar: {
+      pageTitle: "Nabta Afro - سوق زراعي متكامل (Mainnet)",
+      back: "← عودة",
+      cart: "السلة",
+      orders: "طلباتي",
+      walletDisconnected: "🟢 شبكة Mainnet: غير متصل",
+      walletBrowserHint: "🟢 Mainnet: افتح داخل Pi Browser للربط",
+      walletConnectedPrefix: "🟢 Mainnet متصل: @",
+      connectWallet: "ربط محفظة Pi",
+      connected: "متصل",
+      reconnect: "إعادة الربط",
+      publishBannerTitle: "🌱 انشر منتجك أو كن تاجراً على Mainnet",
+      publishBannerSub: "مراجعة المنتجات من الإدارة قبل النشر العام • عمولة المنصة 5%",
+      publishBannerBtn: "انشر منتجك",
+      searchPlaceholder: "ابحث عن بذور، مواشي، أسمدة، أو موقع...",
+      filterTitle: "تصفية المنتجات",
+      close: "إغلاق ✕",
+      categoryLabel: "الصنف",
+      allCategories: "كل الأصناف",
+      maxPriceLabel: "أقصى سعر (π)",
+      maxPricePlaceholder: "مثال: 100",
+      locationLabel: "الموقع الجغرافي",
+      locationPlaceholder: "مثال: حدائق أكتوبر، الفيوم...",
+      apply: "تطبيق",
+      reset: "إعادة ضبط",
+      sectionsTitle: "أقسام السوق",
+      all: "الكل",
+      homeProductsTitle: "منتجات السوق",
+      subpagesLink: "الأقسام الفرعية",
+      openSubpageArrow: "فتح القسم الفرعي ←",
+      searchResultsTitle: "نتائج البحث والتصفية",
+      noMatchingProducts: "لا توجد منتجات معتمدة مطابقة للتصفية الحالية.",
+      noSubpageItems: "لا توجد عناصر معتمدة في هذا القسم حالياً.",
+      auctionsSoonNotice: "SOON — قريباً: قسم المزادات قيد التطوير حالياً وسيتم إطلاقه بعد اختباره.",
+      cat_plants: "النباتات",
+      cat_animals: "الحيوانات",
+      cat_inputs: "المدخلات",
+      cat_auctions: "المزادات",
+      cat_services: "الخدمات",
+      cat_community: "المجتمع",
+      sub_plants: "المنتجات النباتية 🌱",
+      sub_animals: "الحيوانات 🐄",
+      sub_inputs: "المدخلات 💧",
+      sub_auctions: "المزادات 📣 (SOON)",
+      sub_services: "الخدمات الزراعية 🛠️",
+      sub_community: "المجتمع الزراعي 🤝",
+      nav_home: "السوق",
+      nav_auctions: "المزادات (SOON)",
+      nav_services: "الخدمات",
+      nav_merchant: "لوحة التاجر",
+      nav_community: "المجتمع",
+      buyBtn: "شراء بـ π",
+      addToCartBtn: "+ سلة",
+      addedToCartToast: "تمت إضافة المنتج إلى سلة المشتريات.",
+      cartModalTitle: "🛒 سلة المشتريات (Mainnet)",
+      clearCartBtn: "إفراغ السلة",
+      emptyCartText: "سلة المشتريات فارغة حالياً. أضف منتجات للبدء.",
+      cartAddressLabel: "عنوان التسليم *",
+      cartAddressPlaceholder: "مثال: مساكن دهشور، حدائق أكتوبر",
+      cartTotalLabel: "الإجمالي الكلي (Mainnet):",
+      cartCheckoutPayBtn: "π إتمام الدفع عبر Pi Mainnet",
+      removeItemBtn: "حذف",
+      detailsBtn: "عرض التفاصيل",readPostBtn: "اقرأ الموضوع",
+      priceField: "السعر:",
+      availableField: "المتوفر:",
+      locationField: "الموقع الجغرافي:",
+      subchipField: "القسم الفرعي:",
+      defaultDesc: "تفاصيل متوفرة لدى البائع.",
+      buyModalTitle: "🛒 الدفع بمحفظة Pi (Mainnet)",
+      productField: "المنتج:",
+      unitPriceField: "سعر الوحدة:",
+      locShortField: "الموقع:",
+      notSpecified: "غير محدد",
+      networkField: "الشبكة:",
+      networkValue: "Pi Mainnet (دفع حقيقي)",
+      buyQtyLabel: "الكمية المطلوبة *",
+      buyAddressLabel: "عنوان التسليم *",
+      buyAddressPlaceholder: "مثال: مساكن دهشور، حدائق أكتوبر",
+      buyTotalLabel: "الإجمالي المستحق (Mainnet):",
+      payPiBtn: "π دفع حقيقي عبر Pi Mainnet",
+      ordersModalTitle: "🧾 سجل مشتريات Mainnet",
+      orderTabAll: "الكل",
+      orderTabEscrow: "الضمان (Escrow)",
+      orderTabCompleted: "مكتمل",
+      orderTabDisputed: "نزاع",
+      orderStatusEscrow: "🔒 في الضمان",
+      orderStatusCompleted: "✅ مكتمل / تم التسليم",
+      orderStatusDisputed: "⚠️ نزاع قيد المتابعة",
+      confirmDeliveryBtn: "✅ تأكيد الاستلام وتحرير الضمان",
+      messageSellerBtn: "💬 مراسلة البائع",
+      openDisputeBtn: "⚠️ إبلاغ / نزاع",
+      copyTxBtn: "نسخ المرجع",
+      copiedTxToast: "تم نسخ مرجع المعاملة.",
+      sellerLabel: "البائع:",
+      disputePrompt: "اكتب وصفاً موجزاً للمشكلة أو سبب فتح النزاع:",
+      disputeSubmittedToast: "تم تسجيل بلاغ النزاع وإرساله للإدارة.",
+      noOrders: "لا توجد طلبات شراء مطابقة لهذا التبويب.",
+      qtyShort: "الكمية:",
+      addrShort: "العنوان:",
+      orderNumShort: "رقم الطلب:",
+      txRefShort: "مرجع Mainnet:",
+      merchantTitle: "لوحة التاجر الخاصة 🏪",
+      addProdShortBtn: "إضافة منتج",
+      uploadAvatarBtnText: "رفع صورة الملف",
+      editProfileToggleBtn: "تعديل الملف",
+      labelStoreName: "اسم المتجر / التاجر",
+      labelStoreCity: "الموقع الجغرافي",
+      saveProfileBtn: "حفظ الملف الشخصي",
+      kpiTotalSalesLabel: "إجمالي المبيعات",
+      kpiTotalSalesSub: "إجمالي الطلبات المسجلة",
+      kpiNewOrdersLabel: "الطلبات الجديدة",
+      kpiDisputeAlertSubPrefix: "معلّق / نزاعات:",
+      kpiEscrowLabel: "الرصيد المحجوز",
+      kpiEscrowSub: "بانتظار تأكيد التسليم",
+      kpiWithdrawableLabel: "المتاح للسحب",
+      withdrawBtnText: "طلب سحب",
+      escrowQrTitle: "تأكيد التسليم وتحرير الضمان + QR",
+      labelEscrowCode: "رقم الطلب / رمز التسليم",
+      labelEscrowAmount: "مبلغ التحرير (π)",
+      genQrBtnText: "توليد كود QR",
+      releaseEscrowBtnText: "تأكيد التسليم وتحرير الضمان",
+      chart30dTitle: "مخطط مبيعات آخر 30 يوم",
+      myProductsListTitle: "إدارة منتجاتي",
+      refreshMyProdsBtn: "تحديث",
+      addModalTitle: "إرسال طلب نشر منتج للمراجعة",
+      chooseCategory: "اختر الصنف الرئيسي",
+      chooseSubchip: "اختر القسم الفرعي",
+      labelProdCategory: "الصنف الرئيسي *",
+      labelProdSubchip: "القسم الفرعي *",
+      labelProdName: "اسم المنتج *",
+      prodNamePlaceholder: "مثال: فول سوداني نقاوة ممتازة",
+      labelProdQty: "الكمية / الوزن *",
+      prodQtyPlaceholder: "مثال: 50",
+      labelProdUnit: "وحدة القياس العالمية",
+      labelProdPrice: "السعر (π) *",
+      prodPricePlaceholder: "مثال: 0.01",
+      auctionBoxTitle: "بيانات المزاد المباشر",
+      labelAuctionStart: "سعر البداية (π) *",
+      labelAuctionHours: "مدة المزاد (ساعة) *",
+      labelProdLocation: "الموقع الجغرافي *",
+      prodLocationPlaceholder: "مثال: حدائق أكتوبر، الجيزة",
+      labelProdDesc: "الوصف *",
+      prodDescPlaceholder: "اكتب تفاصيل الجودة، الوزن، أو شروط التسليم...",
+      labelProdImages: "صور المنتج (حتى 5 صور مضغوطة)",
+      uploadImgText: "اضغط لاختيار الصور وضغطها تلقائياً",
+      uploadImgSub: "حتى 5 صور • 10 صور والفيديو ضمن باقة الاشتراكات",
+      publishBtn: "إرسال الطلب للمراجعة",
+      activeLabel: "معتمد / نشط",pendingLabel: "قيد المراجعة",
+      hiddenLabel: "محجوب",
+      editBtnSm: "تعديل",
+      hideBtnSm: "إخفاء",
+      showBtnSm: "إظهار",
+      deleteBtnSm: "حذف",
+      userNotifModalTitle: "🔔 إشعاراتي",
+      markAllNotifsBtn: "قراءة الكل",
+      inboxModalTitle: "💬 محادثاتي",
+      welcomeNotifTitle: (u) => 🌿 أهلاً بك في نبتة أفرو يا @${u}!,
+      welcomePopupTitle: "مرحباً بك في عائلة Nabta Afro 🌱",
+      welcomeCtaBtn: "ابدأ التصفح الآن",
+      welcomeBodyHtml: (u) => أهلاً وسهلاً بك يا <strong>@${escapeHtml(u)}</strong> في <strong>نبتة أفرو (Nabta Afro)</strong> — سوقك الزراعي والحيواني المتكامل على شبكة <strong>Pi Mainnet</strong>.<br>يسعدنا انضمامك إلينا! يمكنك الآن تصفح المنتجات الزراعية والمواشي والمدخلات، مراسلة البائعين مباشرة، أو بدء بيع منتجاتك بكل أمان عبر نظام الضمان (<strong>Escrow</strong>).,
+      welcomeBodyPlain: (u) => أهلاً وسهلاً بك يا @${u} في نبتة أفرو (Nabta Afro) — سوقك الزراعي والحيواني المتكامل على شبكة Pi Mainnet. يسعدنا انضمامك إلينا! يمكنك الآن تصفح المنتجات الزراعية والمواشي والمدخلات، مراسلة البائعين مباشرة، أو بدء بيع منتجاتك بكل أمان عبر نظام الضمان (Escrow).
+    },
+    en: {
+      pageTitle: "Nabta Afro - Agricultural Marketplace (Mainnet)",
+      back: "← Back",
+      cart: "Cart",
+      orders: "My Orders",
+      walletDisconnected: "🟢 Mainnet: Disconnected",
+      walletBrowserHint: "🟢 Mainnet: Open in Pi Browser to connect",
+      walletConnectedPrefix: "🟢 Mainnet Connected: @",
+      connectWallet: "Connect Pi Wallet",
+      connected: "Connected",
+      reconnect: "Reconnect",
+      publishBannerTitle: "🌱 List Your Product or Become a Merchant on Mainnet",
+      publishBannerSub: "Admin review before public listing • 5% platform fee",
+      publishBannerBtn: "List Product",
+      searchPlaceholder: "Search seeds, livestock, inputs, or location...",
+      filterTitle: "Filter Products",
+      close: "Close ✕",
+      categoryLabel: "Category",
+      allCategories: "All Categories",
+      maxPriceLabel: "Max Price (π)",
+      maxPricePlaceholder: "e.g. 100",
+      locationLabel: "Location",
+      locationPlaceholder: "e.g. October Gardens, Fayoum...",
+      apply: "Apply",
+      reset: "Reset",
+      sectionsTitle: "Market Sections",
+      all: "All",
+      homeProductsTitle: "Marketplace Products",
+      subpagesLink: "Subcategories",
+      openSubpageArrow: "Open Subcategory ←",
+      searchResultsTitle: "Search & Filter Results",
+      noMatchingProducts: "No approved products match the current filters.",
+      noSubpageItems: "No approved items in this section yet.",
+      auctionsSoonNotice: "SOON — Auctions section is currently in development and will launch after testing.",
+      cat_plants: "Plants",
+      cat_animals: "Livestock",
+      cat_inputs: "Inputs",
+      cat_auctions: "Auctions",
+      cat_services: "Services",
+      cat_community: "Community",
+      sub_plants: "Plant Products 🌱",
+      sub_animals: "Livestock 🐄",
+      sub_inputs: "Agricultural Inputs 💧",
+      sub_auctions: "Auctions 📣 (SOON)",
+      sub_services: "Agricultural Services 🛠️",
+      sub_community: "Farmer Community 🤝",
+      nav_home: "Market",
+      nav_auctions: "Auctions (SOON)",
+      nav_services: "Services",
+      nav_merchant: "Merchant Hub",
+      nav_community: "Community",
+      buyBtn: "Buy with π",
+      addToCartBtn: "+ Cart",
+      addedToCartToast: "Item added to shopping cart.",
+      cartModalTitle: "🛒 Shopping Cart (Mainnet)",
+      clearCartBtn: "Clear Cart",
+      emptyCartText: "Your shopping cart is currently empty. Add products to get started.",
+      cartAddressLabel: "Delivery Address *",
+      cartAddressPlaceholder: "e.g. Dahshur Housing, October Gardens",
+      cartTotalLabel: "Cart Total (Mainnet):",
+      cartCheckoutPayBtn: "π Checkout via Pi Mainnet",removeItemBtn: "Remove",
+      detailsBtn: "Details",
+      readPostBtn: "Read Post",
+      priceField: "Price:",
+      availableField: "Available:",
+      locationField: "Location:",
+      subchipField: "Subcategory:",
+      defaultDesc: "Details available from the seller.",
+      buyModalTitle: "🛒 Pay with Pi Wallet (Mainnet)",
+      productField: "Product:",
+      unitPriceField: "Unit Price:",
+      locShortField: "Location:",
+      notSpecified: "Not specified",
+      networkField: "Network:",
+      networkValue: "Pi Mainnet (Live Payment)",
+      buyQtyLabel: "Quantity *",
+      buyAddressLabel: "Delivery Address *",
+      buyAddressPlaceholder: "e.g. Dahshur Housing, October Gardens",
+      buyTotalLabel: "Total Due (Mainnet):",
+      payPiBtn: "π Live Payment via Pi Mainnet",
+      ordersModalTitle: "🧾 Mainnet Orders History",
+      orderTabAll: "All",
+      orderTabEscrow: "Escrow",
+      orderTabCompleted: "Completed",
+      orderTabDisputed: "Disputed",
+      orderStatusEscrow: "🔒 In Escrow",
+      orderStatusCompleted: "✅ Completed / Delivered",
+      orderStatusDisputed: "⚠️ Dispute Open",
+      confirmDeliveryBtn: "✅ Confirm Receipt & Release",
+      messageSellerBtn: "💬 Message Seller",
+      openDisputeBtn: "⚠️ Report / Dispute",
+      copyTxBtn: "Copy Ref",
+      copiedTxToast: "Transaction reference copied.",
+      sellerLabel: "Seller:",
+      disputePrompt: "Describe the issue or reason for opening a dispute:",
+      disputeSubmittedToast: "Dispute report submitted to admin.",
+      noOrders: "No purchase orders match this filter.",
+      qtyShort: "Qty:",
+      addrShort: "Address:",
+      orderNumShort: "Order #:",
+      txRefShort: "Mainnet Ref:",
+      merchantTitle: "Merchant Dashboard 🏪",
+      addProdShortBtn: "Add Product",
+      uploadAvatarBtnText: "Upload Avatar",
+      editProfileToggleBtn: "Edit Profile",
+      labelStoreName: "Store / Merchant Name",
+      labelStoreCity: "Location",
+      saveProfileBtn: "Save Profile",
+      kpiTotalSalesLabel: "Total Sales",
+      kpiTotalSalesSub: "Recorded orders total",
+      kpiNewOrdersLabel: "New Orders",
+      kpiDisputeAlertSubPrefix: "Pending / Disputes:",
+      kpiEscrowLabel: "Escrow Held",
+      kpiEscrowSub: "Awaiting delivery confirmation",
+      kpiWithdrawableLabel: "Withdrawable",
+      withdrawBtnText: "Request Payout",
+      escrowQrTitle: "Delivery Confirmation & Escrow Release + QR",
+      labelEscrowCode: "Order # / Delivery Code",
+      labelEscrowAmount: "Release Amount (π)",
+      genQrBtnText: "Generate QR",
+      releaseEscrowBtnText: "Confirm Delivery & Release Escrow",
+      chart30dTitle: "Last 30 Days Sales Chart",
+      myProductsListTitle: "Manage My Products",
+      refreshMyProdsBtn: "Refresh",
+      addModalTitle: "Submit Product for Review",
+      chooseCategory: "Choose main category",
+      chooseSubchip: "Choose subcategory",
+      labelProdCategory: "Main Category *",
+      labelProdSubchip: "Subcategory *",
+      labelProdName: "Product Name *",
+      prodNamePlaceholder: "e.g. Premium Peanuts",
+      labelProdQty: "Quantity / Weight *",
+      prodQtyPlaceholder: "e.g. 50",
+      labelProdUnit: "Global Unit",
+      labelProdPrice: "Price (π) *",
+      prodPricePlaceholder: "e.g. 0.01",
+      auctionBoxTitle: "Live Auction Details",
+      labelAuctionStart: "Starting Price (π) *",
+      labelAuctionHours: "Duration (hours) *",
+      labelProdLocation: "Location *",
+      prodLocationPlaceholder: "e.g. October Gardens, Giza",
+      labelProdDesc: "Description *",
+      prodDescPlaceholder: "Describe quality, weight, or delivery terms...",
+      labelProdImages: "Product Photos (up to 5 compressed)",
+      uploadImgText: "Tap to select & auto-compress photos",
+      uploadImgSub: "Up to 5 photos • 10 photos & video in subscription plans",
