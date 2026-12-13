@@ -1,1603 +1,181 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Nabta Afro — سوق زراعي متكامل على Pi Testnet</title>
-<script src="https://sdk.minepi.com/pi-sdk.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --primary: #15803d;
-    --primary-dark: #14532d;
-    --primary-light: #dcfce7;
-    --accent: #f59e0b;
-    --accent-dark: #b45309;
-    --bg: #f3f6f4;
-    --card: #ffffff;
-    --text: #0f172a;
-    --muted: #64748b;
-    --border: #e2e8f0;
-    --danger: #dc2626;
-    --info: #0284c7;
-    --shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
-  body { background: var(--bg); color: var(--text); padding-bottom: 84px; line-height: 1.5; }
-  body[dir="ltr"] { text-align: left; }
-  body[dir="rtl"] { text-align: right; }
-
-  .top-header {
-    background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-    color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 100;
-    box-shadow: 0 4px 16px rgba(20, 83, 45, 0.22);
-  }
-  .header-top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-  .brand-logo { width: 38px; height: 38px; border-radius: 12px; background: rgba(255,255,255,0.16); display: flex; align-items: center; justify-content: center; font-size: 20px; border: 1px solid rgba(255,255,255,0.25); flex-shrink: 0; }
-  .brand-title { font-size: 16px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
-  .brand-sub { font-size: 10.5px; opacity: 0.9; }
-
-  .header-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-  .lang-select {
-    background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35);
-    border-radius: 10px; padding: 5px 8px; font-size: 11px; font-weight: 700; outline: none; cursor: pointer;
-  }
-  .lang-select option { color: var(--text); background: #fff; }
-  .testnet-badge {
-    background: rgba(245, 158, 11, 0.22); color: #fef3c7; border: 1px solid rgba(245, 158, 11, 0.65);
-    border-radius: 10px; padding: 5px 8px; font-size: 11px; font-weight: 800; white-space: nowrap;
-  }
-  .pi-auth-btn {
-    background: var(--accent); color: #111827; border: none; border-radius: 10px;
-    padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
-    display: flex; align-items: center; gap: 5px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); white-space: nowrap;
-  }
-  .pi-auth-btn.connected { background: #4ade80; color: #052e16; }
-
-  .search-box { margin-top: 10px; position: relative; }
-  .search-box input {
-    width: 100%; padding: 10px 38px; border-radius: 12px; border: none;
-    font-size: 13px; background: #fff; color: var(--text); outline: none;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-  }
-  .search-icon { position: absolute; top: 50%; transform: translateY(-50%); font-size: 15px; opacity: 0.65; }
-  body[dir="rtl"] .search-icon { right: 12px; }
-  body[dir="ltr"] .search-icon { left: 12px; }
-  body[dir="ltr"] .search-box input { padding: 10px 38px 10px 34px; }
-  .clear-search-btn {
-    position: absolute; top: 50%; transform: translateY(-50%); background: #e2e8f0;
-    border: none; border-radius: 50%; width: 20px; height: 20px; font-size: 11px;
-    cursor: pointer; display: none; align-items: center; justify-content: center; color: var(--text); font-weight: 700;
-  }
-  body[dir="rtl"] .clear-search-btn { left: 10px; }
-  body[dir="ltr"] .clear-search-btn { right: 10px; }
-
-  .container { max-width: 960px; margin: 0 auto; padding: 12px 14px; }
-  .view { display: none; animation: fadeIn 0.2s ease; }
-  .view.active { display: block; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
-
-  .banner-card {
-    background: linear-gradient(120deg, #065f46, #16a34a); color: #fff;
-    border-radius: 16px; padding: 16px; margin-bottom: 12px; position: relative; overflow: hidden;
-    box-shadow: var(--shadow);
-  }
-  .banner-badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 3px 9px; border-radius: 999px; font-size: 10px; font-weight: 700; margin-bottom: 6px; }
-  .banner-title { font-size: 17px; font-weight: 800; margin-bottom: 4px; }
-  .banner-desc { font-size: 12px; opacity: 0.94; max-width: 92%; }
-  .banner-meta { margin-top: 8px; font-size: 11px; opacity: 0.9; font-weight: 700; }
-
-  .section-header { display: flex; align-items: center; justify-content: space-between; margin: 14px 0 8px; gap: 8px; }
-  .section-title { font-size: 14.5px; font-weight: 800; color: var(--text); }
-  .section-link { font-size: 11.5px; font-weight: 700; color: var(--primary); background: none; border: none; cursor: pointer; }
-
-  .subpages-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-  .subpage-btn {
-    background: var(--card); border: 1px solid var(--border); border-radius: 13px;
-    padding: 10px 6px; text-align: center; cursor: pointer; transition: 0.15s; box-shadow: 0 2px 6px rgba(0,0,0,0.03);
-  }
-  .subpage-btn.active { border-color: var(--primary); background: var(--primary-light); }
-  .subpage-icon { font-size: 19px; display: block; margin-bottom: 3px; }
-  .subpage-label { font-size: 10.5px; font-weight: 800; color: var(--text); display: block; line-height: 1.25; }
-
-  .cats-scroll { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; scrollbar-width: none; }
-  .cats-scroll::-webkit-scrollbar { display: none; }
-  .cat-chip {
-    flex: 0 0 auto; background: var(--card); border: 1px solid var(--border);
-    border-radius: 999px; padding: 7px 12px; font-size: 11.5px; font-weight: 700;
-    cursor: pointer; display: flex; align-items: center; gap: 5px; transition: 0.15s; color: var(--text);
-  }
-  .cat-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-  .filter-bar { display: flex; gap: 8px; margin: 10px 0; align-items: center; flex-wrap: wrap; }
-  .filter-select {
-    background: var(--card); border: 1px solid var(--border); border-radius: 10px;
-    padding: 7px 10px; font-size: 11.5px; font-weight: 700; color: var(--text); outline: none;
-  }
-
-  .products-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-  @media (min-width: 720px) { .products-grid { grid-template-columns: repeat(4, 1fr); } }
-
-  .product-card {
-    background: var(--card); border-radius: 14px; border: 1px solid var(--border);
-    overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
-    transition: transform 0.15s; position: relative;
-  }
-  .product-card:hover { transform: translateY(-2px); }
-  .product-img-wrap { position: relative; height: 128px; background: #ecfdf5; display: flex; align-items: center; justify-content: center; overflow: hidden; cursor: pointer; }
-  .product-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
-  .product-emoji { font-size: 46px; }
-  .fav-btn {
-    position: absolute; top: 8px; left: 8px; width: 30px; height: 30px; border-radius: 50%;
-    background: rgba(255,255,255,0.92); border: none; font-size: 14px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-  }
-  body[dir="ltr"] .fav-btn { left: auto; right: 8px; }
-  .product-body { padding: 10px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
-  .product-cat { font-size: 10px; font-weight: 700; color: var(--primary); background: var(--primary-light); padding: 2px 7px; border-radius: 6px; display: inline-block; margin-bottom: 4px; width: fit-content; }
-  .product-title { font-size: 13px; font-weight: 800; color: var(--text); margin-bottom: 2px; line-height: 1.3; cursor: pointer; }
-  .product-seller { font-size: 10.5px; color: var(--muted); margin-bottom: 6px; }
-  .product-price-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
-  .product-price { font-size: 14px; font-weight: 800; color: var(--primary-dark); }
-  .product-unit { font-size: 10px; color: var(--muted); }
-  .product-actions { display: flex; gap: 6px; }
-  .btn { border: none; border-radius: 10px; padding: 8px 10px; font-size: 11.5px; font-weight: 800; cursor: pointer; transition: 0.15s; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
-  .btn-primary { background: var(--primary); color: #fff; flex: 1; }
-  .btn-primary:hover { background: var(--primary-dark); }
-  .btn-accent { background: var(--accent); color: #111827; flex: 1; }
-  .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-  .btn-danger { background: #fee2e2; color: var(--danger); }
-  .btn-sm { padding: 5px 8px; font-size: 10.5px; border-radius: 8px; }
-
-  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; box-shadow: var(--shadow); }
-  .card-title { font-size: 14px; font-weight: 800; margin-bottom: 8px; display: flex; align-items: center; justify-content: space-between; }
-  .form-group { margin-bottom: 10px; }
-  .form-label { display: block; font-size: 11.5px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
-  .form-control { width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: 10px; font-size: 12.5px; background: #fff; color: var(--text); outline: none; }
-  .form-control:focus { border-color: var(--primary); }
-  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-
-  .cart-item { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
-  .cart-item:last-child { border-bottom: none; }
-  .qty-box { display: flex; align-items: center; gap: 6px; }
-  .qty-btn { width: 24px; height: 24px; border-radius: 7px; border: 1px solid var(--border); background: #f8fafc; font-weight: 800; cursor: pointer; }
-
-  .order-card { border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 10px; background: #f8fafc; }
-  .status-pill { font-size: 10.5px; font-weight: 800; padding: 3px 8px; border-radius: 999px; }
-  .status-escrow { background: #fef3c7; color: #92400e; }
-  .status-released { background: #dcfce7; color: #166534; }
-  .status-cancelled { background: #fee2e2; color: #991b1b; }
-
-  .post-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px; margin-bottom: 10px; box-shadow: var(--shadow); }
-  .post-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
-  .post-author { font-size: 12px; font-weight: 800; }
-  .post-time { font-size: 10px; color: var(--muted); }
-  .post-text { font-size: 12.5px; margin-bottom: 8px; white-space: pre-line; }
-  .post-footer { display: flex; gap: 12px; border-top: 1px solid var(--border); padding-top: 8px; }
-  .reply-box { background: #f8fafc; border-radius: 10px; padding: 8px 10px; margin-top: 6px; font-size: 11.5px; border: 1px solid #eef2f6; }
-
-  .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
-  .kpi-box { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; }
-  .kpi-val { font-size: 16px; font-weight: 800; color: var(--primary-dark); }
-  .kpi-lbl { font-size: 10px; color: var(--muted); font-weight: 700; }
-
-  .bottom-nav {
-    position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-    border-top: 1px solid var(--border); display: flex; justify-content: space-around;
-    padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); z-index: 100;
-    box-shadow: 0 -4px 16px rgba(0,0,0,0.06);
-  }
-  .nav-btn {
-    background: none; border: none; flex: 1; display: flex; flex-direction: column;
-    align-items: center; gap: 2px; color: var(--muted); font-size: 10px; font-weight: 700; cursor: pointer; position: relative;
-  }
-  .nav-btn.active { color: var(--primary); }
-  .nav-icon { font-size: 18px; }
-  .nav-badge {
-    position: absolute; top: -2px; right: 22%; background: var(--danger); color: #fff;
-    font-size: 9px; font-weight: 800; min-width: 16px; height: 16px; border-radius: 999px;
-    display: inline-flex; align-items: center; justify-content: center; padding: 0 4px;
-  }
-
-  .modal-backdrop {
-    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 200;
-    display: none; align-items: center; justify-content: center; padding: 14px;
-  }
-  .modal-backdrop.open { display: flex; }
-  .modal-card {
-    background: #fff; border-radius: 16px; width: 100%; max-width: 480px;
-    max-height: 88vh; overflow-y: auto; padding: 16px; box-shadow: 0 20px 40px rgba(0,0,0,0.25);
-  }
-
-  .toast-container { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 300; display: flex; flex-direction: column; gap: 6px; width: 90%; max-width: 400px; pointer-events: none; }
-  .toast { background: #0f172a; color: #fff; padding: 10px 14px; border-radius: 12px; font-size: 12px; font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,0.2); text-align: center; }
-  .empty-state { text-align: center; padding: 28px 14px; color: var(--muted); font-size: 12.5px; }
-</style>
-</head>
-<body dir="rtl">
-
-<header class="top-header">
-  <div class="header-top-row">
-    <div class="brand">
-      <div class="brand-logo">🌿</div>
-      <div>
-        <div class="brand-title" id="brandTitle">Nabta Afro</div>
-        <div class="brand-sub" id="brandSub">سوق زراعي • Pi Testnet</div>
-      </div>
-    </div>
-    <div class="header-controls">
-      <select id="langSelect" class="lang-select" aria-label="Language">
-        <option value="ar">العربية</option>
-        <option value="en">English</option>
-        <option value="zh">中文</option>
-      </select>
-      <span class="testnet-badge" id="piEnvBadge">🧪 Testnet</span>
-      <button id="piAuthBtn" class="pi-auth-btn" type="button">
-        <span>⚡</span>
-        <span id="piAuthLabel">ربط Pi</span>
-      </button>
-    </div>
-  </div>
-  <div class="search-box">
-    <span class="search-icon">🔍</span>
-    <input type="text" id="searchInput" placeholder="ابحث عن محاصيل، بذور، أسمدة، معدات أو بائع...">
-    <button type="button" class="clear-search-btn" id="clearSearchBtn" aria-label="Clear search">✕</button>
-  </div>
-</header>
-
-<div class="toast-container" id="toastContainer"></div>
-
-<main class="container">
-  <!-- 1. الرئيسية / السوق -->
-  <section id="view-market" class="view active">
-    <div class="banner-card" id="promoBanner">
-      <div class="banner-badge" id="bannerBadge">🧪 وضع الاختبار — Pi Testnet</div>
-      <div class="banner-title" id="bannerTitle">تسوّق المنتجات الزراعية بعملة Test-Pi</div>
-      <div class="banner-desc" id="bannerDesc">تجربة دفع آمنة عبر نظام الضمان (Escrow) على شبكة الاختبار لدعم المزارعين والتجار.</div>
-      <div class="banner-meta" id="bannerMeta">🔒 بيئة تجريبية (Sandbox) • عملات Test-Pi فقط</div>
-    </div>
-
-    <div class="subpages-grid" id="subpagesGrid">
-      <button type="button" class="subpage-btn active" data-subpage="all">
-        <span class="subpage-icon">🛒</span>
-        <span class="subpage-label" id="subAll">كل المنتجات</span>
-      </button>
-      <button type="button" class="subpage-btn" data-subpage="fresh">
-        <span class="subpage-icon">🥬</span>
-        <span class="subpage-label" id="subFresh">محاصيل طازجة</span>
-      </button>
-      <button type="button" class="subpage-btn" data-subpage="inputs">
-        <span class="subpage-icon">🌾</span>
-        <span class="subpage-label" id="subInputs">بذور وأسمدة</span>
-      </button>
-      <button type="button" class="subpage-btn" data-subpage="tools">
-        <span class="subpage-icon">🚜</span>
-        <span class="subpage-label" id="subTools">معدات وري</span>
-      </button>
-    </div>
-
-    <div class="section-header">
-      <div class="section-title" id="catsTitle">التصنيفات</div>
-    </div>
-    <div class="cats-scroll" id="categoriesBar"></div>
-
-    <div class="filter-bar">
-      <select id="sortSelect" class="filter-select">
-        <option value="featured">الأكثر تميزاً</option>
-        <option value="price-asc">السعر: من الأقل للأعلى</option>
-        <option value="price-desc">السعر: من الأعلى للأقل</option>
-      </select>
-      <button type="button" class="btn btn-outline btn-sm" id="toggleFavFilterBtn">❤️ المفضلة (<span id="favCountBadge">0</span>)</button>
-      <button type="button" class="btn btn-outline btn-sm" id="openSellShortcutBtn">➕ إضافة منتج</button>
-    </div>
-
-    <div class="section-header">
-      <div class="section-title" id="productsSectionTitle">المنتجات المتاحة</div>
-      <button type="button" class="section-link" id="resetFiltersLink">عرض الكل</button>
-    </div>
-    <div class="products-grid" id="productsGrid"></div>
-  </section>
-
-  <!-- 2. السلة والطلبات -->
-  <section id="view-cart" class="view">
-    <div class="card">
-      <div class="card-title">
-        <span id="cartCardTitle">🛒 سلة المشتريات</span>
-        <button type="button" class="btn btn-danger btn-sm" id="clearCartBtn">إفراغ السلة</button>
-      </div>
-      <div id="cartItemsContainer"></div>
-      <div id="cartSummaryBox" style="margin-top:12px; padding-top:12px; border-top:1px solid var(--border); display:none;">
-        <div class="form-group">
-          <label class="form-label" id="buyerNoteLabel">عنوان التوصيل / ملاحظات المشتري</label>
-          <input type="text" id="buyerAddressInput" class="form-control" placeholder="المدينة، الحي، رقم التواصل أو ملاحظات الاستلام...">
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-          <strong id="cartTotalLabel">الإجمالي المستحق:</strong>
-          <strong id="cartTotalPi" style="font-size:16px; color:var(--primary-dark);">0.00 Test-π</strong>
-        </div>
-        <button type="button" class="btn btn-primary" style="width:100%; padding:11px;" id="checkoutCartBtn">
-          ⚡ إتمام الدفع عبر Test-Pi (حجز ضمان Escrow)
-        </button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title">
-        <span id="ordersCardTitle">📦 طلباتي وحالة الضمان (Escrow)</span>
-      </div>
-      <div id="ordersListContainer"></div>
-    </div>
-  </section>
-
-  <!-- 3. نشر منتج ولوحة التاجر -->
-  <section id="view-sell" class="view">
-    <div class="kpi-grid">
-      <div class="kpi-box">
-        <div class="kpi-val" id="kpiProductsCount">0</div>
-        <div class="kpi-lbl" id="kpiProductsLbl">منتجاتي</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-val" id="kpiEscrowPi">0.00 Test-π</div>
-        <div class="kpi-lbl" id="kpiEscrowLbl">قيد الضمان</div>
-      </div>
-      <div class="kpi-box">
-        <div class="kpi-val" id="kpiReleasedPi">0.00 Test-π</div>
-        <div class="kpi-lbl" id="kpiReleasedLbl">مبيعات محررة</div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span id="publishFormTitle">➕ نشر منتج زراعي جديد</span></div>
-      <form id="publishProductForm">
-        <div class="form-group">
-          <label class="form-label">اسم المنتج *</label>
-          <input type="text" id="prodTitleInput" class="form-control" required maxlength="120" placeholder="مثال: طماطم عضوية درجة أولى أو بذور ذرة">
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">السعر بعملة (Test-π) *</label>
-            <input type="number" id="prodPriceInput" class="form-control" step="0.01" min="0.01" required placeholder="12.50">
-          </div>
-          <div class="form-group">
-            <label class="form-label">وحدة البيع *</label>
-            <input type="text" id="prodUnitInput" class="form-control" required maxlength="40" placeholder="كجم / شوال / لتر">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">التصنيف *</label>
-            <select id="prodCatInput" class="form-control">
-              <option value="vegetables">خضروات وطازج</option>
-              <option value="grains">حبوب ومحاصيل</option>
-              <option value="seeds">بذور وأشتال</option>
-              <option value="fertilizers">أسمدة ومغذيات</option>
-              <option value="equipment">معدات وري</option>
-              <option value="livestock">ثروة حيوانية ومنتجاتها</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label class="form-label">الكمية المتاحة</label>
-            <input type="number" id="prodStockInput" class="form-control" min="1" value="50">
-          </div>
-        </div>
-        <div class="form-row">
-          <div class="form-group">
-            <label class="form-label">رمز تعبيري (Emoji)</label>
-            <input type="text" id="prodEmojiInput" class="form-control" value="🌿" maxlength="8">
-          </div>
-          <div class="form-group">
-            <label class="form-label">رابط صورة (اختياري)</label>
-            <input type="url" id="prodImgInput" class="form-control" placeholder="https://...">
-          </div>
-        </div>
-        <div class="form-group">
-          <label class="form-label">وصف المنتج والمنطقة</label>
-          <textarea id="prodDescInput" class="form-control" rows="2" maxlength="500" placeholder="اذكر الجودة، تاريخ الحصاد، أو شروط التسليم..."></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary" style="width:100%; padding:10px;">نشر المنتج في السوق</button>
-      </form>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>📋 إدارة منتجاتي</span></div>
-      <div id="myProductsContainer"></div>
-    </div>
-  </section>
-
-  <!-- 4. المجتمع والمنتدى الزراعي -->
-  <section id="view-community" class="view">
-    <div style="display:flex; gap:8px; margin-bottom:10px;">
-      <button type="button" class="btn btn-primary" style="flex:1;" id="tabCommunityFeedBtn">🌍 مجتمع المزارعين</button>
-      <button type="button" class="btn btn-outline" style="flex:1;" id="tabAgriForumBtn">💬 المنتدى الزراعي</button>
-    </div>
-
-    <div id="communityFeedSection">
-      <div class="card">
-        <div class="card-title"><span>✍️ مشاركة منشور مع المجتمع</span></div>
-        <form id="newPostForm">
-          <div class="form-group">
-            <textarea id="postContentInput" class="form-control" rows="2" maxlength="600" required placeholder="شارك تجربة زراعية، سؤال عن محصول، أو تحديث من مزرعتك..."></textarea>
-          </div>
-          <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-            <select id="postTagInput" class="filter-select">
-              <option value="نصيحة زراعية">🌱 نصيحة زراعية</option>
-              <option value="سوق وأسعار">📈 سوق وأسعار</option>
-              <option value="ري وتربة">💧 ري وتربة</option>
-            </select>
-            <button type="submit" class="btn btn-primary">نشر</button>
-          </div>
-        </form>
-      </div>
-      <div id="communityPostsList"></div>
-    </div>
-
-    <div id="agriForumSection" style="display:none;">
-      <div class="card">
-        <div class="card-title"><span>📌 فتح موضوع نقاش في المنتدى الزراعي</span></div>
-        <form id="newForumTopicForm">
-          <div class="form-group">
-            <input type="text" id="forumTopicTitle" class="form-control" maxlength="140" required placeholder="عنوان الموضوع (مثال: مكافحة الذبابة البيضاء في الطماطم)">
-          </div>
-          <div class="form-group">
-            <textarea id="forumTopicBody" class="form-control" rows="2" maxlength="800" required placeholder="اشرح المشكلة أو السؤال بالتفصيل..."></textarea>
-          </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">إضافة الموضوع</button>
-        </form>
-      </div>
-      <div id="forumTopicsList"></div>
-    </div>
-  </section>
-
-  <!-- 5. الحساب والإعدادات -->
-  <section id="view-profile" class="view">
-    <div class="card">
-      <div class="card-title"><span>👤 حساب Pi والملف الشخصي (Testnet)</span></div>
-      <div id="profileInfoBox" style="font-size:12.5px; margin-bottom:12px;">
-        <div><strong>الشبكة النشطة:</strong> <span>Pi Testnet (Sandbox)</span></div>
-        <div><strong>الحالة:</strong> <span id="profileStatusText">غير متصل بـ Pi Browser</span></div>
-        <div><strong>اسم المستخدم:</strong> <span id="profileUsernameText">—</span></div>
-        <div><strong>معرف المستخدم (UID):</strong> <span id="profileUidText">—</span></div>
-      </div>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" id="profileConnectBtn">تسجيل الدخول عبر Pi Testnet</button>
-        <button type="button" class="btn btn-outline" id="resetDemoDataBtn">استعادة البيانات الافتراضية</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="card-title"><span>ℹ️ عن Nabta Afro (نسخة Testnet)</span></div>
-      <p style="font-size:12px; color:var(--muted);">
-        منصة تجارة زراعية ومجتمع للمزارعين والتجار تعمل حالياً في وضع الاختبار (Pi Testnet / Sandbox) وتدعم نظام الضمان (Escrow) وتعدد اللغات (العربية، الإنجليزية، الصينية).
-      </p>
-    </div>
-  </section>
-</main>
-
-<!-- نافذة تفاصيل المنتج -->
-<div class="modal-backdrop" id="productModal">
-  <div class="modal-card">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-      <strong id="modalProdTitle" style="font-size:15px;"></strong>
-      <button type="button" class="btn btn-outline btn-sm" id="closeProductModalBtn">✕</button>
-    </div>
-    <div id="modalProdContent" style="font-size:12.5px;"></div>
-  </div>
-</div>
-
-<!-- الشريط السفلي -->
-<nav class="bottom-nav">
-  <button type="button" class="nav-btn active" data-view="market">
-    <span class="nav-icon">🏪</span>
-    <span class="nav-label-market">السوق</span>
-  </button>
-  <button type="button" class="nav-btn" data-view="cart">
-    <span class="nav-icon">🛒</span>
-    <span class="nav-badge orders-count-val">0</span>
-    <span class="nav-label-cart">السلة (<span class="orders-count-val">0</span>)</span>
-  </button>
-  <button type="button" class="nav-btn" data-view="sell">
-    <span class="nav-icon">🌾</span>
-    <span class="nav-label-sell">بيع / تاجر</span>
-  </button>
-  <button type="button" class="nav-btn" data-view="community">
-    <span class="nav-icon">🌱</span>
-    <span class="nav-label-community">المجتمع</span>
-  </button>
-  <button type="button" class="nav-btn" data-view="profile">
-    <span class="nav-icon">👤</span>
-    <span class="nav-label-profile">حسابي</span>
-  </button>
-</nav>
-
-<script>
-(function () {
-  "use strict";
-
-  const PI_ENV = "testnet";
-
-  const STORAGE_KEYS = {
-    lang: "nabta_testnet_lang_v1",
-    products: "nabta_testnet_products_v1",
-    cart: "nabta_testnet_cart_v1",
-    orders: "nabta_testnet_orders_v1",
-    favs: "nabta_testnet_favs_v1",
-    posts: "nabta_testnet_posts_v1",
-    forum: "nabta_testnet_forum_v1",
-    user: "nabta_testnet_pi_user_v1"
-  };
-
-  const CATEGORIES = [
-    { id: "all", emoji: "🌿", ar: "الكل", en: "All", zh: "全部", group: "all" },
-    { id: "vegetables", emoji: "🥬", ar: "خضروات وطازج", en: "Fresh & Veg", zh: "新鲜蔬菜", group: "fresh" },
-    { id: "grains", emoji: "🌾", ar: "حبوب ومحاصيل", en: "Grains & Crops", zh: "谷物作物", group: "fresh" },
-    { id: "seeds", emoji: "🌱", ar: "بذور وأشتال", en: "Seeds & Seedlings", zh: "种子种苗", group: "inputs" },
-    { id: "fertilizers", emoji: "🧪", ar: "أسمدة ومغذيات", en: "Fertilizers", zh: "肥料营养", group: "inputs" },
-    { id: "equipment", emoji: "🚜", ar: "معدات وري", en: "Tools & Irrigation", zh: "农具灌溉", group: "tools" },
-    { id: "livestock", emoji: "🐄", ar: "ثروة حيوانية", en: "Livestock", zh: "畜牧养殖", group: "fresh" }
-  ];
-
-  const DEFAULT_PRODUCTS = [
-    { id: "p1", title: "طماطم عضوية مزرعة الوادي", price: 8.5, unit: "صندوق 10 كجم", category: "vegetables", stock: 35, emoji: "🍅", seller: "مزارع الوادي", sellerId: "demo_seller_1", desc: "طماطم طازجة مقطوفة صباحاً بجودة تصدير.", image: "" },
-    { id: "p2", title: "بذور ذرة هجين عالية الإنتاج", price: 15.0, unit: "كيس 5 كجم", category: "seeds", stock: 80, emoji: "🌽", seller: "أفرو للبذور", sellerId: "demo_seller_2", desc: "نسبة إنبات مرتفعة ومقاومة للجفاف.", image: "" },
-    { id: "p3", title: "سماد عضوي مخمّر (كمبوست)", price: 11.0, unit: "شوال 25 كجم", category: "fertilizers", stock: 60, emoji: "🌱", seller: "النماء الأخضر", sellerId: "demo_seller_1", desc: "غني بالعناصر العضوية لتحسين خصوبة التربة.", image: "" },
-    { id: "p4", title: "شبكة ري بالتنقيط متكاملة", price: 42.0, unit: "لفة 200 متر", category: "equipment", stock: 18, emoji: "💧", seller: "تقنيات الري", sellerId: "demo_seller_2", desc: "توفير حتى 50% من مياه الري مع توزيع منتظم.", image: "" },
-    { id: "p5", title: "أرز بسمتي / حبوب مختارة", price: 19.5, unit: "شوال 10 كجم", category: "grains", stock: 45, emoji: "🌾", seller: "حصاد أفريقيا", sellerId: "demo_seller_1", desc: "حبوب نظيفة ومعبأة بعناية للتخزين والاستهلاك.", image: "" },
-    { id: "p6", title: "عسل نحل جبلي طبيعي", price: 24.0, unit: "عبوة 1 كجم", category: "livestock", stock: 25, emoji: "🍯", seller: "مناحل الجبل", sellerId: "demo_seller_2", desc: "عسل طبيعي خام مفحوص الجودة.", image: "" }
-  ];
-
-  const DEFAULT_POSTS = [
-    {
-      id: "post_1",
-      author: "م. طارق منصور",
-      tag: "نصيحة زراعية",
-      time: "منذ ساعتين",
-      text: "الري بالتنقيط في الصباح الباكر يقلل فقدان الماء بالتبخر ويحد من الفطريات على الأوراق.",
-      likes: 14,
-      liked: false,
-      replies: [{ author: "سارة الزهراني", text: "تجربة ممتازة خاصة في الأجواء الحارة." }]
-    }
-  ];
-
-  const DEFAULT_FORUM = [
-    {
-      id: "topic_1",
-      title: "أفضل توقيت لتسميد المحاصيل الشتوية والصيفية؟",
-      author: "إبراهيم الخليفة",
-      time: "اليوم",
-      body: "نشارك خبراتنا حول تقسيم دفعات السماد العضوي والنيتروجيني حسب مرحلة النمو.",
-      replies: [{ author: "مزارع الوادي", text: "يفضل تقسيم الدفعات على مراحل النمو الخضري وبداية التزهير." }]
-    }
-  ];
-
-  const I18N = {
-    ar: {
-      brandSub: "سوق زراعي • Pi Testnet",
-      connectPi: "ربط Pi",
-      connectedPi: "متصل",
-      searchPlaceholder: "ابحث عن محاصيل، بذور، أسمدة، معدات أو بائع...",
-      bannerBadge: "🧪 وضع الاختبار — Pi Testnet",
-      bannerTitle: "تسوّق المنتجات الزراعية بعملة Test-Pi",
-      bannerDesc: "تجربة دفع آمنة عبر نظام الضمان (Escrow) على شبكة الاختبار لدعم المزارعين والتجار.",
-      bannerMeta: "🔒 بيئة تجريبية (Sandbox) • عملات Test-Pi فقط",
-      subAll: "كل المنتجات",
-      subFresh: "محاصيل طازجة",
-      subInputs: "بذور وأسمدة",
-      subTools: "معدات وري",
-      catsTitle: "التصنيفات",
-      productsSectionTitle: "المنتجات المتاحة",
-      resetFiltersLink: "عرض الكل",
-      addToCart: "للسلة",
-      buyNow: "شراء Test-Pi",
-      navMarket: "السوق",
-      navCart: "السلة",
-      navSell: "بيع / تاجر",
-      navCommunity: "المجتمع",
-      navProfile: "حسابي"
-    },
-    en: {
-      brandSub: "Agri Marketplace • Pi Testnet",
-      connectPi: "Connect Pi",
-      connectedPi: "Connected",
-      searchPlaceholder: "Search crops, seeds, fertilizers, tools or sellers...",
-      bannerBadge: "🧪 Test Mode — Pi Testnet",
-      bannerTitle: "Shop Agricultural Goods with Test-Pi",
-      bannerDesc: "Safe sandbox payments with Escrow protection for farmers and merchants.",
-      bannerMeta: "🔒 Sandbox Environment • Test-Pi Only",
-      subAll: "All Items",
-      subFresh: "Fresh Crops",
-      subInputs: "Seeds & Fert.",
-      subTools: "Tools & Irrig.",
-      catsTitle: "Categories",
-      productsSectionTitle: "Available Products",
-      resetFiltersLink: "Show All",
-      addToCart: "Cart",
-      buyNow: "Buy Test-Pi",
-      navMarket: "Market",
-      navCart: "Cart",
-      navSell: "Sell",
-      navCommunity: "Community",
-      navProfile: "Profile"
-    },
-    zh: {
-      brandSub: "农业集市 • Pi Testnet",
-      connectPi: "连接 Pi",
-      connectedPi: "已连接",
-      searchPlaceholder: "搜索作物、种子、化肥、农具或卖家...",
-      bannerBadge: "🧪 测试模式 — Pi Testnet",
-      bannerTitle: "使用 Test-Pi 选购优质农产品",
-      bannerDesc: "支持沙盒担保交易（Escrow），连接农户与商家。",
-      bannerMeta: "🔒 沙盒测试环境 • 仅限 Test-Pi",
-      subAll: "全部商品",
-      subFresh: "新鲜作物",
-      subInputs: "种子化肥",
-      subTools: "农具灌溉",
-      catsTitle: "分类",
-      productsSectionTitle: "在售商品",
-      resetFiltersLink: "显示全部",
-      addToCart: "加购",
-      buyNow: "Test-Pi 购买",
-      navMarket: "集市",
-      navCart: "购物车",
-      navSell: "卖家",
-      navCommunity: "社区",
-      navProfile: "我的"
-    }
-  };
-
-  function safeParse(key, fallback) {
-    try {
-      const raw = localStorage.getItem(key);
-      return raw ? JSON.parse(raw) : fallback;
-    } catch (_) {
-      return fallback;
-    }
-  }
-
-  function safeSave(key, val) {
-    try {
-      localStorage.setItem(key, JSON.stringify(val));
-    } catch (_) {}
-  }
-
-  const state = {
-    lang: localStorage.getItem(STORAGE_KEYS.lang) || "ar",
-    piEnv: PI_ENV,
-    activeView: "market",
-    subpage: "all",
-    category: "all",
-    search: "",
-    sort: "featured",
-    onlyFavs: false,
-    products: safeParse(STORAGE_KEYS.products, DEFAULT_PRODUCTS),
-    cart: safeParse(STORAGE_KEYS.cart, []),
-    orders: safeParse(STORAGE_KEYS.orders, []),
-    favs: safeParse(STORAGE_KEYS.favs, []),
-    posts: safeParse(STORAGE_KEYS.posts, DEFAULT_POSTS),
-    forum: safeParse(STORAGE_KEYS.forum, DEFAULT_FORUM),
-    piUser: safeParse(STORAGE_KEYS.user, null)
-  };
-
-  function showToast(msg) {
-    const container = document.getElementById("toastContainer");
-    if (!container) return;
-    const el = document.createElement("div");
-    el.className = "toast";
-    el.textContent = msg;
-    container.appendChild(el);
-    setTimeout(() => el.remove(), 2800);
-  }
-
-  function formatPi(num) {
-    const n = Number(num) || 0;
-    return `${n.toFixed(2)} Test-π`;
-  }
-
-  function escapeText(str) {
-    const div = document.createElement("div");
-    div.textContent = str == null ? "" : String(str);
-    return div.innerHTML;
-  }
-
-  function getCategoryLabel(catId) {
-    const found = CATEGORIES.find((c) => c.id === catId);
-    if (!found) return catId;
-    return found[state.lang] || found.ar;
-  }
-
-  function applyLanguage() {
-    const t = I18N[state.lang] || I18N.ar;
-    document.body.dir = state.lang === "ar" ? "rtl" : "ltr";
-    document.documentElement.lang = state.lang;
-
-    document.getElementById("brandSub").textContent = t.brandSub;
-    document.getElementById("searchInput").placeholder = t.searchPlaceholder;
-    document.getElementById("bannerBadge").textContent = t.bannerBadge;
-    document.getElementById("bannerTitle").textContent = t.bannerTitle;
-    document.getElementById("bannerDesc").textContent = t.bannerDesc;
-    document.getElementById("bannerMeta").textContent = t.bannerMeta;
-    document.getElementById("subAll").textContent = t.subAll;
-    document.getElementById("subFresh").textContent = t.subFresh;
-    document.getElementById("subInputs").textContent = t.subInputs;
-    document.getElementById("subTools").textContent = t.subTools;
-    document.getElementById("catsTitle").textContent = t.catsTitle;
-    document.getElementById("productsSectionTitle").textContent = t.productsSectionTitle;
-    document.getElementById("resetFiltersLink").textContent = t.resetFiltersLink;
-
-    document.querySelectorAll(".nav-label-market").forEach((el) => (el.textContent = t.navMarket));
-    document.querySelectorAll(".nav-label-sell").forEach((el) => (el.textContent = t.navSell));
-    document.querySelectorAll(".nav-label-community").forEach((el) => (el.textContent = t.navCommunity));
-    document.querySelectorAll(".nav-label-profile").forEach((el) => (el.textContent = t.navProfile));
-
-    const cartTotalQty = state.cart.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
-    document.querySelectorAll(".nav-label-cart").forEach((el) => {
-      el.innerHTML = `${escapeText(t.navCart)} (<span class="orders-count-val">${cartTotalQty}</span>)`;
-    });
-    updateCartBadges();
-    updatePiAuthUI();
-    renderCategories();
-    renderProducts();
-  }
-
-  function updateCartBadges() {
-    const totalQty = state.cart.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
-    document.querySelectorAll(".orders-count-val").forEach((el) => {
-      el.textContent = String(totalQty);
-    });
-    const favBadge = document.getElementById("favCountBadge");
-    if (favBadge) favBadge.textContent = String(state.favs.length);
-  }
-
-  function updatePiAuthUI() {
-    const t = I18N[state.lang] || I18N.ar;
-    const btn = document.getElementById("piAuthBtn");
-    const label = document.getElementById("piAuthLabel");
-    const statusEl = document.getElementById("profileStatusText");
-    const userEl = document.getElementById("profileUsernameText");
-    const uidEl = document.getElementById("profileUidText");
-
-    if (state.piUser && state.piUser.username) {
-      btn.classList.add("connected");
-      label.textContent = `@${state.piUser.username}`;
-      if (statusEl) statusEl.textContent = `${t.connectedPi} (TESTNET / SANDBOX)`;
-      if (userEl) userEl.textContent = `@${state.piUser.username}`;
-      if (uidEl) uidEl.textContent = state.piUser.uid || "—";
-    } else {
-      btn.classList.remove("connected");
-      label.textContent = t.connectPi;
-      if (statusEl) statusEl.textContent = "غير متصل بـ Pi Browser (وضع Testnet)";
-      if (userEl) userEl.textContent = "—";
-      if (uidEl) uidEl.textContent = "—";
-    }
-  }
-
-  function initPiSDK() {
-    if (window.Pi && typeof window.Pi.init === "function") {
-      try {
-        window.Pi.init({ version: "2.0", sandbox: true });
-      } catch (_) {}
-    }
-  }
-
-  async function authenticatePi() {
-    initPiSDK();
-    if (!window.Pi || typeof window.Pi.authenticate !== "function") {
-      const demoUser = { uid: "pi_testnet_" + Date.now().toString().slice(-5), username: "testnet_farmer" };
-      state.piUser = demoUser;
-      safeSave(STORAGE_KEYS.user, demoUser);
-      updatePiAuthUI();
-      showToast("تم التفعيل في وضع المعاينة Testnet (@testnet_farmer)");
-      return;
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nabta Afro - سوق زراعي متكامل (Mainnet)</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
+  <style>
+    :root {
+      --primary: #6F3C9B;
+      --primary-dark: #542B78;
+      --secondary: #27AE60;
+      --secondary-dark: #1E8449;
+      --bg-color: #F4F5F7;
+      --card-bg: #FFFFFF;
+      --text-main: #2C3E50;
+      --text-muted: #7F8C8D;
+      --border-color: #E0E4E8;
+      --danger: #E74C3C;
+      --warning: #F39C12;
     }
 
-    try {
-      const scopes = ["username", "payments"];
-      const onIncompletePaymentFound = (payment) => {
-        showToast("تم رصد دفعة Testnet سابقة غير مكتملة: " + (payment?.identifier || ""));
-      };
-      const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
-      const userObj = {
-        uid: auth?.user?.uid || "",
-        username: auth?.user?.username || "pi_tester"
-      };
-      state.piUser = userObj;
-      safeSave(STORAGE_KEYS.user, userObj);
-      updatePiAuthUI();
-      showToast(`مرحباً @${userObj.username} (Pi Testnet)`);
-    } catch (err) {
-      showToast("تعذر تسجيل الدخول عبر Pi Testnet SDK");
-    }
-  }
-
-  async function payWithPiEscrow(amountPi, memo) {
-    const numericAmount = Number(amountPi);
-    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
-      return { ok: false, error: "invalid_amount" };
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
 
-    initPiSDK();
-
-    if (!window.Pi || typeof window.Pi.createPayment !== "function") {
-      await new Promise((r) => setTimeout(r, 350));
-      return {
-        ok: true,
-        paymentId: "testnet_sim_pay_" + Date.now(),
-        txid: "testnet_sim_tx_" + Math.random().toString(36).slice(2, 10)
-      };
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      padding-bottom: 76px;
     }
 
-    return new Promise((resolve) => {
-      try {
-        window.Pi.createPayment(
-          {
-            amount: Number(numericAmount.toFixed(2)),
-            memo: memo || "Nabta Afro Testnet Escrow Order",
-            metadata: { app: "Nabta Afro", escrow: true, env: "testnet", sandbox: true }
-          },
-          {
-            onReadyForServerApproval: (paymentId) => {
-              resolve({ ok: true, paymentId, txid: "testnet_pending_approval_" + paymentId });
-            },
-            onReadyForServerCompletion: (paymentId, txid) => {
-              resolve({ ok: true, paymentId, txid });
-            },
-            onCancel: () => resolve({ ok: false, error: "cancelled" }),
-            onError: () => resolve({ ok: false, error: "pi_error" })
-          }
-        );
-      } catch (_) {
-        resolve({ ok: false, error: "exception" });
-      }
-    });
-  }
-
-  function switchView(viewName) {
-    state.activeView = viewName;
-    document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
-    const target = document.getElementById("view-" + viewName);
-    if (target) target.classList.add("active");
-
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.classList.toggle("active", btn.dataset.view === viewName);
-    });
-
-    if (viewName === "cart") {
-      renderCart();
-      renderOrders();
-    } else if (viewName === "sell") {
-      renderSellerDashboard();
-    } else if (viewName === "community") {
-      renderCommunity();
-      renderForum();
-    } else if (viewName === "profile") {
-      updatePiAuthUI();
-    }
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  function renderCategories() {
-    const bar = document.getElementById("categoriesBar");
-    if (!bar) return;
-    bar.innerHTML = "";
-    CATEGORIES.forEach((cat) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "cat-chip" + (state.category === cat.id ? " active" : "");
-      btn.innerHTML = `<span>${escapeText(cat.emoji)}</span><span>${escapeText(cat[state.lang] || cat.ar)}</span>`;
-      btn.addEventListener("click", () => {
-        state.category = cat.id;
-        renderCategories();
-        renderProducts();
-      });
-      bar.appendChild(btn);
-    });
-  }
-
-  function getFilteredProducts() {
-    const q = state.search.trim().toLowerCase();
-    const list = state.products.filter((p) => {
-      if (state.onlyFavs && !state.favs.includes(p.id)) return false;
-      if (state.category !== "all" && p.category !== state.category) return false;
-      if (state.subpage !== "all" && state.category === "all") {
-        const catMeta = CATEGORIES.find((c) => c.id === p.category);
-        if (!catMeta || catMeta.group !== state.subpage) return false;
-      }
-      if (q) {
-        const hay = `${p.title} ${p.seller} ${p.desc || ""} ${getCategoryLabel(p.category)}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    if (state.sort === "price-asc") list.sort((a, b) => Number(a.price) - Number(b.price));
-    if (state.sort === "price-desc") list.sort((a, b) => Number(b.price) - Number(a.price));
-    return list;
-  }
-
-  function renderProducts() {
-    const grid = document.getElementById("productsGrid");
-    const t = I18N[state.lang] || I18N.ar;
-    const list = getFilteredProducts();
-    updateCartBadges();
-
-    if (!list.length) {
-      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">لا توجد منتجات مطابقة للتصفية الحالية.</div>`;
-      return;
+    body[dir="ltr"] {
+      text-align: left;
     }
 
-    grid.innerHTML = "";
-    list.forEach((p) => {
-      const isFav = state.favs.includes(p.id);
-      const card = document.createElement("div");
-      card.className = "product-card";
-
-      const mediaHtml = p.image
-        ? `<img src="${escapeText(p.image)}" alt="${escapeText(p.title)}">`
-        : `<span class="product-emoji">${escapeText(p.emoji || "🌿")}</span>`;
-
-      card.innerHTML = `
-        <div class="product-img-wrap" data-id="${escapeText(p.id)}">
-          ${mediaHtml}
-          <button type="button" class="fav-btn" data-fav-id="${escapeText(p.id)}" aria-label="Favorite">${isFav ? "❤️" : "🤍"}</button>
-        </div>
-        <div class="product-body">
-          <div>
-            <span class="product-cat">${escapeText(getCategoryLabel(p.category))}</span>
-            <div class="product-title" data-id="${escapeText(p.id)}">${escapeText(p.title)}</div>
-            <div class="product-seller">🧑‍🌾 ${escapeText(p.seller || "بائع معتمد")}</div>
-          </div>
-          <div>
-            <div class="product-price-row">
-              <span class="product-price">${formatPi(p.price)}</span>
-              <span class="product-unit">/ ${escapeText(p.unit || "وحدة")}</span>
-            </div>
-            <div class="product-actions">
-              <button type="button" class="btn btn-outline btn-sm add-cart-btn" data-id="${escapeText(p.id)}">🛒 ${escapeText(t.addToCart)}</button>
-              <button type="button" class="btn btn-primary btn-sm buy-now-btn" data-id="${escapeText(p.id)}">⚡ ${escapeText(t.buyNow)}</button>
-            </div>
-          </div>
-        </div>
-      `;
-
-      card.querySelectorAll(".product-img-wrap, .product-title").forEach((el) => {
-        el.addEventListener("click", () => openProductModal(p.id));
-      });
-      card.querySelector(".fav-btn").addEventListener("click", (e) => {
-        e.stopPropagation();
-        toggleFavorite(p.id);
-      });
-      card.querySelector(".add-cart-btn").addEventListener("click", () => addToCart(p.id, 1));
-      card.querySelector(".buy-now-btn").addEventListener("click", () => buySingleProductNow(p.id));
-
-      grid.appendChild(card);
-    });
-  }
-
-  function openProductModal(prodId) {
-    const p = state.products.find((item) => item.id === prodId);
-    if (!p) return;
-    document.getElementById("modalProdTitle").textContent = p.title;
-    const visual = p.image
-      ? `<img src="${escapeText(p.image)}" alt="${escapeText(p.title)}" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-bottom:10px;">`
-      : `<div style="font-size:52px;text-align:center;background:#ecfdf5;border-radius:12px;padding:14px;margin-bottom:10px;">${escapeText(p.emoji || "🌿")}</div>`;
-
-    document.getElementById("modalProdContent").innerHTML = `
-      ${visual}
-      <p style="margin-bottom:8px;"><strong>السعر:</strong> ${formatPi(p.price)} (${escapeText(p.unit || "")})</p>
-      <p style="margin-bottom:8px;"><strong>البائع:</strong> ${escapeText(p.seller || "بائع معتمد")}</p>
-      <p style="margin-bottom:8px;"><strong>المتوفر:</strong> ${Number(p.stock || 1)} وحدة</p>
-      <p style="color:var(--muted);margin-bottom:14px;">${escapeText(p.desc || "منتج زراعي متاح للطلب التجريبي عبر نظام الضمان Escrow.")}</p>
-      <div style="display:flex;gap:8px;">
-        <button type="button" class="btn btn-outline" style="flex:1;" id="modalAddCartBtn">إضافة للسلة</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" id="modalBuyNowBtn">شراء فوري بـ Test-Pi</button>
-      </div>
-    `;
-    document.getElementById("modalAddCartBtn").onclick = () => {
-      addToCart(p.id, 1);
-      closeProductModal();
-    };
-    document.getElementById("modalBuyNowBtn").onclick = () => {
-      closeProductModal();
-      buySingleProductNow(p.id);
-    };
-    document.getElementById("productModal").classList.add("open");
-  }
-
-  function closeProductModal() {
-    document.getElementById("productModal").classList.remove("open");
-  }
-
-  function toggleFavorite(prodId) {
-    const idx = state.favs.indexOf(prodId);
-    if (idx >= 0) {
-      state.favs.splice(idx, 1);
-      showToast("تمت الإزالة من المفضلة");
-    } else {
-      state.favs.push(prodId);
-      showToast("تمت الإضافة إلى المفضلة");
-    }
-    safeSave(STORAGE_KEYS.favs, state.favs);
-    renderProducts();
-  }
-
-  function addToCart(prodId, qty) {
-    const p = state.products.find((item) => item.id === prodId);
-    if (!p) return;
-    const existing = state.cart.find((c) => c.productId === prodId);
-    if (existing) {
-      existing.qty += qty;
-    } else {
-      state.cart.push({ productId: prodId, qty: qty || 1 });
-    }
-    safeSave(STORAGE_KEYS.cart, state.cart);
-    updateCartBadges();
-    showToast(`تمت إضافة "${p.title}" إلى السلة`);
-  }
-
-  function renderCart() {
-    const container = document.getElementById("cartItemsContainer");
-    const summaryBox = document.getElementById("cartSummaryBox");
-    const totalEl = document.getElementById("cartTotalPi");
-
-    if (!state.cart.length) {
-      container.innerHTML = `<div class="empty-state">سلة المشتريات فارغة حالياً.</div>`;
-      summaryBox.style.display = "none";
-      updateCartBadges();
-      return;
+    body[dir="rtl"] {
+      text-align: right;
     }
 
-    summaryBox.style.display = "block";
-    container.innerHTML = "";
-    let totalPi = 0;
-
-    state.cart.forEach((item) => {
-      const p = state.products.find((x) => x.id === item.productId);
-      if (!p) return;
-      const lineTotal = Number(p.price) * Number(item.qty);
-      totalPi += lineTotal;
-
-      const row = document.createElement("div");
-      row.className = "cart-item";
-      row.innerHTML = `
-        <div style="font-size:28px;">${escapeText(p.emoji || "🌿")}</div>
-        <div style="flex:1;">
-          <div style="font-size:13px;font-weight:800;">${escapeText(p.title)}</div>
-          <div style="font-size:11px;color:var(--muted);">${formatPi(p.price)} × ${item.qty} = <strong>${formatPi(lineTotal)}</strong></div>
-        </div>
-        <div class="qty-box">
-          <button type="button" class="qty-btn dec-btn">-</button>
-          <span style="font-size:12px;font-weight:800;min-width:18px;text-align:center;">${item.qty}</span>
-          <button type="button" class="qty-btn inc-btn">+</button>
-          <button type="button" class="btn btn-danger btn-sm del-btn">✕</button>
-        </div>
-      `;
-
-      row.querySelector(".dec-btn").addEventListener("click", () => {
-        if (item.qty > 1) item.qty -= 1;
-        else state.cart = state.cart.filter((x) => x.productId !== item.productId);
-        safeSave(STORAGE_KEYS.cart, state.cart);
-        renderCart();
-      });
-      row.querySelector(".inc-btn").addEventListener("click", () => {
-        item.qty += 1;
-        safeSave(STORAGE_KEYS.cart, state.cart);
-        renderCart();
-      });
-      row.querySelector(".del-btn").addEventListener("click", () => {
-        state.cart = state.cart.filter((x) => x.productId !== item.productId);
-        safeSave(STORAGE_KEYS.cart, state.cart);
-        renderCart();
-      });
-
-      container.appendChild(row);
-    });
-
-    totalEl.textContent = formatPi(totalPi);
-    updateCartBadges();
-  }
-
-  function createEscrowOrder({ title, seller, amountPi, qty, address, paymentId, txid }) {
-    const order = {
-      id: "ord_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-      title,
-      seller: seller || "بائع معتمد",
-      buyer: state.piUser?.username ? `@${state.piUser.username}` : "مشتري تجريبي",
-      amountPi: Number(amountPi),
-      qty: Number(qty || 1),
-      address: address || "استلام متفق عليه",
-      paymentId,
-      txid,
-      status: "escrow",
-      createdAt: new Date().toLocaleString("ar-EG")
-    };
-    state.orders.unshift(order);
-    safeSave(STORAGE_KEYS.orders, state.orders);
-    return order;
-  }
-
-  async function buySingleProductNow(prodId) {
-    const p = state.products.find((x) => x.id === prodId);
-    if (!p) return;
-    const res = await payWithPiEscrow(p.price, `Nabta Afro Testnet: ${p.title}`);
-    if (!res.ok) {
-      showToast(res.error === "cancelled" ? "تم إلغاء عملية الدفع التجريبية" : "تعذر إتمام الدفع على Testnet");
-      return;
-    }
-    createEscrowOrder({
-      title: p.title,
-      seller: p.seller,
-      amountPi: p.price,
-      qty: 1,
-      address: "طلب مباشر (Testnet)",
-      paymentId: res.paymentId,
-      txid: res.txid
-    });
-    showToast("تم حجز مبلغ Test-Pi في الضمان (Escrow) وإنشاء الطلب");
-    switchView("cart");
-  }
-
-  async function checkoutCart() {
-    if (!state.cart.length) return;
-    const itemsToBuy = state.cart
-      .map((item) => {
-        const p = state.products.find((x) => x.id === item.productId);
-        return p ? { p, qty: Number(item.qty) || 1 } : null;
-      })
-      .filter(Boolean);
-
-    const totalPi = itemsToBuy.reduce((sum, entry) => sum + Number(entry.p.price) * entry.qty, 0);
-    const address = document.getElementById("buyerAddressInput").value.trim();
-
-    const res = await payWithPiEscrow(totalPi, `Nabta Afro Testnet Cart (${itemsToBuy.length} items)`);
-    if (!res.ok) {
-      showToast(res.error === "cancelled" ? "تم إلغاء الدفع" : "فشل الدفع عبر Pi Testnet");
-      return;
+    .app-container {
+      width: 100%;
+      max-width: 440px;
+      background-color: var(--bg-color);
+      min-height: 100vh;
+      box-shadow: 0 0 24px rgba(0, 0, 0, 0.08);
+      position: relative;
+      overflow-x: hidden;
     }
 
-    itemsToBuy.forEach(({ p, qty }) => {
-      createEscrowOrder({
-        title: p.title,
-        seller: p.seller,
-        amountPi: Number(p.price) * qty,
-        qty,
-        address,
-        paymentId: res.paymentId,
-        txid: res.txid
-      });
-    });
-
-    state.cart = [];
-    safeSave(STORAGE_KEYS.cart, state.cart);
-    document.getElementById("buyerAddressInput").value = "";
-    showToast("تم تأكيد الطلبات وحجز Test-Pi في الضمان Escrow");
-    renderCart();
-    renderOrders();
-  }
-
-  function renderOrders() {
-    const container = document.getElementById("ordersListContainer");
-    if (!state.orders.length) {
-      container.innerHTML = `<div class="empty-state">لا توجد طلبات مسجلة بعد.</div>`;
-      return;
+    .top-header {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 8px rgba(111, 60, 155, 0.25);
     }
 
-    container.innerHTML = "";
-    state.orders.forEach((ord) => {
-      const box = document.createElement("div");
-      box.className = "order-card";
-
-      let pillClass = "status-escrow";
-      let pillText = "🔒 قيد الضمان (Escrow)";
-      if (ord.status === "released") {
-        pillClass = "status-released";
-        pillText = "✅ تم تحرير الدفعة";
-      } else if (ord.status === "cancelled") {
-        pillClass = "status-cancelled";
-        pillText = "✕ ملغي";
-      }
-
-      const actionsHtml =
-        ord.status === "escrow"
-          ? `<div style="display:flex;gap:8px;margin-top:8px;">
-               <button type="button" class="btn btn-primary btn-sm release-btn">تأكيد الاستلام وتحرير الضمان</button>
-               <button type="button" class="btn btn-danger btn-sm cancel-btn">إلغاء الطلب</button>
-             </div>`
-          : "";
-
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px;">
-          <strong style="font-size:13px;">${escapeText(ord.title)} × ${ord.qty}</strong>
-          <span class="status-pill ${pillClass}">${pillText}</span>
-        </div>
-        <div style="font-size:11px;color:var(--muted);">
-          المبلغ: <strong>${formatPi(ord.amountPi)}</strong> • البائع: ${escapeText(ord.seller)} • ${escapeText(ord.createdAt)}
-        </div>
-        ${ord.address ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">العنوان: ${escapeText(ord.address)}</div>` : ""}
-        ${actionsHtml}
-      `;
-
-      const relBtn = box.querySelector(".release-btn");
-      if (relBtn) {
-        relBtn.addEventListener("click", () => {
-          ord.status = "released";
-          safeSave(STORAGE_KEYS.orders, state.orders);
-          showToast("تم تحرير مبلغ الضمان للبائع بنجاح");
-          renderOrders();
-          renderSellerDashboard();
-        });
-      }
-
-      const canBtn = box.querySelector(".cancel-btn");
-      if (canBtn) {
-        canBtn.addEventListener("click", () => {
-          ord.status = "cancelled";
-          safeSave(STORAGE_KEYS.orders, state.orders);
-          showToast("تم إلغاء الطلب");
-          renderOrders();
-          renderSellerDashboard();
-        });
-      }
-
-      container.appendChild(box);
-    });
-  }
-
-  function renderSellerDashboard() {
-    const activeSellerName = state.piUser?.username ? `@${state.piUser.username}` : "مزارع الوادي";
-    const myProds = state.products.filter((p) => p.seller === activeSellerName || p.isUserCreated);
-
-    const escrowSum = state.orders
-      .filter((o) => o.status === "escrow")
-      .reduce((s, o) => s + Number(o.amountPi || 0), 0);
-    const releasedSum = state.orders
-      .filter((o) => o.status === "released")
-      .reduce((s, o) => s + Number(o.amountPi || 0), 0);
-
-    document.getElementById("kpiProductsCount").textContent = String(myProds.length);
-    document.getElementById("kpiEscrowPi").textContent = formatPi(escrowSum);
-    document.getElementById("kpiReleasedPi").textContent = formatPi(releasedSum);
-
-    const listEl = document.getElementById("myProductsContainer");
-    if (!myProds.length) {
-      listEl.innerHTML = `<div class="empty-state">لم تقم بنشر منتجات خاصة بحسابك بعد. استخدم النموذج أعلاه لإضافة منتج.</div>`;
-      return;
+    .logo {
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      cursor: pointer;
     }
 
-    listEl.innerHTML = "";
-    myProds.forEach((p) => {
-      const row = document.createElement("div");
-      row.style.cssText = "display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--border);gap:8px;";
-      row.innerHTML = `
-        <div>
-          <strong style="font-size:12.5px;">${escapeText(p.emoji || "🌿")} ${escapeText(p.title)}</strong>
-          <div style="font-size:11px;color:var(--muted);">${formatPi(p.price)} • ${escapeText(getCategoryLabel(p.category))}</div>
-        </div>
-        <button type="button" class="btn btn-danger btn-sm del-prod-btn">حذف</button>
-      `;
-      row.querySelector(".del-prod-btn").addEventListener("click", () => {
-        state.products = state.products.filter((x) => x.id !== p.id);
-        state.cart = state.cart.filter((c) => c.productId !== p.id);
-        safeSave(STORAGE_KEYS.products, state.products);
-        safeSave(STORAGE_KEYS.cart, state.cart);
-        showToast("تم حذف المنتج");
-        renderSellerDashboard();
-        renderProducts();
-      });
-      listEl.appendChild(row);
-    });
-  }
+    .header-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
 
-  function renderCommunity() {
-    const list = document.getElementById("communityPostsList");
-    list.innerHTML = "";
-    state.posts.forEach((post) => {
-      const card = document.createElement("div");
-      card.className = "post-card";
-      const repliesHtml = (post.replies || [])
-        .map((r) => `<div class="reply-box"><strong>${escapeText(r.author)}:</strong> ${escapeText(r.text)}</div>`)
-        .join("");
+    .notif-header-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 16px;
+      padding: 4px 7px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      position: relative;
+    }
 
-      card.innerHTML = `
-        <div class="post-header">
-          <div>
-            <span class="post-author">${escapeText(post.author)}</span>
-            <span class="product-cat" style="margin-right:6px;">${escapeText(post.tag || "مجتمع")}</span>
-          </div>
-          <span class="post-time">${escapeText(post.time || "الآن")}</span>
-        </div>
-        <div class="post-text">${escapeText(post.text)}</div>
-        <div class="post-footer">
-          <button type="button" class="btn btn-outline btn-sm like-post-btn">${post.liked ? "❤️" : "🤍"} إعجاب (${post.likes || 0})</button>
-        </div>
-        <div style="margin-top:8px;">${repliesHtml}</div>
-        <form class="reply-form" style="display:flex;gap:6px;margin-top:8px;">
-          <input type="text" class="form-control reply-input" maxlength="300" placeholder="أضف تعليقاً..." required>
-          <button type="submit" class="btn btn-primary btn-sm">رد</button>
-        </form>
-      `;
+    .notif-badge-pill {
+      background: var(--danger);
+      color: #FFFFFF;
+      border-radius: 999px;
+      padding: 1px 5px;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 16px;
+      text-align: center;
+    }
 
-      card.querySelector(".like-post-btn").addEventListener("click", () => {
-        post.liked = !post.liked;
-        post.likes = Math.max(0, (post.likes || 0) + (post.liked ? 1 : -1));
-        safeSave(STORAGE_KEYS.posts, state.posts);
-        renderCommunity();
-      });
+    .notif-badge-pill.zero {
+      background: rgba(255, 255, 255, 0.24);
+      color: #fff;
+    }
 
-      card.querySelector(".reply-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const inp = card.querySelector(".reply-input");
-        const txt = inp.value.trim();
-        if (!txt) return;
-        post.replies = post.replies || [];
-        post.replies.push({
-          author: state.piUser?.username ? `@${state.piUser.username}` : "عضو المجتمع",
-          text: txt
-        });
-        safeSave(STORAGE_KEYS.posts, state.posts);
-        inp.value = "";
-        renderCommunity();
-      });
+    .orders-badge {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 16px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
 
-      list.appendChild(card);
-    });
-  }
+    .cart-header-btn {
+      background: #27AE60;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 16px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
 
-  function renderForum() {
-    const list = document.getElementById("forumTopicsList");
-    list.innerHTML = "";
-    state.forum.forEach((topic) => {
-      const card = document.createElement("div");
-      card.className = "post-card";
-      const repliesHtml = (topic.replies || [])
-        .map((r) => `<div class="reply-box"><strong>${escapeText(r.author)}:</strong> ${escapeText(r.text)}</div>`)
-        .join("");
+    .back-btn {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: none;
+    }
 
-      card.innerHTML = `
-        <div class="post-header">
-          <strong style="font-size:13.5px;">${escapeText(topic.title)}</strong>
-          <span class="post-time">${escapeText(topic.time || "الآن")}</span>
-        </div>
-        <div style="font-size:11px;color:var(--muted);margin-bottom:6px;">بواسطة: ${escapeText(topic.author)}</div>
-        <div class="post-text">${escapeText(topic.body)}</div>
-        <div>${repliesHtml}</div>
-        <form class="forum-reply-form" style="display:flex;gap:6px;margin-top:8px;">
-          <input type="text" class="form-control forum-reply-input" maxlength="400" placeholder="شارك حلاً أو معلومة زراعية..." required>
-          <button type="submit" class="btn btn-primary btn-sm">إرسال</button>
-        </form>
-      `;
+    .pi-wallet-bar {
+      background: #1B2631;
+      color: #FFFFFF;
+      padding: 7px 16px;
+      font-size: 11.5px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-      card.querySelector(".forum-reply-form").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const inp = card.querySelector(".forum-reply-input");
-        const txt = inp.value.trim();
-        if (!txt) return;
-        topic.replies = topic.replies || [];
-        topic.replies.push({
-          author: state.piUser?.username ? `@${state.piUser.username}` : "مشارك",
-          text: txt
-        });
-        safeSave(STORAGE_KEYS.forum, state.forum);
-        inp.value = "";
-        renderForum();
-      });
+    .pi-wallet-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-      list.appendChild(card);
-    });
-  }
-
-  function resetAllFilters() {
-    state.subpage = "all";
-    state.category = "all";
-    state.search = "";
-    state.sort = "featured";
-    state.onlyFavs = false;
-    document.getElementById("searchInput").value = "";
-    document.getElementById("sortSelect").value = "featured";
-    document.getElementById("clearSearchBtn").style.display = "none";
-    document.getElementById("toggleFavFilterBtn").classList.remove("active");
-    document.querySelectorAll(".subpage-btn").forEach((b) => {
-      b.classList.toggle("active", b.dataset.subpage === "all");
-    });
-    renderCategories();
-    renderProducts();
-  }
-
-  function bindEvents() {
-    document.getElementById("langSelect").value = state.lang;
-    document.getElementById("langSelect").addEventListener("change", (e) => {
-      state.lang = e.target.value;
-      localStorage.setItem(STORAGE_KEYS.lang, state.lang);
-      applyLanguage();
-    });
-
-    document.getElementById("piAuthBtn").addEventListener("click", authenticatePi);
-    document.getElementById("profileConnectBtn").addEventListener("click", authenticatePi);
-
-    const searchInput = document.getElementById("searchInput");
-    const clearSearchBtn = document.getElementById("clearSearchBtn");
-    searchInput.addEventListener("input", (e) => {
-      state.search = e.target.value;
-      clearSearchBtn.style.display = state.search.trim() ? "flex" : "none";
-      renderProducts();
-    });
-    clearSearchBtn.addEventListener("click", () => {
-      searchInput.value = "";
-      state.search = "";
-      clearSearchBtn.style.display = "none";
-      renderProducts();
-    });
-
-    document.querySelectorAll(".subpage-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.subpage = btn.dataset.subpage;
-        state.category = "all";
-        document.querySelectorAll(".subpage-btn").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        renderCategories();
-        renderProducts();
-      });
-    });
-
-    document.getElementById("sortSelect").addEventListener("change", (e) => {
-      state.sort = e.target.value;
-      renderProducts();
-    });
-
-    document.getElementById("toggleFavFilterBtn").addEventListener("click", (e) => {
-      state.onlyFavs = !state.onlyFavs;
-      e.currentTarget.classList.toggle("active", state.onlyFavs);
-      renderProducts();
-    });
-
-    document.getElementById("openSellShortcutBtn").addEventListener("click", () => switchView("sell"));
-    document.getElementById("resetFiltersLink").addEventListener("click", resetAllFilters);
-
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchView(btn.dataset.view));
-    });
-
-    document.getElementById("clearCartBtn").addEventListener("click", () => {
-      state.cart = [];
-      safeSave(STORAGE_KEYS.cart, state.cart);
-      renderCart();
-      showToast("تم إفراغ السلة");
-    });
-
-    document.getElementById("checkoutCartBtn").addEventListener("click", checkoutCart);
-
-    document.getElementById("publishProductForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = document.getElementById("prodTitleInput").value.trim();
-      const price = Number(document.getElementById("prodPriceInput").value);
-      const unit = document.getElementById("prodUnitInput").value.trim();
-      const category = document.getElementById("prodCatInput").value;
-      const stock = Math.max(1, Number(document.getElementById("prodStockInput").value || 1));
-      const emoji = document.getElementById("prodEmojiInput").value.trim() || "🌿";
-      const image = document.getElementById("prodImgInput").value.trim();
-      const desc = document.getElementById("prodDescInput").value.trim();
-
-      if (!title || !Number.isFinite(price) || price <= 0 || !unit) {
-        showToast("يرجى إدخال بيانات المنتج بشكل صحيح");
-        return;
-      }
-
-      const sellerName = state.piUser?.username ? `@${state.piUser.username}` : "مزارع الوادي";
-      const newProd = {
-        id: "prod_" + Date.now(),
-        title,
-        price,
-        unit,
-        category,
-        stock,
-        emoji,
-        image,
-        desc,
-        seller: sellerName,
-        isUserCreated: true
-      };
-
-      state.products.unshift(newProd);
-      safeSave(STORAGE_KEYS.products, state.products);
-      e.target.reset();
-      document.getElementById("prodEmojiInput").value = "🌿";
-      document.getElementById("prodStockInput").value = "50";
-      showToast("تم نشر المنتج بنجاح");
-      renderSellerDashboard();
-      renderProducts();
-    });
-
-    const feedSec = document.getElementById("communityFeedSection");
-    const forumSec = document.getElementById("agriForumSection");
-    const tabFeed = document.getElementById("tabCommunityFeedBtn");
-    const tabForum = document.getElementById("tabAgriForumBtn");
-
-    tabFeed.addEventListener("click", () => {
-      feedSec.style.display = "block";
-      forumSec.style.display = "none";
-      tabFeed.classList.replace("btn-outline", "btn-primary");
-      tabForum.classList.replace("btn-primary", "btn-outline");
-      renderCommunity();
-    });
-
-    tabForum.addEventListener("click", () => {
-      feedSec.style.display = "none";
-      forumSec.style.display = "block";
-      tabForum.classList.replace("btn-outline", "btn-primary");
-      tabFeed.classList.replace("btn-primary", "btn-outline");
-      renderForum();
-    });
-
-    document.getElementById("newPostForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const text = document.getElementById("postContentInput").value.trim();
-      const tag = document.getElementById("postTagInput").value;
-      if (!text) return;
-
-      state.posts.unshift({
-        id: "post_" + Date.now(),
-        author: state.piUser?.username ? `@${state.piUser.username}` : "عضو المجتمع",
-        tag,
-        time: "الآن",
-        text,
-        likes: 0,
-        liked: false,
-        replies: []
-      });
-      safeSave(STORAGE_KEYS.posts, state.posts);
-      e.target.reset();
-      showToast("تم نشر المنشور");
-      renderCommunity();
-    });
-
-    document.getElementById("newForumTopicForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = document.getElementById("forumTopicTitle").value.trim();
-      const body = document.getElementById("forumTopicBody").value.trim();
-      if (!title || !body) return;
-
-      state.forum.unshift({
-        id: "topic_" + Date.now(),
-        title,
-        author: state.piUser?.username ? `@${state.piUser.username}` : "مشارك",
-        time: "الآن",
-        body,
-        replies: []
-      });
-      safeSave(STORAGE_KEYS.forum, state.forum);
-      e.target.reset();
-      showToast("تمت إضافة الموضوع إلى المنتدى");
-      renderForum();
-    });
-
-    document.getElementById("closeProductModalBtn").addEventListener("click", closeProductModal);
-    document.getElementById("productModal").addEventListener("click", (e) => {
-      if (e.target.id === "productModal") closeProductModal();
-    });
-
-    document.getElementById("resetDemoDataBtn").addEventListener("click", () => {
-      Object.values(STORAGE_KEYS).forEach((k) => localStorage.removeItem(k));
-      state.products = [...DEFAULT_PRODUCTS];
-      state.cart = [];
-      state.orders = [];
-      state.favs = [];
-      state.posts = [...DEFAULT_POSTS];
-      state.forum = [...DEFAULT_FORUM];
-      state.piUser = null;
-      applyLanguage();
-      renderCart();
-      renderOrders();
-      renderSellerDashboard();
-      renderCommunity();
-      renderForum();
-      showToast("تمت استعادة البيانات الافتراضية");
-    });
-  }
-
-  initPiSDK();
-  bindEvents();
-  applyLanguage();
-})();
-</script>
-</body>
-  </html>
+    .lang-select {
+      background: #2C3E50;
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 8px;
+      padding: 3px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      outline: none;
+    }
