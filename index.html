@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Nabta Afro — سوق زراعي متكامل على Pi Mainnet</title>
+<title>Nabta Afro — سوق زراعي متكامل على Pi Testnet</title>
 <script src="https://sdk.minepi.com/pi-sdk.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -40,11 +40,15 @@
   .brand-sub { font-size: 10.5px; opacity: 0.9; }
 
   .header-controls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
-  .lang-select, .mode-select {
+  .lang-select {
     background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.35);
     border-radius: 10px; padding: 5px 8px; font-size: 11px; font-weight: 700; outline: none; cursor: pointer;
   }
-  .lang-select option, .mode-select option { color: var(--text); background: #fff; }
+  .lang-select option { color: var(--text); background: #fff; }
+  .testnet-badge {
+    background: rgba(245, 158, 11, 0.22); color: #fef3c7; border: 1px solid rgba(245, 158, 11, 0.65);
+    border-radius: 10px; padding: 5px 8px; font-size: 11px; font-weight: 800; white-space: nowrap;
+  }
   .pi-auth-btn {
     background: var(--accent); color: #111827; border: none; border-radius: 10px;
     padding: 6px 10px; font-size: 11px; font-weight: 800; cursor: pointer;
@@ -220,7 +224,7 @@
       <div class="brand-logo">🌿</div>
       <div>
         <div class="brand-title" id="brandTitle">Nabta Afro</div>
-        <div class="brand-sub" id="brandSub">سوق زراعي • Pi Mainnet</div>
+        <div class="brand-sub" id="brandSub">سوق زراعي • Pi Testnet</div>
       </div>
     </div>
     <div class="header-controls">
@@ -229,10 +233,7 @@
         <option value="en">English</option>
         <option value="zh">中文</option>
       </select>
-      <select id="piEnvSelect" class="mode-select" aria-label="Pi Environment">
-        <option value="mainnet">Pi Mainnet</option>
-        <option value="testnet">Pi Testnet</option>
-      </select>
+      <span class="testnet-badge" id="piEnvBadge">🧪 Testnet</span>
       <button id="piAuthBtn" class="pi-auth-btn" type="button">
         <span>⚡</span>
         <span id="piAuthLabel">ربط Pi</span>
@@ -252,10 +253,10 @@
   <!-- 1. الرئيسية / السوق -->
   <section id="view-market" class="view active">
     <div class="banner-card" id="promoBanner">
-      <div class="banner-badge" id="bannerBadge">🌱 حصاد طازج ومباشر</div>
-      <div class="banner-title" id="bannerTitle">تسوّق المنتجات الزراعية بعملة Pi</div>
-      <div class="banner-desc" id="bannerDesc">دفع آمن عبر نظام الضمان (Escrow) مع دعم المزارعين والتجار في أفريقيا والمنطقة.</div>
-      <div class="banner-meta" id="bannerMeta">🔒 حماية المشتري والبائع • شحن وتوريد موثوق</div>
+      <div class="banner-badge" id="bannerBadge">🧪 وضع الاختبار — Pi Testnet</div>
+      <div class="banner-title" id="bannerTitle">تسوّق المنتجات الزراعية بعملة Test-Pi</div>
+      <div class="banner-desc" id="bannerDesc">تجربة دفع آمنة عبر نظام الضمان (Escrow) على شبكة الاختبار لدعم المزارعين والتجار.</div>
+      <div class="banner-meta" id="bannerMeta">🔒 بيئة تجريبية (Sandbox) • عملات Test-Pi فقط</div>
     </div>
 
     <div class="subpages-grid" id="subpagesGrid">
@@ -314,10 +315,10 @@
         </div>
         <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
           <strong id="cartTotalLabel">الإجمالي المستحق:</strong>
-          <strong id="cartTotalPi" style="font-size:16px; color:var(--primary-dark);">0.00 π</strong>
+          <strong id="cartTotalPi" style="font-size:16px; color:var(--primary-dark);">0.00 Test-π</strong>
         </div>
         <button type="button" class="btn btn-primary" style="width:100%; padding:11px;" id="checkoutCartBtn">
-          ⚡ إتمام الدفع عبر Pi (حجز ضمان Escrow)
+          ⚡ إتمام الدفع عبر Test-Pi (حجز ضمان Escrow)
         </button>
       </div>
     </div>
@@ -338,11 +339,11 @@
         <div class="kpi-lbl" id="kpiProductsLbl">منتجاتي</div>
       </div>
       <div class="kpi-box">
-        <div class="kpi-val" id="kpiEscrowPi">0.00 π</div>
+        <div class="kpi-val" id="kpiEscrowPi">0.00 Test-π</div>
         <div class="kpi-lbl" id="kpiEscrowLbl">قيد الضمان</div>
       </div>
       <div class="kpi-box">
-        <div class="kpi-val" id="kpiReleasedPi">0.00 π</div>
+        <div class="kpi-val" id="kpiReleasedPi">0.00 Test-π</div>
         <div class="kpi-lbl" id="kpiReleasedLbl">مبيعات محررة</div>
       </div>
     </div>
@@ -356,7 +357,7 @@
         </div>
         <div class="form-row">
           <div class="form-group">
-            <label class="form-label">السعر بعملة (π) *</label>
+            <label class="form-label">السعر بعملة (Test-π) *</label>
             <input type="number" id="prodPriceInput" class="form-control" step="0.01" min="0.01" required placeholder="12.50">
           </div>
           <div class="form-group">
@@ -452,22 +453,23 @@
   <!-- 5. الحساب والإعدادات -->
   <section id="view-profile" class="view">
     <div class="card">
-      <div class="card-title"><span>👤 حساب Pi والملف الشخصي</span></div>
+      <div class="card-title"><span>👤 حساب Pi والملف الشخصي (Testnet)</span></div>
       <div id="profileInfoBox" style="font-size:12.5px; margin-bottom:12px;">
+        <div><strong>الشبكة النشطة:</strong> <span>Pi Testnet (Sandbox)</span></div>
         <div><strong>الحالة:</strong> <span id="profileStatusText">غير متصل بـ Pi Browser</span></div>
         <div><strong>اسم المستخدم:</strong> <span id="profileUsernameText">—</span></div>
         <div><strong>معرف المستخدم (UID):</strong> <span id="profileUidText">—</span></div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" id="profileConnectBtn">تسجيل الدخول عبر Pi</button>
+        <button type="button" class="btn btn-primary" id="profileConnectBtn">تسجيل الدخول عبر Pi Testnet</button>
         <button type="button" class="btn btn-outline" id="resetDemoDataBtn">استعادة البيانات الافتراضية</button>
       </div>
     </div>
 
     <div class="card">
-      <div class="card-title"><span>ℹ️ عن Nabta Afro</span></div>
+      <div class="card-title"><span>ℹ️ عن Nabta Afro (نسخة Testnet)</span></div>
       <p style="font-size:12px; color:var(--muted);">
-        منصة تجارة زراعية ومجتمع للمزارعين والتجار تدعم عملة Pi عبر نظام الضمان (Escrow) وتعدد اللغات (العربية، الإنجليزية، الصينية).
+        منصة تجارة زراعية ومجتمع للمزارعين والتجار تعمل حالياً في وضع الاختبار (Pi Testnet / Sandbox) وتدعم نظام الضمان (Escrow) وتعدد اللغات (العربية، الإنجليزية، الصينية).
       </p>
     </div>
   </section>
@@ -513,16 +515,17 @@
 (function () {
   "use strict";
 
+  const PI_ENV = "testnet";
+
   const STORAGE_KEYS = {
-    lang: "nabta_lang_v1",
-    env: "nabta_pi_env_v1",
-    products: "nabta_products_v1",
-    cart: "nabta_cart_v1",
-    orders: "nabta_orders_v1",
-    favs: "nabta_favs_v1",
-    posts: "nabta_posts_v1",
-    forum: "nabta_forum_v1",
-    user: "nabta_pi_user_v1"
+    lang: "nabta_testnet_lang_v1",
+    products: "nabta_testnet_products_v1",
+    cart: "nabta_testnet_cart_v1",
+    orders: "nabta_testnet_orders_v1",
+    favs: "nabta_testnet_favs_v1",
+    posts: "nabta_testnet_posts_v1",
+    forum: "nabta_testnet_forum_v1",
+    user: "nabta_testnet_pi_user_v1"
   };
 
   const CATEGORIES = [
@@ -570,14 +573,14 @@
 
   const I18N = {
     ar: {
-      brandSub: "سوق زراعي • Pi Mainnet",
+      brandSub: "سوق زراعي • Pi Testnet",
       connectPi: "ربط Pi",
       connectedPi: "متصل",
       searchPlaceholder: "ابحث عن محاصيل، بذور، أسمدة، معدات أو بائع...",
-      bannerBadge: "🌱 حصاد طازج ومباشر",
-      bannerTitle: "تسوّق المنتجات الزراعية بعملة Pi",
-      bannerDesc: "دفع آمن عبر نظام الضمان (Escrow) مع دعم المزارعين والتجار في أفريقيا والمنطقة.",
-      bannerMeta: "🔒 حماية المشتري والبائع • شحن وتوريد موثوق",
+      bannerBadge: "🧪 وضع الاختبار — Pi Testnet",
+      bannerTitle: "تسوّق المنتجات الزراعية بعملة Test-Pi",
+      bannerDesc: "تجربة دفع آمنة عبر نظام الضمان (Escrow) على شبكة الاختبار لدعم المزارعين والتجار.",
+      bannerMeta: "🔒 بيئة تجريبية (Sandbox) • عملات Test-Pi فقط",
       subAll: "كل المنتجات",
       subFresh: "محاصيل طازجة",
       subInputs: "بذور وأسمدة",
@@ -586,7 +589,7 @@
       productsSectionTitle: "المنتجات المتاحة",
       resetFiltersLink: "عرض الكل",
       addToCart: "للسلة",
-      buyNow: "شراء Pi",
+      buyNow: "شراء Test-Pi",
       navMarket: "السوق",
       navCart: "السلة",
       navSell: "بيع / تاجر",
@@ -594,14 +597,14 @@
       navProfile: "حسابي"
     },
     en: {
-      brandSub: "Agri Marketplace • Pi Mainnet",
+      brandSub: "Agri Marketplace • Pi Testnet",
       connectPi: "Connect Pi",
       connectedPi: "Connected",
       searchPlaceholder: "Search crops, seeds, fertilizers, tools or sellers...",
-      bannerBadge: "🌱 Fresh Direct Harvest",
-      bannerTitle: "Shop Agricultural Goods with Pi",
-      bannerDesc: "Safe payments with Escrow protection for farmers and merchants.",
-      bannerMeta: "🔒 Buyer & Seller Protection • Reliable Supply",
+      bannerBadge: "🧪 Test Mode — Pi Testnet",
+      bannerTitle: "Shop Agricultural Goods with Test-Pi",
+      bannerDesc: "Safe sandbox payments with Escrow protection for farmers and merchants.",
+      bannerMeta: "🔒 Sandbox Environment • Test-Pi Only",
       subAll: "All Items",
       subFresh: "Fresh Crops",
       subInputs: "Seeds & Fert.",
@@ -610,7 +613,7 @@
       productsSectionTitle: "Available Products",
       resetFiltersLink: "Show All",
       addToCart: "Cart",
-      buyNow: "Buy Pi",
+      buyNow: "Buy Test-Pi",
       navMarket: "Market",
       navCart: "Cart",
       navSell: "Sell",
@@ -618,14 +621,14 @@
       navProfile: "Profile"
     },
     zh: {
-      brandSub: "农业集市 • Pi Mainnet",
+      brandSub: "农业集市 • Pi Testnet",
       connectPi: "连接 Pi",
       connectedPi: "已连接",
       searchPlaceholder: "搜索作物、种子、化肥、农具或卖家...",
-      bannerBadge: "🌱 新鲜直供收获",
-      bannerTitle: "使用 Pi 选购优质农产品",
-      bannerDesc: "支持担保交易（Escrow），连接农户与商家。",
-      bannerMeta: "🔒 买卖双方保障 • 可靠供应",
+      bannerBadge: "🧪 测试模式 — Pi Testnet",
+      bannerTitle: "使用 Test-Pi 选购优质农产品",
+      bannerDesc: "支持沙盒担保交易（Escrow），连接农户与商家。",
+      bannerMeta: "🔒 沙盒测试环境 • 仅限 Test-Pi",
       subAll: "全部商品",
       subFresh: "新鲜作物",
       subInputs: "种子化肥",
@@ -634,7 +637,7 @@
       productsSectionTitle: "在售商品",
       resetFiltersLink: "显示全部",
       addToCart: "加购",
-      buyNow: "Pi 购买",
+      buyNow: "Test-Pi 购买",
       navMarket: "集市",
       navCart: "购物车",
       navSell: "卖家",
@@ -660,7 +663,7 @@
 
   const state = {
     lang: localStorage.getItem(STORAGE_KEYS.lang) || "ar",
-    piEnv: localStorage.getItem(STORAGE_KEYS.env) || "mainnet",
+    piEnv: PI_ENV,
     activeView: "market",
     subpage: "all",
     category: "all",
@@ -688,7 +691,7 @@
 
   function formatPi(num) {
     const n = Number(num) || 0;
-    return `${n.toFixed(2)} π`;
+    return `${n.toFixed(2)} Test-π`;
   }
 
   function escapeText(str) {
@@ -757,13 +760,13 @@
     if (state.piUser && state.piUser.username) {
       btn.classList.add("connected");
       label.textContent = `@${state.piUser.username}`;
-      if (statusEl) statusEl.textContent = `${t.connectedPi} (${state.piEnv.toUpperCase()})`;
+      if (statusEl) statusEl.textContent = `${t.connectedPi} (TESTNET / SANDBOX)`;
       if (userEl) userEl.textContent = `@${state.piUser.username}`;
       if (uidEl) uidEl.textContent = state.piUser.uid || "—";
     } else {
       btn.classList.remove("connected");
       label.textContent = t.connectPi;
-      if (statusEl) statusEl.textContent = "غير متصل بـ Pi Browser";
+      if (statusEl) statusEl.textContent = "غير متصل بـ Pi Browser (وضع Testnet)";
       if (userEl) userEl.textContent = "—";
       if (uidEl) uidEl.textContent = "—";
     }
@@ -772,7 +775,7 @@
   function initPiSDK() {
     if (window.Pi && typeof window.Pi.init === "function") {
       try {
-        window.Pi.init({ version: "2.0", sandbox: state.piEnv === "testnet" });
+        window.Pi.init({ version: "2.0", sandbox: true });
       } catch (_) {}
     }
   }
@@ -780,30 +783,30 @@
   async function authenticatePi() {
     initPiSDK();
     if (!window.Pi || typeof window.Pi.authenticate !== "function") {
-      const demoUser = { uid: "pi_demo_" + Date.now().toString().slice(-5), username: "farmer_demo" };
+      const demoUser = { uid: "pi_testnet_" + Date.now().toString().slice(-5), username: "testnet_farmer" };
       state.piUser = demoUser;
       safeSave(STORAGE_KEYS.user, demoUser);
       updatePiAuthUI();
-      showToast("تم التفعيل في وضع المعاينة خارج Pi Browser (@farmer_demo)");
+      showToast("تم التفعيل في وضع المعاينة Testnet (@testnet_farmer)");
       return;
     }
 
     try {
       const scopes = ["username", "payments"];
       const onIncompletePaymentFound = (payment) => {
-        showToast("تم رصد دفعة سابقة غير مكتملة: " + (payment?.identifier || ""));
+        showToast("تم رصد دفعة Testnet سابقة غير مكتملة: " + (payment?.identifier || ""));
       };
       const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
       const userObj = {
         uid: auth?.user?.uid || "",
-        username: auth?.user?.username || "pi_member"
+        username: auth?.user?.username || "pi_tester"
       };
       state.piUser = userObj;
       safeSave(STORAGE_KEYS.user, userObj);
       updatePiAuthUI();
-      showToast(`مرحباً @${userObj.username}`);
+      showToast(`مرحباً @${userObj.username} (Pi Testnet)`);
     } catch (err) {
-      showToast("تعذر تسجيل الدخول عبر Pi SDK");
+      showToast("تعذر تسجيل الدخول عبر Pi Testnet SDK");
     }
   }
 
@@ -813,12 +816,14 @@
       return { ok: false, error: "invalid_amount" };
     }
 
+    initPiSDK();
+
     if (!window.Pi || typeof window.Pi.createPayment !== "function") {
       await new Promise((r) => setTimeout(r, 350));
       return {
         ok: true,
-        paymentId: "sim_pay_" + Date.now(),
-        txid: "sim_tx_" + Math.random().toString(36).slice(2, 10)
+        paymentId: "testnet_sim_pay_" + Date.now(),
+        txid: "testnet_sim_tx_" + Math.random().toString(36).slice(2, 10)
       };
     }
 
@@ -827,12 +832,12 @@
         window.Pi.createPayment(
           {
             amount: Number(numericAmount.toFixed(2)),
-            memo: memo || "Nabta Afro Escrow Order",
-            metadata: { app: "Nabta Afro", escrow: true, env: state.piEnv }
+            memo: memo || "Nabta Afro Testnet Escrow Order",
+            metadata: { app: "Nabta Afro", escrow: true, env: "testnet", sandbox: true }
           },
           {
             onReadyForServerApproval: (paymentId) => {
-              resolve({ ok: true, paymentId, txid: "pending_approval_" + paymentId });
+              resolve({ ok: true, paymentId, txid: "testnet_pending_approval_" + paymentId });
             },
             onReadyForServerCompletion: (paymentId, txid) => {
               resolve({ ok: true, paymentId, txid });
@@ -982,10 +987,10 @@
       <p style="margin-bottom:8px;"><strong>السعر:</strong> ${formatPi(p.price)} (${escapeText(p.unit || "")})</p>
       <p style="margin-bottom:8px;"><strong>البائع:</strong> ${escapeText(p.seller || "بائع معتمد")}</p>
       <p style="margin-bottom:8px;"><strong>المتوفر:</strong> ${Number(p.stock || 1)} وحدة</p>
-      <p style="color:var(--muted);margin-bottom:14px;">${escapeText(p.desc || "منتج زراعي متاح للطلب عبر نظام الضمان Escrow.")}</p>
+      <p style="color:var(--muted);margin-bottom:14px;">${escapeText(p.desc || "منتج زراعي متاح للطلب التجريبي عبر نظام الضمان Escrow.")}</p>
       <div style="display:flex;gap:8px;">
         <button type="button" class="btn btn-outline" style="flex:1;" id="modalAddCartBtn">إضافة للسلة</button>
-        <button type="button" class="btn btn-primary" style="flex:1;" id="modalBuyNowBtn">شراء فوري بـ Pi</button>
+        <button type="button" class="btn btn-primary" style="flex:1;" id="modalBuyNowBtn">شراء فوري بـ Test-Pi</button>
       </div>
     `;
     document.getElementById("modalAddCartBtn").onclick = () => {
@@ -1097,7 +1102,7 @@
       id: "ord_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
       title,
       seller: seller || "بائع معتمد",
-      buyer: state.piUser?.username ? `@${state.piUser.username}` : "مشتري",
+      buyer: state.piUser?.username ? `@${state.piUser.username}` : "مشتري تجريبي",
       amountPi: Number(amountPi),
       qty: Number(qty || 1),
       address: address || "استلام متفق عليه",
@@ -1114,9 +1119,9 @@
   async function buySingleProductNow(prodId) {
     const p = state.products.find((x) => x.id === prodId);
     if (!p) return;
-    const res = await payWithPiEscrow(p.price, `Nabta Afro: ${p.title}`);
+    const res = await payWithPiEscrow(p.price, `Nabta Afro Testnet: ${p.title}`);
     if (!res.ok) {
-      showToast(res.error === "cancelled" ? "تم إلغاء عملية الدفع" : "تعذر إتمام الدفع");
+      showToast(res.error === "cancelled" ? "تم إلغاء عملية الدفع التجريبية" : "تعذر إتمام الدفع على Testnet");
       return;
     }
     createEscrowOrder({
@@ -1124,11 +1129,11 @@
       seller: p.seller,
       amountPi: p.price,
       qty: 1,
-      address: "طلب مباشر",
+      address: "طلب مباشر (Testnet)",
       paymentId: res.paymentId,
       txid: res.txid
     });
-    showToast("تم حجز المبلغ في الضمان (Escrow) وإنشاء الطلب");
+    showToast("تم حجز مبلغ Test-Pi في الضمان (Escrow) وإنشاء الطلب");
     switchView("cart");
   }
 
@@ -1144,9 +1149,9 @@
     const totalPi = itemsToBuy.reduce((sum, entry) => sum + Number(entry.p.price) * entry.qty, 0);
     const address = document.getElementById("buyerAddressInput").value.trim();
 
-    const res = await payWithPiEscrow(totalPi, `Nabta Afro Cart (${itemsToBuy.length} items)`);
+    const res = await payWithPiEscrow(totalPi, `Nabta Afro Testnet Cart (${itemsToBuy.length} items)`);
     if (!res.ok) {
-      showToast(res.error === "cancelled" ? "تم إلغاء الدفع" : "فشل الدفع عبر Pi");
+      showToast(res.error === "cancelled" ? "تم إلغاء الدفع" : "فشل الدفع عبر Pi Testnet");
       return;
     }
 
@@ -1165,7 +1170,7 @@
     state.cart = [];
     safeSave(STORAGE_KEYS.cart, state.cart);
     document.getElementById("buyerAddressInput").value = "";
-    showToast("تم تأكيد الطلبات وحجز المبلغ في الضمان Escrow");
+    showToast("تم تأكيد الطلبات وحجز Test-Pi في الضمان Escrow");
     renderCart();
     renderOrders();
   }
@@ -1406,15 +1411,6 @@
       applyLanguage();
     });
 
-    document.getElementById("piEnvSelect").value = state.piEnv;
-    document.getElementById("piEnvSelect").addEventListener("change", (e) => {
-      state.piEnv = e.target.value;
-      localStorage.setItem(STORAGE_KEYS.env, state.piEnv);
-      initPiSDK();
-      updatePiAuthUI();
-      showToast("تم تغيير بيئة Pi إلى " + state.piEnv.toUpperCase());
-    });
-
     document.getElementById("piAuthBtn").addEventListener("click", authenticatePi);
     document.getElementById("profileConnectBtn").addEventListener("click", authenticatePi);
 
@@ -1604,4 +1600,4 @@
 })();
 </script>
 </body>
-          </html>
+  </html>
