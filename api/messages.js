@@ -14,6 +14,7 @@ export default async function handler(req, res) {
   if (!supabaseUrl || !supabaseKey) {
     return res.status(500).json({
       ok: false,
+      success: false,
       error: "Missing SUPABASE_URL or Supabase API key in environment variables",
     });
   }
@@ -77,11 +78,13 @@ export default async function handler(req, res) {
   }
 
   try {
-    // 1) جلب الرسائل (GET)
+    // 1) جلب الرسائل (GET) — يدعم (userA + userB) و (inboxUser) و (user + peer)
     if (req.method === "GET") {
-      const { user, peer, productId } = req.query || {};
+      const q = req.query || {};
+      const productId = q.productId || q.product_id || "";
       const params = new URLSearchParams();
 
+      params.set("select", "*");
       if (productId) {
         params.set("product_id", `eq.${String(productId)}`);
       }
@@ -100,31 +103,41 @@ export default async function handler(req, res) {
       if (!response.ok) {
         return res.status(response.status).json({
           ok: false,
+          success: false,
           error: data.message || "Failed to fetch messages",
           details: data,
         });
       }
 
       let rows = Array.isArray(data) ? data : [];
-      const uHandle = normalizeHandle(user);
-      const pHandle = normalizeHandle(peer);
 
-      if (uHandle && pHandle) {
+      const userA = normalizeHandle(q.userA || q.user || "");
+      const userB = normalizeHandle(q.userB || q.peer || "");
+      const inboxUser = normalizeHandle(q.inboxUser || "");
+
+      if (userA && userB) {
         rows = rows.filter((m) => {
           const s = normalizeHandle(m.sender_username);
           const r = normalizeHandle(m.receiver_username ?? m.recipient_username);
-          return (s === uHandle && r === pHandle) || (s === pHandle && r === uHandle);
+          return (s === userA && r === userB) || (s === userB && r === userA);
         });
-      } else if (uHandle) {
+      } else if (inboxUser) {
         rows = rows.filter((m) => {
           const s = normalizeHandle(m.sender_username);
           const r = normalizeHandle(m.receiver_username ?? m.recipient_username);
-          return s === uHandle || r === uHandle;
+          return s === inboxUser || r === inboxUser;
+        });
+      } else if (userA) {
+        rows = rows.filter((m) => {
+          const s = normalizeHandle(m.sender_username);
+          const r = normalizeHandle(m.receiver_username ?? m.recipient_username);
+          return s === userA || r === userA;
         });
       }
 
       return res.status(200).json({
         ok: true,
+        success: true,
         messages: rows,
       });
     }
@@ -143,12 +156,13 @@ export default async function handler(req, res) {
         body.receiver_username ?? body.recipient_username
       );
       const text = String(
-        body.message_text ?? body.body ?? body.text ?? ""
+        body.message_text ?? body.body ?? body.message ?? body.text ?? ""
       ).trim();
 
       if (!sender || !receiver || !text) {
         return res.status(400).json({
           ok: false,
+          success: false,
           error: "sender_username, receiver_username, and message_text are required",
         });
       }
@@ -157,7 +171,6 @@ export default async function handler(req, res) {
         sender_username: sender,
         receiver_username: receiver,
         message_text: text,
-        body: text,
         product_id: body.product_id ? String(body.product_id) : null,
         product_name: body.product_name ? String(body.product_name).trim() : null,
       };
@@ -171,6 +184,7 @@ export default async function handler(req, res) {
       if (!response || !response.ok) {
         return res.status(response?.status || 500).json({
           ok: false,
+          success: false,
           error: data?.message || "Failed to send message",
           details: data,
         });
@@ -179,17 +193,20 @@ export default async function handler(req, res) {
       const created = Array.isArray(data) ? data[0] : data;
       return res.status(201).json({
         ok: true,
+        success: true,
         message: created,
       });
     }
 
     return res.status(405).json({
       ok: false,
+      success: false,
       error: "Method not allowed",
     });
   } catch (err) {
     return res.status(500).json({
       ok: false,
+      success: false,
       error: err.message || "Unexpected server error",
     });
   }
