@@ -52,13 +52,20 @@ export default async function handler(req, res) {
         return { response: lastResponse, data: lastData, payload };
       }
 
-      const errMsg = String(lastData?.message || lastData?.details || lastData?.hint || "");
+      const errMsg = String(
+        lastData?.message || lastData?.details || lastData?.hint || ""
+      );
       const match =
         errMsg.match(/Could not find the '([^']+)' column/i) ||
         errMsg.match(/column "([^"]+)" of relation "messages" does not exist/i) ||
         errMsg.match(/column messages\.([a-zA-Z0-9_]+) does not exist/i);
 
-      if (match && match[1] && payload && Object.prototype.hasOwnProperty.call(payload, match[1])) {
+      if (
+        match &&
+        match[1] &&
+        payload &&
+        Object.prototype.hasOwnProperty.call(payload, match[1])
+      ) {
         delete payload[match[1]];
         continue;
       }
@@ -76,7 +83,7 @@ export default async function handler(req, res) {
       const params = new URLSearchParams();
 
       if (productId) {
-        params.set("product_id", `eq.${encodeURIComponent(productId)}`);
+        params.set("product_id", `eq.${String(productId)}`);
       }
       params.set("order", "created_at.asc");
 
@@ -105,13 +112,13 @@ export default async function handler(req, res) {
       if (uHandle && pHandle) {
         rows = rows.filter((m) => {
           const s = normalizeHandle(m.sender_username);
-          const r = normalizeHandle(m.receiver_username);
+          const r = normalizeHandle(m.receiver_username ?? m.recipient_username);
           return (s === uHandle && r === pHandle) || (s === pHandle && r === uHandle);
         });
       } else if (uHandle) {
         rows = rows.filter((m) => {
           const s = normalizeHandle(m.sender_username);
-          const r = normalizeHandle(m.receiver_username);
+          const r = normalizeHandle(m.receiver_username ?? m.recipient_username);
           return s === uHandle || r === uHandle;
         });
       }
@@ -132,8 +139,12 @@ export default async function handler(req, res) {
           : {};
 
       const sender = normalizeHandle(body.sender_username);
-      const receiver = normalizeHandle(body.receiver_username);
-      const text = String(body.message_text || body.text || "").trim();
+      const receiver = normalizeHandle(
+        body.receiver_username ?? body.recipient_username
+      );
+      const text = String(
+        body.message_text ?? body.body ?? body.text ?? ""
+      ).trim();
 
       if (!sender || !receiver || !text) {
         return res.status(400).json({
@@ -146,11 +157,16 @@ export default async function handler(req, res) {
         sender_username: sender,
         receiver_username: receiver,
         message_text: text,
+        body: text,
         product_id: body.product_id ? String(body.product_id) : null,
         product_name: body.product_name ? String(body.product_name).trim() : null,
       };
 
-      const { response, data } = await sendWithColumnFallback(tableEndpoint, "POST", payload);
+      const { response, data } = await sendWithColumnFallback(
+        tableEndpoint,
+        "POST",
+        payload
+      );
 
       if (!response || !response.ok) {
         return res.status(response?.status || 500).json({
