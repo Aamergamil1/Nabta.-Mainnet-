@@ -25,7 +25,7 @@ export default async function handler(req, res) {
     Prefer: "return=representation",
   };
 
-  const tableEndpoint = `${supabaseUrl}/rest/v1/messages`;
+  const tableEndpoint = `${supabaseUrl.replace(/\/+$/, "")}/rest/v1/messages`;
 
   function normalizeHandle(val) {
     return String(val ?? "")
@@ -72,7 +72,7 @@ export default async function handler(req, res) {
   try {
     // 1) جلب الرسائل (GET)
     if (req.method === "GET") {
-      const { user, peer, productId } = req.query;
+      const { user, peer, productId } = req.query || {};
       const params = new URLSearchParams();
 
       if (productId) {
@@ -124,7 +124,12 @@ export default async function handler(req, res) {
 
     // 2) إرسال رسالة جديدة (POST)
     if (req.method === "POST") {
-      const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+      const body =
+        req.body && typeof req.body === "object"
+          ? req.body
+          : typeof req.body === "string" && req.body.trim()
+          ? JSON.parse(req.body)
+          : {};
 
       const sender = normalizeHandle(body.sender_username);
       const receiver = normalizeHandle(body.receiver_username);
