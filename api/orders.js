@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, POST, PATCH, OPTIONS");
@@ -30,13 +32,14 @@ export default async function handler(req, res) {
   try {
     // 1) جلب طلبات الضمان (GET)
     if (req.method === "GET") {
-      const { buyer, seller, status, payment_id } = req.query;
+      const { buyer, seller, status, payment_id, escrow_code } = req.query;
       const params = new URLSearchParams();
 
       if (buyer) params.set("buyer_username", `eq.${buyer}`);
       if (seller) params.set("seller_username", `eq.${seller}`);
       if (status) params.set("status", `eq.${status}`);
       if (payment_id) params.set("payment_id", `eq.${payment_id}`);
+      if (escrow_code) params.set("escrow_code", `eq.${escrow_code}`);
       params.set("order", "created_at.desc");
 
       const queryString = params.toString();
@@ -58,50 +61,61 @@ export default async function handler(req, res) {
       });
     }
 
-    // 2) إنشاء طلب ضمان جديد (POST)
+    // 2) إنشاء طلب ضمان جديد وتوليد الكود آلياً (POST)
     if (req.method === "POST") {
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
 
-      const productName = String(body.product_name || body.name || "").trim();
-      if (!productName) {
+      const itemTitle = String(body.item_title || body.product_name || body.name || "").trim();
+      if (!itemTitle) {
         return res.status(400).json({
           ok: false,
-          error: "product_name is required",
+          error: "item_title or product_name is required",
         });
       }
 
       const rawAmount =
-        body.amount_pi !== undefined && body.amount_pi !== null && body.amount_pi !== ""
+        body.gross_amount !== undefined && body.gross_amount !== null && body.gross_amount !== ""
+          ? Number(body.gross_amount)
+          : body.amount_pi !== undefined && body.amount_pi !== null && body.amount_pi !== ""
           ? Number(body.amount_pi)
           : body.price_num !== undefined && body.price_num !== null && body.price_num !== ""
           ? Number(body.price_num)
           : 0;
 
-      const amountPi = Number.isFinite(rawAmount) && rawAmount >= 0 ? rawAmount : 0;
-      const qty =
-        body.quantity !== undefined && Number(body.quantity) > 0
-          ? Number(body.quantity)
-          : 1;
+      const grossAmount = Number.isFinite(rawAmount) && rawAmount >= 0 ? rawAmount : 0;
+      const feeRate = 0.05;
+      const platformFee = Number((grossAmount * feeRate).toFixed(6));
+      const sellerPayout = Number((grossAmount - platformFee).toFixed(6));
 
-      const commissionRate = 0.05;
-      const commissionPi = Number((amountPi * commissionRate).toFixed(6));
-      const sellerPayoutPi = Number((amountPi - commissionPi).toFixed(6));
+      // توليد كود ضمان ورمز تحقق آلياً عند إتمام الدفع
+      const autoEscrowCode =
+        body.escrow_code && String(body.escrow_code).trim()
+          ? String(body.escrow_code).trim()
+          : `ESC-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+
+      const qrToken = crypto.randomUUID();
 
       const payload = {
-        product_id: body.product_id ?? null,
-        product_name: productName,
-        category: body.category ? String(body.category).trim() : null,
-        quantity: qty,
-        amount_pi: amountPi,
-        commission_pi: commissionPi,
-        seller_payout_pi: sellerPayoutPi,
+        item_id: body.item_id ?? body.product_id ?? null,
+        item_title: itemTitle,
+        gross_amount: grossAmount,
+        fee_rate: feeRate,
+        platform_fee: platformFee,
+        seller_payout: sellerPayout,
         buyer_username: String(body.buyer_username || "guest").trim(),
         seller_username: String(body.seller_username || "aamergamil").trim(),
         payment_id: body.payment_id ? String(body.payment_id).trim() : null,
         txid: body.txid ? String(body.txid).trim() : null,
-        escrow_code: body.escrow_code ? String(body.escrow_code).trim() : null,
-        status: String(body.status || "pending_escrow").trim(),
-        notes: body.notes ? String(body.notes).trim() : null,
+        escrow_code: autoEscrowCode,
+        status: String(body.status || "escrow_hold").trim(),
+        metadata: {
+          ...(body.metadata && typeof body.metadata === "object" ? body.metadata : {}),
+          qr_token: qrToken,
+          qr_used: false,
+          quantity: body.quantity !== undefined && Number(body.quantity) > 0 ? Number(body.quantity) : 1,
+          category: body.category ? String(body.category).trim() : null,
+          notes: body.notes ? String(body.notes).trim() : null,
+        },
       };
 
       const response = await fetch(tableEndpoint, {
@@ -124,6 +138,12 @@ export default async function handler(req, res) {
       return res.status(201).json({
         ok: true,
         order: created,
+        escrow_code: autoEscrowCode,
+        qr_token: qrToken,
+        qr_payload: JSON.stringify({
+          escrow_code: autoEscrowCode,
+          qr_token: qrToken,
+        }),
       });
     }
 
@@ -144,14 +164,28 @@ export default async function handler(req, res) {
         "payment_id",
         "txid",
         "escrow_code",
-        "notes",
+        "released_at",
+        "dispute_status",
+        "dispute_resolution",
+        "resolution_note",
+        "admin_resolution_note",
+        "resolved_at",
+        "resolved_by",
+        "metadata",
       ];
 
-      const updatePayload = {};
+      const updatePayload = {
+        updated_at: new Date().toISOString(),
+      };
+
       for (const key of allowedFields) {
         if (body[key] !== undefined) {
           updatePayload[key] = body[key];
         }
+      }
+
+      if (updatePayload.status === "released" && !updatePayload.released_at) {
+        updatePayload.released_at = new Date().toISOString();
       }
 
       const url = `${tableEndpoint}?id=eq.${encodeURIComponent(id)}`;
@@ -188,4 +222,4 @@ export default async function handler(req, res) {
       error: err.message || "Unexpected server error",
     });
   }
-}
+        }
