@@ -7,7 +7,7 @@ const SUPABASE_KEY =
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
   "";
 
-const COMMISSION_RATE = 0.05;
+const DEFAULT_FEE_RATE = 0.05;
 
 function getSupabase() {
   if (!SUPABASE_URL || !SUPABASE_KEY) {
@@ -30,37 +30,52 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body || "{}") : (req.body || {});
-    const orderCode = String(body.order_code || body.id || "").trim();
+    const lookupValue = String(body.order_code || body.payment_id || body.id || "").trim();
     const qrToken = String(body.qr_token || "").trim();
 
-    if (!orderCode) {
-      return res.status(400).json({ success: false, error: "order_code is required." });
+    if (!lookupValue) {
+      return res.status(400).json({ success: false, error: "order_code or payment_id or id is required." });
     }
 
     const supabase = getSupabase();
 
-    // البحث عن الطلب إما بالـ id أو order_code
-    let query = supabase.from("orders").select("*");
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(orderCode);
-    query = isUuid ? query.eq("id", orderCode) : query.eq("order_code", orderCode);
+    // البحث في escrow_orders عبر id أو order_code أو payment_id
+    let order = null;
+    let fetchErr = null;
 
-    let { data: order, error: fetchErr } = await query.maybeSingle();
-    if (!order && !isUuid && /^\d+$/.test(orderCode)) {
-      const byNum = await supabase.from("orders").select("*").eq("id", Number(orderCode)).maybeSingle();
-      order = byNum.data;
-      fetchErr = byNum.error;
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(lookupValue);
+    if (isUuid) {
+      const r = await supabase.from("escrow_orders").select("*").eq("id", lookupValue).maybeSingle();
+      order = r.data;
+      fetchErr = r.error;
+    } else if (/^\d+$/.test(lookupValue)) {
+      const r = await supabase.from("escrow_orders").select("*").eq("id", Number(lookupValue)).maybeSingle();
+      order = r.data;
+      fetchErr = r.error;
+    }
+
+    if (!order && !fetchErr) {
+      const rCode = await supabase.from("escrow_orders").select("*").eq("order_code", lookupValue).maybeSingle();
+      order = rCode.data;
+      fetchErr = rCode.error;
+    }
+
+    if (!order && !fetchErr) {
+      const rPay = await supabase.from("escrow_orders").select("*").eq("payment_id", lookupValue).maybeSingle();
+      order = rPay.data;
+      fetchErr = rPay.error;
     }
 
     if (fetchErr) {
       return res.status(500).json({ success: false, error: fetchErr.message });
     }
     if (!order) {
-      return res.status(404).json({ success: false, error: "Order not found." });
+      return res.status(404).json({ success: false, error: "Escrow order not found." });
     }
 
     const currentStatus = String(order.status || "").toLowerCase();
     if (["released", "completed", "cancelled", "refunded"].includes(currentStatus)) {
-      return res.status(409).json({ success: false, error: `Order is already ${currentStatus}.` });
+      return res.status(409).json({ success: false, error: `Escrow order is already ${currentStatus}.` });
     }
 
     if (order.qr_used === true) {
@@ -71,26 +86,32 @@ export default async function handler(req, res) {
       return res.status(403).json({ success: false, error: "Invalid QR token." });
     }
 
-    const grossAmount = Number(order.amount_pi ?? order.amount ?? 0) || 0;
-    const commissionAmount = Number((grossAmount * COMMISSION_RATE).toFixed(8));
-    const merchantPayout = Number((grossAmount - commissionAmount).toFixed(8));
+    const grossAmount = Number(order.gross_amount ?? 0) || 0;
+    const feeRate = Number(order.fee_rate ?? DEFAULT_FEE_RATE) || DEFAULT_FEE_RATE;
+    const platformFee = Number((grossAmount * feeRate).toFixed(8));
+    const sellerPayout = Number((grossAmount - platformFee).toFixed(8));
     const nowIso = new Date().toISOString();
 
-    const { data: updated, error: updateErr } = await supabase
-      .from("orders")
-      .update({
-        status: "released",
-        qr_used: true,
-        qr_used_at: nowIso,
-        released_at: nowIso,
-        commission_rate: COMMISSION_RATE,
-        commission_amount: commissionAmount,
-        merchant_payout: merchantPayout
-      })
-      .eq("id", order.id)
-      .eq("qr_used", false)
-      .select()
-      .single();
+    const updatePayload = {
+      status: "released",
+      released_at: nowIso,
+      updated_at: nowIso,
+      fee_rate: feeRate,
+      platform_fee: platformFee,
+      seller_payout: sellerPayout
+    };
+
+    if ("qr_used" in order) {
+      updatePayload.qr_used = true;
+      updatePayload.qr_used_at = nowIso;
+    }
+
+    let updateQuery = supabase.from("escrow_orders").update(updatePayload).eq("id", order.id);
+    if ("qr_used" in order) {
+      updateQuery = updateQuery.eq("qr_used", false);
+    }
+
+    const { data: updated, error: updateErr } = await updateQuery.select().single();
 
     if (updateErr) {
       return res.status(500).json({ success: false, error: updateErr.message });
@@ -101,15 +122,15 @@ export default async function handler(req, res) {
       order: updated,
       summary: {
         gross_amount: grossAmount,
-        commission_rate: COMMISSION_RATE,
-        commission_amount: commissionAmount,
-        merchant_payout: merchantPayout
+        fee_rate: feeRate,
+        platform_fee: platformFee,
+        seller_payout: sellerPayout
       }
     });
   } catch (err) {
     return res.status(500).json({
       success: false,
-      error: err?.message || "Failed to release escrow."
+      error: err?.message || "Failed to release escrow order."
     });
   }
-                                   }
+}
