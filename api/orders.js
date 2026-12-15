@@ -32,7 +32,7 @@ export default async function handler(req, res) {
   try {
     // 1) جلب طلبات الضمان (GET)
     if (req.method === "GET") {
-      const { buyer, seller, status, payment_id, escrow_code } = req.query;
+      const { buyer, seller, status, payment_id, escrow_code, order_code } = req.query;
       const params = new URLSearchParams();
 
       if (buyer) params.set("buyer_username", `eq.${buyer}`);
@@ -40,6 +40,7 @@ export default async function handler(req, res) {
       if (status) params.set("status", `eq.${status}`);
       if (payment_id) params.set("payment_id", `eq.${payment_id}`);
       if (escrow_code) params.set("escrow_code", `eq.${escrow_code}`);
+      if (order_code) params.set("order_code", `eq.${order_code}`);
       params.set("order", "created_at.desc");
 
       const queryString = params.toString();
@@ -61,7 +62,7 @@ export default async function handler(req, res) {
       });
     }
 
-    // 2) إنشاء طلب ضمان جديد وتوليد الكود آلياً (POST)
+    // 2) إنشاء طلب ضمان جديد وتوليد الكود ورمز التحقق آلياً (POST)
     if (req.method === "POST") {
       const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
 
@@ -84,16 +85,22 @@ export default async function handler(req, res) {
 
       const grossAmount = Number.isFinite(rawAmount) && rawAmount >= 0 ? rawAmount : 0;
       const feeRate = 0.05;
-      const platformFee = Number((grossAmount * feeRate).toFixed(6));
-      const sellerPayout = Number((grossAmount - platformFee).toFixed(6));
+      const platformFee = Number((grossAmount * feeRate).toFixed(8));
+      const sellerPayout = Number((grossAmount - platformFee).toFixed(8));
 
-      // توليد كود ضمان ورمز تحقق آلياً عند إتمام الدفع
+      const randomSuffix = crypto.randomBytes(2).toString("hex").toUpperCase();
       const autoEscrowCode =
         body.escrow_code && String(body.escrow_code).trim()
           ? String(body.escrow_code).trim()
-          : `ESC-${Date.now().toString(36).toUpperCase()}-${crypto.randomBytes(2).toString("hex").toUpperCase()}`;
+          : `ESC-${Date.now().toString(36).toUpperCase()}-${randomSuffix}`;
+
+      const autoOrderCode =
+        body.order_code && String(body.order_code).trim()
+          ? String(body.order_code).trim()
+          : `ORD-${Date.now().toString(36).toUpperCase()}-${randomSuffix}`;
 
       const qrToken = crypto.randomUUID();
+      const quantity = body.quantity !== undefined && Number(body.quantity) > 0 ? Number(body.quantity) : 1;
 
       const payload = {
         item_id: body.item_id ?? body.product_id ?? null,
@@ -107,12 +114,16 @@ export default async function handler(req, res) {
         payment_id: body.payment_id ? String(body.payment_id).trim() : null,
         txid: body.txid ? String(body.txid).trim() : null,
         escrow_code: autoEscrowCode,
+        order_code: autoOrderCode,
+        qr_token: qrToken,
+        qr_used: false,
         status: String(body.status || "escrow_hold").trim(),
         metadata: {
           ...(body.metadata && typeof body.metadata === "object" ? body.metadata : {}),
           qr_token: qrToken,
           qr_used: false,
-          quantity: body.quantity !== undefined && Number(body.quantity) > 0 ? Number(body.quantity) : 1,
+          order_code: autoOrderCode,
+          quantity,
           category: body.category ? String(body.category).trim() : null,
           notes: body.notes ? String(body.notes).trim() : null,
         },
@@ -139,9 +150,11 @@ export default async function handler(req, res) {
         ok: true,
         order: created,
         escrow_code: autoEscrowCode,
+        order_code: autoOrderCode,
         qr_token: qrToken,
         qr_payload: JSON.stringify({
           escrow_code: autoEscrowCode,
+          order_code: autoOrderCode,
           qr_token: qrToken,
         }),
       });
@@ -164,6 +177,8 @@ export default async function handler(req, res) {
         "payment_id",
         "txid",
         "escrow_code",
+        "order_code",
+        "qr_used",
         "released_at",
         "dispute_status",
         "dispute_resolution",
@@ -222,4 +237,4 @@ export default async function handler(req, res) {
       error: err.message || "Unexpected server error",
     });
   }
-        }
+}
