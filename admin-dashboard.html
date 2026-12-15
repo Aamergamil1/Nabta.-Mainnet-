@@ -376,7 +376,6 @@
         <button class="tab-btn" data-tab="finance" type="button" data-i18n="tab_finance">المالية والنزاعات</button>
       </div>
 
-      <!-- تبويب 1: النظرة العامة -->
       <section id="tab-overview" class="tab-content">
         <div class="kpis" id="kpisGrid"></div>
         <div class="panel">
@@ -385,7 +384,6 @@
         </div>
       </section>
 
-      <!-- تبويب 2: مراجعة المنتجات، الموافقة، الحجب، والحذف -->
       <section id="tab-moderation" class="tab-content" style="display:none;">
         <div class="panel">
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
@@ -401,7 +399,6 @@
         </div>
       </section>
 
-      <!-- تبويب 3: التجار والمستخدمون -->
       <section id="tab-users" class="tab-content" style="display:none;">
         <div class="panel">
           <h2 data-i18n="merchants_title">قائمة التجار المسجلين في الماينت</h2>
@@ -409,7 +406,6 @@
         </div>
       </section>
 
-      <!-- تبويب 4: الطلبات والضمان -->
       <section id="tab-escrow" class="tab-content" style="display:none;">
         <div class="panel">
           <h2 data-i18n="orders_title">طلبات الضمان (Escrow Orders)</h2>
@@ -417,7 +413,6 @@
         </div>
       </section>
 
-      <!-- تبويب 5: المالية والنزاعات -->
       <section id="tab-finance" class="tab-content" style="display:none;">
         <div class="panel">
           <h2 data-i18n="withdrawals_title">طلبات السحب (Withdrawals)</h2>
@@ -1684,7 +1679,7 @@
             <td class="ltr-iso">@${escapeHtml(o.buyer_username || "-")}</td>
             <td class="ltr-iso">@${escapeHtml(o.seller_username || "-")}</td>
             <td class="ltr-iso">${escapeHtml(getOrderAmount(o))} Pi</td>
-            <td><span class="badge ${getStatusBadgeClass(status)}" class="ltr-iso">${escapeHtml(status)}</span></td>
+            <td><span class="badge ltr-iso ${getStatusBadgeClass(status)}">${escapeHtml(status)}</span></td>
           </tr>
         `;
       }).join("");
@@ -1709,7 +1704,7 @@
           <tr>
             <td class="ltr-iso">@${escapeHtml(merchant)}</td>
             <td class="ltr-iso">${escapeHtml(getWithdrawalAmount(w))} Pi</td>
-            <td><span class="badge ${getStatusBadgeClass(status)}" class="ltr-iso">${escapeHtml(status)}</span></td>
+            <td><span class="badge ltr-iso ${getStatusBadgeClass(status)}">${escapeHtml(status)}</span></td>
             <td>
               ${isPending ? `
                 <button data-action-btn type="button" onclick="runAdminAction({ action: 'approve_withdrawal', target_id: '${escapeHtml(String(w.id))}' })">${escapeHtml(t("approve"))}</button>
@@ -1754,7 +1749,7 @@
           <tr>
             <td>${escapeHtml(title)}</td>
             <td class="ltr-iso">${escapeHtml(getOrderAmount(o))} Pi</td>
-            <td class="ltr-iso">${escapeHtml(o.status || "-")}</td>
+            <td><span class="badge ltr-iso ${getStatusBadgeClass(o.status)}">${escapeHtml(o.status || "-")}</span></td>
             <td>
               <div class="action-group">
                 ${buyer && seller ? `<button data-action-btn class="purple" type="button" onclick="openAdminDisputeChatModal('${escapeHtml(buyer)}', '${escapeHtml(seller)}')">${escapeHtml(t("dispute_msgs_btn"))}</button>` : ""}
@@ -1810,4 +1805,4 @@
     });
   </script>
 </body>
-            </html>
+</html>
