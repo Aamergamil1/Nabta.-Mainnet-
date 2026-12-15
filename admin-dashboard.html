@@ -489,6 +489,81 @@
   <script>
     const REQUIRED_ADMIN_USERNAME = "aamergamil";
 
+    const APP_UI_I18N = {
+      ar: {
+        menu_home: "الرئيسية",
+        menu_market: "السوق الزراعي",
+        menu_community: "المجتمع الزراعي",
+        menu_forum: "المنتدى الزراعي",
+        menu_merchant_dashboard: "لوحة التاجر",
+        menu_admin_dashboard: "لوحة الإدارة",
+        menu_my_orders: "طلباتي",
+        menu_chat: "الدردشة",
+        menu_connect_wallet: "ربط محفظة Pi",
+        community_title: "مجتمع المزارعين",
+        cat_market_prices: "أسعار السوق اليوم",
+        cat_stories: "تجارب وقصص نجاح",
+        cat_discussions: "مناقشات المزارعين",
+        btn_new_post: "مشاركة جديدة +",
+        new_post_placeholder: "شارك تجربتك أو اطرح سؤالاً على المزارعين...",
+        btn_like: "إعجاب",
+        btn_comment: "تعليق",
+        btn_open_thread: "فتح الموضوع والتعليقات",
+        btn_your_product_merchant: "منتجك (لوحة التاجر)",
+        btn_buy_with_pi: "شراء بـ π",
+        btn_details: "التفاصيل",
+        btn_add_to_cart: "أضف للسلة"
+      },
+      en: {
+        menu_home: "Home",
+        menu_market: "Agricultural Market",
+        menu_community: "Farmer Community",
+        menu_forum: "Agricultural Forum",
+        menu_merchant_dashboard: "Merchant Dashboard",
+        menu_admin_dashboard: "Admin Dashboard",
+        menu_my_orders: "My Orders",
+        menu_chat: "Chat",
+        menu_connect_wallet: "Connect Pi Wallet",
+        community_title: "Farmer Community",
+        cat_market_prices: "Today's Market Prices",
+        cat_stories: "Success Stories & Trials",
+        cat_discussions: "Farmer Discussions",
+        btn_new_post: "New Post +",
+        new_post_placeholder: "Share your experience or ask farmers a question...",
+        btn_like: "Like",
+        btn_comment: "Comment",
+        btn_open_thread: "Open Topic & Comments",
+        btn_your_product_merchant: "Your Product (Merchant Dashboard)",
+        btn_buy_with_pi: "Buy with π",
+        btn_details: "Details",
+        btn_add_to_cart: "Add to Cart"
+      },
+      zh: {
+        menu_home: "首页",
+        menu_market: "农业市场",
+        menu_community: "农户社区",
+        menu_forum: "农业论坛",
+        menu_merchant_dashboard: "商家后台",
+        menu_admin_dashboard: "管理后台",
+        menu_my_orders: "我的订单",
+        menu_chat: "聊天",
+        menu_connect_wallet: "连接 Pi 钱包",
+        community_title: "农户社区",
+        cat_market_prices: "今日行情",
+        cat_stories: "经验与成功案例",
+        cat_discussions: "农户交流",
+        btn_new_post: "发布动态 +",
+        new_post_placeholder: "分享您的种植经验或向农户提问...",
+        btn_like: "点赞",
+        btn_comment: "评论",
+        btn_open_thread: "查看主题与评论",
+        btn_your_product_merchant: "您的商品（商家后台）",
+        btn_buy_with_pi: "使用 π 购买",
+        btn_details: "详情",
+        btn_add_to_cart: "加入购物车"
+      }
+    };
+
     const ADMIN_I18N = {
       ar: {
         page_title: "لوحة إدارة نبتة أفرو — Mainnet",
@@ -772,8 +847,51 @@
 
     const $ = (id) => document.getElementById(id);
 
+    function getAppLang() {
+      const saved = (localStorage.getItem("nabta_lang") || "ar").toLowerCase();
+      return ["ar", "en", "zh"].includes(saved) ? saved : "ar";
+    }
+
+    function applyAppLanguage(lang = getAppLang()) {
+      const clean = ["ar", "en", "zh"].includes(lang) ? lang : "ar";
+      localStorage.setItem("nabta_lang", clean);
+
+      document.documentElement.lang = clean;
+      document.documentElement.dir = clean === "ar" ? "rtl" : "ltr";
+
+      const uiDict = APP_UI_I18N[clean] || APP_UI_I18N.ar;
+      const adminDict = ADMIN_I18N[clean] || ADMIN_I18N.ar;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (!key) return;
+        if (adminDict[key]) {
+          el.textContent = adminDict[key];
+        } else if (uiDict[key]) {
+          el.textContent = uiDict[key];
+        }
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (key && uiDict[key]) {
+          el.setAttribute("placeholder", uiDict[key]);
+        }
+      });
+
+      document.querySelectorAll('a[href*="admin-dashboard.html"]').forEach((link) => {
+        const url = new URL(link.getAttribute("href"), window.location.origin);
+        url.searchParams.set("lang", clean);
+        link.setAttribute("href", `${url.pathname}${url.search}`);
+      });
+    }
+
     function t(key) {
-      return (ADMIN_I18N[state.lang] && ADMIN_I18N[state.lang][key]) || ADMIN_I18N.ar[key] || key;
+      return (ADMIN_I18N[state.lang] && ADMIN_I18N[state.lang][key])
+        || (APP_UI_I18N[state.lang] && APP_UI_I18N[state.lang][key])
+        || ADMIN_I18N.ar[key]
+        || APP_UI_I18N.ar[key]
+        || key;
     }
 
     function normalizeHandle(val) {
@@ -792,14 +910,13 @@
     function detectInitialLang() {
       const params = new URLSearchParams(window.location.search);
       const fromUrl = normalizeHandle(params.get("lang") || "");
-      const fromStorage = normalizeHandle(localStorage.getItem("nabta_lang") || "");
+      const fromStorage = normalizeHandle(getAppLang());
       const candidate = fromUrl || fromStorage || "ar";
       return ["ar", "en", "zh"].includes(candidate) ? candidate : "ar";
     }
 
     function applyLanguageTexts() {
-      document.documentElement.lang = state.lang;
-      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+      applyAppLanguage(state.lang);
 
       const sel = $("adminLangSelect");
       if (sel && sel.value !== state.lang) sel.value = state.lang;
@@ -807,13 +924,6 @@
       const langParam = `?lang=${encodeURIComponent(state.lang)}`;
       if ($("marketHomeLink")) $("marketHomeLink").href = `./index.html${langParam}`;
       if ($("gateMarketLink")) $("gateMarketLink").href = `./index.html${langParam}`;
-
-      document.querySelectorAll("[data-i18n]").forEach((el) => {
-        const key = el.getAttribute("data-i18n");
-        if (key && ADMIN_I18N[state.lang] && ADMIN_I18N[state.lang][key]) {
-          el.textContent = ADMIN_I18N[state.lang][key];
-        }
-      });
 
       if (state.isAuthorized) {
         const role = state.data?.admin?.role || "super_admin";
