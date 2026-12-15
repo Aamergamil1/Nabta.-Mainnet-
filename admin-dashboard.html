@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة إدارة نبتة أفرو — Mainnet</title>
+  <title data-i18n="page_title">لوحة إدارة نبتة أفرو — Mainnet</title>
   <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
@@ -27,6 +27,7 @@
       background: var(--bg);
       color: var(--text);
       padding: 14px;
+      overflow-x: hidden;
     }
     .container { max-width: 1080px; margin: 0 auto; }
     .topbar {
@@ -58,12 +59,26 @@
       font-weight: 700;
       color: #e2e8f0;
     }
-    input, select, button {
+    .ltr-iso {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    input, select, button, .nav-link-btn {
       border-radius: 10px;
       border: 1px solid var(--border);
       padding: 9px 12px;
       font-size: 13px;
       font-family: inherit;
+    }
+    .nav-link-btn {
+      text-decoration: none;
+      background: #334155;
+      color: #fff;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     input, select {
       background: var(--card-2);
@@ -168,7 +183,7 @@
     th, td {
       border-bottom: 1px solid var(--border);
       padding: 9px 8px;
-      text-align: right;
+      text-align: start;
       vertical-align: middle;
     }
     th { color: var(--muted); font-weight: 600; }
@@ -282,7 +297,7 @@
       border-radius: 12px;
       padding: 10px 12px;
       cursor: pointer;
-      text-align: right;
+      text-align: start;
       width: 100%;
     }
     .notif-item.unread {
@@ -318,49 +333,54 @@
   <div class="container">
     <div class="topbar">
       <div class="brand">
-        <h1>لوحة إدارة نبتة أفرو (MAINNET)</h1>
-        <p id="adminStatusText">جاري التحقق من هوية المدير @aamergamil...</p>
+        <h1 data-i18n="dashboard_title">لوحة إدارة نبتة أفرو (MAINNET)</h1>
+        <p id="adminStatusText" data-i18n="checking_admin">جاري التحقق من هوية المدير @aamergamil...</p>
       </div>
       <div class="admin-controls">
-        <a href="./index.html" style="text-decoration:none;background:#334155;color:#fff;padding:9px 12px;border-radius:10px;font-size:13px;font-weight:600;">🏠 السوق</a>
+        <select id="adminLangSelect" aria-label="Language / اللغة / 语言" onchange="setAdminLanguage(this.value)">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="zh">中文</option>
+        </select>
+        <a id="marketHomeLink" href="./index.html" class="nav-link-btn">🏠 <span data-i18n="market">السوق</span></a>
         <button id="notifBellBtn" class="bell-btn" type="button" onclick="openAdminNotificationsModal()" disabled>
-          <span>🔔 الإشعارات</span>
-          <span id="notifUnreadBadge" class="bell-count zero">0</span>
+          <span>🔔 <span data-i18n="notifications">الإشعارات</span></span>
+          <span id="notifUnreadBadge" class="bell-count zero ltr-iso">0</span>
         </button>
-        <button id="disputeChatBtn" class="purple" type="button" onclick="openAdminDisputeChatModal()" disabled>🛡️ مراجعة الرسائل</button>
-        <span class="admin-badge" id="verifiedUserBadge">غير موثق</span>
-        <button id="authAdminBtn" class="secondary" type="button">تحقق بحساب Pi</button>
-        <button id="refreshBtn" type="button" disabled>تحديث البيانات</button>
+        <button id="disputeChatBtn" class="purple" type="button" onclick="openAdminDisputeChatModal()" disabled>🛡️ <span data-i18n="review_messages">مراجعة الرسائل</span></button>
+        <span class="admin-badge ltr-iso" id="verifiedUserBadge" data-i18n="unverified">غير موثق</span>
+        <button id="authAdminBtn" class="secondary" type="button" data-i18n="verify_pi">تحقق بحساب Pi</button>
+        <button id="refreshBtn" type="button" disabled data-i18n="refresh_data">تحديث البيانات</button>
       </div>
     </div>
 
     <div id="alertBox" class="alert"></div>
 
     <div id="accessDeniedGate" class="gate-card">
-      <h2>⛔ صلاحية الدخول مقيدة</h2>
-      <p id="gateMessageText">
-        هذه اللوحة مخصصة حصراً للمدير المعتمد <strong>@aamergamil</strong> بعد تأكيد الهوية عبر حساب Pi. أي حساب آخر أو جلسة غير موثقة لا يمكنه الاطلاع على بيانات الإدارة.
+      <h2 data-i18n="gate_title">⛔ صلاحية الدخول مقيدة</h2>
+      <p id="gateMessageText" data-i18n="gate_default_msg">
+        هذه اللوحة مخصصة حصراً للمدير المعتمد @aamergamil بعد تأكيد الهوية عبر حساب Pi. أي حساب آخر أو جلسة غير موثقة لا يمكنه الاطلاع على بيانات الإدارة.
       </p>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <button id="gateAuthBtn" type="button">تأكيد الهوية عبر Pi (@aamergamil)</button>
-        <a href="./index.html" style="text-decoration:none;background:#334155;color:#fff;padding:9px 14px;border-radius:10px;font-size:13px;font-weight:600;">العودة إلى السوق</a>
+        <button id="gateAuthBtn" type="button" data-i18n="gate_auth_btn">تأكيد الهوية عبر Pi (@aamergamil)</button>
+        <a id="gateMarketLink" href="./index.html" class="nav-link-btn" data-i18n="back_to_market">العودة إلى السوق</a>
       </div>
     </div>
 
     <div id="adminWorkspace">
       <div class="tabs">
-        <button class="tab-btn active" data-tab="overview" type="button">النظرة العامة</button>
-        <button class="tab-btn" data-tab="moderation" type="button">المنتجات والمراجعة (<span id="pendingModCountBadge">0</span>)</button>
-        <button class="tab-btn" data-tab="users" type="button">التجار والمستخدمون</button>
-        <button class="tab-btn" data-tab="escrow" type="button">الطلبات والضمان</button>
-        <button class="tab-btn" data-tab="finance" type="button">المالية والنزاعات</button>
+        <button class="tab-btn active" data-tab="overview" type="button" data-i18n="tab_overview">النظرة العامة</button>
+        <button class="tab-btn" data-tab="moderation" type="button"><span data-i18n="tab_moderation">المنتجات والمراجعة</span> (<span id="pendingModCountBadge" class="ltr-iso">0</span>)</button>
+        <button class="tab-btn" data-tab="users" type="button" data-i18n="tab_users">التجار والمستخدمون</button>
+        <button class="tab-btn" data-tab="escrow" type="button" data-i18n="tab_escrow">الطلبات والضمان</button>
+        <button class="tab-btn" data-tab="finance" type="button" data-i18n="tab_finance">المالية والنزاعات</button>
       </div>
 
       <!-- تبويب 1: النظرة العامة -->
       <section id="tab-overview" class="tab-content">
         <div class="kpis" id="kpisGrid"></div>
         <div class="panel">
-          <h2>آخر إجراءات الإدارة (Audit Logs)</h2>
+          <h2 data-i18n="audit_logs_title">آخر إجراءات الإدارة (Audit Logs)</h2>
           <div class="table-wrap" id="logsBox"></div>
         </div>
       </section>
@@ -369,12 +389,12 @@
       <section id="tab-moderation" class="tab-content" style="display:none;">
         <div class="panel">
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
-            <h2 style="margin:0;">مراجعة طلبات نشر المنتجات وحجب/حذف المخالفات</h2>
+            <h2 style="margin:0;" data-i18n="moderation_title">مراجعة طلبات نشر المنتجات وحجب/حذف المخالفات</h2>
             <select id="moderationFilterSelect" onchange="renderModerationProducts()">
-              <option value="all">كل المنتجات</option>
-              <option value="pending">بانتظار الموافقة (قيد المراجعة)</option>
-              <option value="approved">المعتمدة والظاهرة في الرئيسية</option>
-              <option value="hidden">المحجوبة / الموقوفة</option>
+              <option value="all" data-i18n="filter_all">كل المنتجات</option>
+              <option value="pending" data-i18n="filter_pending">بانتظار الموافقة (قيد المراجعة)</option>
+              <option value="approved" data-i18n="filter_approved">المعتمدة والظاهرة في الرئيسية</option>
+              <option value="hidden" data-i18n="filter_hidden">المحجوبة / الموقوفة</option>
             </select>
           </div>
           <div class="table-wrap" id="moderationBox"></div>
@@ -384,7 +404,7 @@
       <!-- تبويب 3: التجار والمستخدمون -->
       <section id="tab-users" class="tab-content" style="display:none;">
         <div class="panel">
-          <h2>قائمة التجار المسجلين في الماينت</h2>
+          <h2 data-i18n="merchants_title">قائمة التجار المسجلين في الماينت</h2>
           <div class="table-wrap" id="merchantsBox"></div>
         </div>
       </section>
@@ -392,7 +412,7 @@
       <!-- تبويب 4: الطلبات والضمان -->
       <section id="tab-escrow" class="tab-content" style="display:none;">
         <div class="panel">
-          <h2>طلبات الضمان (Escrow Orders)</h2>
+          <h2 data-i18n="orders_title">طلبات الضمان (Escrow Orders)</h2>
           <div class="table-wrap" id="ordersBox"></div>
         </div>
       </section>
@@ -400,13 +420,13 @@
       <!-- تبويب 5: المالية والنزاعات -->
       <section id="tab-finance" class="tab-content" style="display:none;">
         <div class="panel">
-          <h2>طلبات السحب (Withdrawals)</h2>
+          <h2 data-i18n="withdrawals_title">طلبات السحب (Withdrawals)</h2>
           <div class="table-wrap" id="withdrawalsBox"></div>
         </div>
         <div class="panel">
           <div class="panel-header-row">
-            <h2>النزاعات والطلبات المعلقة</h2>
-            <button type="button" class="purple" onclick="openAdminDisputeChatModal()">🛡️ مراجعة رسائل النزاعات</button>
+            <h2 data-i18n="disputes_title">النزاعات والطلبات المعلقة</h2>
+            <button type="button" class="purple" onclick="openAdminDisputeChatModal()">🛡️ <span data-i18n="review_dispute_msgs">مراجعة رسائل النزاعات</span></button>
           </div>
           <div class="table-wrap" id="disputesBox"></div>
         </div>
@@ -419,17 +439,17 @@
     <div class="dispute-modal-card" onclick="event.stopPropagation()">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
         <div>
-          <h3 style="margin:0;font-size:15.5px;font-weight:700;color:#4ade80;">🔔 إشعارات الإدارة (@aamergamil)</h3>
-          <div style="font-size:11px;color:var(--muted);">تحديثات المنتجات، الطلبات، السحوبات، والنزاعات</div>
+          <h3 style="margin:0;font-size:15.5px;font-weight:700;color:#4ade80;">🔔 <span data-i18n="notif_modal_title">إشعارات الإدارة (@aamergamil)</span></h3>
+          <div style="font-size:11px;color:var(--muted);" data-i18n="notif_modal_sub">تحديثات المنتجات، الطلبات، السحوبات، والنزاعات</div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
-          <button type="button" class="secondary" onclick="markAllNotificationsRead()" style="padding:6px 10px;font-size:11.5px;">قراءة الكل</button>
+          <button type="button" class="secondary" onclick="markAllNotificationsRead()" style="padding:6px 10px;font-size:11.5px;" data-i18n="mark_all_read">قراءة الكل</button>
           <button type="button" class="secondary" onclick="closeAdminNotificationsModal()" style="padding:6px 10px;">✕</button>
         </div>
       </div>
 
       <div id="adminNotificationsList" class="notif-list">
-        <div class="empty">لا توجد إشعارات حالياً.</div>
+        <div class="empty" data-i18n="no_notifs">لا توجد إشعارات حالياً.</div>
       </div>
     </div>
   </div>
@@ -439,29 +459,29 @@
     <div class="dispute-modal-card" onclick="event.stopPropagation()">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <div>
-          <h3 style="margin:0;font-size:15.5px;font-weight:700;color:#e9d5ff;">🛡️ مراجعة رسائل النزاعات (الإدارة)</h3>
-          <div style="font-size:11px;color:var(--muted);">للفصل في النزاعات والبلاغات فقط • مقصور على @aamergamil</div>
+          <h3 style="margin:0;font-size:15.5px;font-weight:700;color:#e9d5ff;">🛡️ <span data-i18n="dispute_chat_title">مراجعة رسائل النزاعات (الإدارة)</span></h3>
+          <div style="font-size:11px;color:var(--muted);" data-i18n="dispute_chat_sub">للفصل في النزاعات والبلاغات فقط • مقصور على @aamergamil</div>
         </div>
         <button type="button" class="secondary" onclick="closeAdminDisputeChatModal()" style="padding:5px 10px;">✕</button>
       </div>
 
       <div class="dispute-grid">
         <div>
-          <label for="disputeUserA" style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">طرف أول (مشتري / بائع)</label>
-          <input type="text" id="disputeUserA" placeholder="مثال: buyer_user" style="width:100%;">
+          <label for="disputeUserA" style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;" data-i18n="party_a">طرف أول (مشتري / بائع)</label>
+          <input type="text" id="disputeUserA" class="ltr-iso" placeholder="buyer_user" style="width:100%;">
         </div>
         <div>
-          <label for="disputeUserB" style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;">طرف ثانٍ (بائع / مشتري)</label>
-          <input type="text" id="disputeUserB" placeholder="مثال: seller_user" style="width:100%;">
+          <label for="disputeUserB" style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;" data-i18n="party_b">طرف ثانٍ (بائع / مشتري)</label>
+          <input type="text" id="disputeUserB" class="ltr-iso" placeholder="seller_user" style="width:100%;">
         </div>
       </div>
 
       <button type="button" onclick="loadDisputeMessagesForAdmin()" style="width:100%;margin-bottom:10px;">
-        🔍 جلب سجل المحادثة للمراجعة
+        🔍 <span data-i18n="fetch_chat_log">جلب سجل المحادثة للمراجعة</span>
       </button>
 
       <div id="adminDisputeMessagesBox" class="dispute-messages-box">
-        <div class="empty" style="margin:auto;">أدخل يوزر الطرفين لعرض سجل الرسائل الخاص بالنزاع.</div>
+        <div class="empty" style="margin:auto;" data-i18n="dispute_chat_hint">أدخل يوزر الطرفين لعرض سجل الرسائل الخاص بالنزاع.</div>
       </div>
     </div>
   </div>
@@ -469,7 +489,275 @@
   <script>
     const REQUIRED_ADMIN_USERNAME = "aamergamil";
 
+    const ADMIN_I18N = {
+      ar: {
+        page_title: "لوحة إدارة نبتة أفرو — Mainnet",
+        dashboard_title: "لوحة إدارة نبتة أفرو (MAINNET)",
+        checking_admin: "جاري التحقق من هوية المدير @aamergamil...",
+        market: "السوق",
+        notifications: "الإشعارات",
+        review_messages: "مراجعة الرسائل",
+        unverified: "غير موثق",
+        unauthorized_suffix: "(غير مصرح)",
+        verify_pi: "تحقق بحساب Pi",
+        refresh_data: "تحديث البيانات",
+        gate_title: "⛔ صلاحية الدخول مقيدة",
+        gate_default_msg: "هذه اللوحة مخصصة حصراً للمدير المعتمد @aamergamil بعد تأكيد الهوية عبر حساب Pi. أي حساب آخر أو جلسة غير موثقة لا يمكنه الاطلاع على بيانات الإدارة.",
+        gate_auth_btn: "تأكيد الهوية عبر Pi (@aamergamil)",
+        back_to_market: "العودة إلى السوق",
+        tab_overview: "النظرة العامة",
+        tab_moderation: "المنتجات والمراجعة",
+        tab_users: "التجار والمستخدمون",
+        tab_escrow: "الطلبات والضمان",
+        tab_finance: "المالية والنزاعات",
+        audit_logs_title: "آخر إجراءات الإدارة (Audit Logs)",
+        moderation_title: "مراجعة طلبات نشر المنتجات وحجب/حذف المخالفات",
+        filter_all: "كل المنتجات",
+        filter_pending: "بانتظار الموافقة (قيد المراجعة)",
+        filter_approved: "المعتمدة والظاهرة في الرئيسية",
+        filter_hidden: "المحجوبة / الموقوفة",
+        merchants_title: "قائمة التجار المسجلين في الماينت",
+        orders_title: "طلبات الضمان (Escrow Orders)",
+        withdrawals_title: "طلبات السحب (Withdrawals)",
+        disputes_title: "النزاعات والطلبات المعلقة",
+        review_dispute_msgs: "مراجعة رسائل النزاعات",
+        notif_modal_title: "إشعارات الإدارة (@aamergamil)",
+        notif_modal_sub: "تحديثات المنتجات، الطلبات، السحوبات، والنزاعات",
+        mark_all_read: "قراءة الكل",
+        no_notifs: "لا توجد إشعارات حالياً.",
+        no_recorded_notifs: "لا توجد إشعارات مسجلة حتى الآن.",
+        dispute_chat_title: "مراجعة رسائل النزاعات (الإدارة)",
+        dispute_chat_sub: "للفصل في النزاعات والبلاغات فقط • مقصور على @aamergamil",
+        party_a: "طرف أول (مشتري / بائع)",
+        party_b: "طرف ثانٍ (بائع / مشتري)",
+        fetch_chat_log: "جلب سجل المحادثة للمراجعة",
+        dispute_chat_hint: "أدخل يوزر الطرفين لعرض سجل الرسائل الخاص بالنزاع.",
+        kpi_gross: "إجمالي التداولات (Pi)",
+        kpi_held: "الرصيد المحتجز بالضمان",
+        kpi_released: "المبالغ المحررة",
+        kpi_fees: "عمولات المنصة (5%)",
+        kpi_pending_prods: "منتجات بانتظار الموافقة",
+        kpi_merchants: "التجار النشطون",
+        st_hidden: "محجوب",
+        st_pending: "قيد المراجعة",
+        st_approved: "معتمد / منشور",
+        btn_approve_publish: "موافقة ونشر",
+        btn_hide: "حجب",
+        btn_delete: "حذف",
+        th_photo: "الصورة",
+        th_product: "المنتج",
+        th_seller: "البائع / المتجر",
+        th_price: "السعر",
+        th_status: "الحالة",
+        th_admin_action: "إجراء الإدارة",
+        no_prods_filter: "لا توجد منتجات ضمن هذا التصنيف حالياً.",
+        no_merchants: "لا يوجد تجار مسجلون بعد في الماينت.",
+        active: "نشط",
+        suspended: "موقوف",
+        suspend_merchant: "إيقاف التاجر",
+        activate_merchant: "تفعيل التاجر",
+        th_user: "المستخدم",
+        th_store: "المتجر",
+        th_location: "الموقع",
+        th_action: "إجراء",
+        no_orders: "لا توجد طلبات ضمان حالياً في الماينت.",
+        th_order_item: "الطلب / الصنف",
+        th_buyer: "المشتري",
+        th_merchant: "البائع",
+        th_amount: "المبلغ",
+        no_withdrawals: "لا توجد طلبات سحب حالياً.",
+        approve: "موافقة",
+        reject: "رفض",
+        no_disputes: "لا توجد نزاعات أو طلبات تحتاج حسم حالياً.",
+        th_order: "الطلب",
+        th_dispute_resolve: "حسم النزاع",
+        dispute_msgs_btn: "رسائل النزاع",
+        for_seller: "لصالح التاجر",
+        for_buyer: "لصالح المشتري",
+        no_logs: "لا توجد سجلات إدارية مسجلة بعد.",
+        th_admin: "المدير",
+        th_details: "التفاصيل"
+      },
+      en: {
+        page_title: "Nabta Afro Admin Dashboard — Mainnet",
+        dashboard_title: "Nabta Afro Admin Dashboard (MAINNET)",
+        checking_admin: "Verifying admin identity @aamergamil...",
+        market: "Market",
+        notifications: "Notifications",
+        review_messages: "Review Messages",
+        unverified: "Unverified",
+        unauthorized_suffix: "(Unauthorized)",
+        verify_pi: "Verify with Pi",
+        refresh_data: "Refresh Data",
+        gate_title: "⛔ Access Restricted",
+        gate_default_msg: "This dashboard is restricted exclusively to the authorized admin @aamergamil after Pi account verification. Other accounts or unverified sessions cannot view admin data.",
+        gate_auth_btn: "Verify Identity via Pi (@aamergamil)",
+        back_to_market: "Back to Market",
+        tab_overview: "Overview",
+        tab_moderation: "Products & Review",
+        tab_users: "Merchants & Users",
+        tab_escrow: "Orders & Escrow",
+        tab_finance: "Finance & Disputes",
+        audit_logs_title: "Recent Admin Actions (Audit Logs)",
+        moderation_title: "Product Listing Moderation & Policy Enforcement",
+        filter_all: "All Products",
+        filter_pending: "Pending Approval",
+        filter_approved: "Approved & Listed",
+        filter_hidden: "Hidden / Suspended",
+        merchants_title: "Registered Mainnet Merchants",
+        orders_title: "Escrow Orders",
+        withdrawals_title: "Withdrawal Requests",
+        disputes_title: "Disputes & Pending Orders",
+        review_dispute_msgs: "Review Dispute Messages",
+        notif_modal_title: "Admin Notifications (@aamergamil)",
+        notif_modal_sub: "Product, order, withdrawal, and dispute updates",
+        mark_all_read: "Mark All Read",
+        no_notifs: "No notifications right now.",
+        no_recorded_notifs: "No notifications recorded yet.",
+        dispute_chat_title: "Dispute Messages Review (Admin)",
+        dispute_chat_sub: "For dispute resolution only • Restricted to @aamergamil",
+        party_a: "First Party (Buyer / Seller)",
+        party_b: "Second Party (Seller / Buyer)",
+        fetch_chat_log: "Fetch Chat Log for Review",
+        dispute_chat_hint: "Enter both usernames to view the dispute chat history.",
+        kpi_gross: "Gross Volume (Pi)",
+        kpi_held: "Held in Escrow",
+        kpi_released: "Released Funds",
+        kpi_fees: "Platform Fees (5%)",
+        kpi_pending_prods: "Pending Products",
+        kpi_merchants: "Active Merchants",
+        st_hidden: "Hidden",
+        st_pending: "Pending Review",
+        st_approved: "Approved / Live",
+        btn_approve_publish: "Approve & Publish",
+        btn_hide: "Hide",
+        btn_delete: "Delete",
+        th_photo: "Photo",
+        th_product: "Product",
+        th_seller: "Seller / Store",
+        th_price: "Price",
+        th_status: "Status",
+        th_admin_action: "Admin Action",
+        no_prods_filter: "No products match this filter.",
+        no_merchants: "No merchants registered on Mainnet yet.",
+        active: "Active",
+        suspended: "Suspended",
+        suspend_merchant: "Suspend Merchant",
+        activate_merchant: "Activate Merchant",
+        th_user: "User",
+        th_store: "Store",
+        th_location: "Location",
+        th_action: "Action",
+        no_orders: "No escrow orders on Mainnet yet.",
+        th_order_item: "Order / Item",
+        th_buyer: "Buyer",
+        th_merchant: "Seller",
+        th_amount: "Amount",
+        no_withdrawals: "No withdrawal requests right now.",
+        approve: "Approve",
+        reject: "Reject",
+        no_disputes: "No disputes or pending orders requiring resolution right now.",
+        th_order: "Order",
+        th_dispute_resolve: "Resolve Dispute",
+        dispute_msgs_btn: "Dispute Chat",
+        for_seller: "Favor Seller",
+        for_buyer: "Favor Buyer",
+        no_logs: "No admin audit logs recorded yet.",
+        th_admin: "Admin",
+        th_details: "Details"
+      },
+      zh: {
+        page_title: "Nabta Afro 管理后台 — Mainnet",
+        dashboard_title: "Nabta Afro 管理后台 (MAINNET)",
+        checking_admin: "正在验证管理员身份 @aamergamil...",
+        market: "市场",
+        notifications: "通知",
+        review_messages: "查看消息",
+        unverified: "未验证",
+        unauthorized_suffix: "(无权限)",
+        verify_pi: "使用 Pi 验证",
+        refresh_data: "刷新数据",
+        gate_title: "⛔ 访问受限",
+        gate_default_msg: "此后台仅限已授权管理员 @aamergamil 在通过 Pi 账号验证后访问。其他账号或未验证会话无法查看管理数据。",
+        gate_auth_btn: "通过 Pi 验证身份 (@aamergamil)",
+        back_to_market: "返回市场",
+        tab_overview: "概览",
+        tab_moderation: "商品与审核",
+        tab_users: "商家与用户",
+        tab_escrow: "订单与托管",
+        tab_finance: "财务与纠纷",
+        audit_logs_title: "最新管理操作记录 (Audit Logs)",
+        moderation_title: "商品发布审核与违规隐藏/删除",
+        filter_all: "全部商品",
+        filter_pending: "待审核",
+        filter_approved: "已通过并上架",
+        filter_hidden: "已隐藏 / 已停用",
+        merchants_title: "主网已注册商家列表",
+        orders_title: "托管订单 (Escrow Orders)",
+        withdrawals_title: "提现申请 (Withdrawals)",
+        disputes_title: "纠纷与待处理订单",
+        review_dispute_msgs: "查看纠纷消息",
+        notif_modal_title: "管理员通知 (@aamergamil)",
+        notif_modal_sub: "商品、订单、提现与纠纷更新",
+        mark_all_read: "全部已读",
+        no_notifs: "当前没有通知。",
+        no_recorded_notifs: "暂无已记录的通知。",
+        dispute_chat_title: "纠纷聊天记录审核（管理员）",
+        dispute_chat_sub: "仅用于处理纠纷与举报 • 仅限 @aamergamil",
+        party_a: "第一方（买家 / 卖家）",
+        party_b: "第二方（卖家 / 买家）",
+        fetch_chat_log: "获取聊天记录进行审核",
+        dispute_chat_hint: "输入双方用户名以查看纠纷聊天记录。",
+        kpi_gross: "总交易额 (Pi)",
+        kpi_held: "托管锁定金额",
+        kpi_released: "已释放金额",
+        kpi_fees: "平台手续费 (5%)",
+        kpi_pending_prods: "待审核商品",
+        kpi_merchants: "活跃商家",
+        st_hidden: "已隐藏",
+        st_pending: "待审核",
+        st_approved: "已通过 / 上架",
+        btn_approve_publish: "批准并发布",
+        btn_hide: "隐藏",
+        btn_delete: "删除",
+        th_photo: "图片",
+        th_product: "商品",
+        th_seller: "卖家 / 店铺",
+        th_price: "价格",
+        th_status: "状态",
+        th_admin_action: "管理操作",
+        no_prods_filter: "当前筛选条件下没有商品。",
+        no_merchants: "主网暂无已注册商家。",
+        active: "正常",
+        suspended: "已停用",
+        suspend_merchant: "停用商家",
+        activate_merchant: "启用商家",
+        th_user: "用户",
+        th_store: "店铺",
+        th_location: "位置",
+        th_action: "操作",
+        no_orders: "主网暂无托管订单。",
+        th_order_item: "订单 / 商品",
+        th_buyer: "买家",
+        th_merchant: "卖家",
+        th_amount: "金额",
+        no_withdrawals: "当前没有提现申请。",
+        approve: "批准",
+        reject: "拒绝",
+        no_disputes: "当前没有需要处理的纠纷或待定订单。",
+        th_order: "订单",
+        th_dispute_resolve: "处理纠纷",
+        dispute_msgs_btn: "纠纷消息",
+        for_seller: "判给卖家",
+        for_buyer: "判给买家",
+        no_logs: "暂无管理操作日志。",
+        th_admin: "管理员",
+        th_details: "详情"
+      }
+    };
+
     const state = {
+      lang: "ar",
       data: null,
       products: [],
       notifications: [],
@@ -484,6 +772,10 @@
 
     const $ = (id) => document.getElementById(id);
 
+    function t(key) {
+      return (ADMIN_I18N[state.lang] && ADMIN_I18N[state.lang][key]) || ADMIN_I18N.ar[key] || key;
+    }
+
     function normalizeHandle(val) {
       return String(val ?? "").trim().replace(/^@+/, "").toLowerCase();
     }
@@ -495,6 +787,59 @@
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;")
         .replace(/'/g, "&#39;");
+    }
+
+    function detectInitialLang() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = normalizeHandle(params.get("lang") || "");
+      const fromStorage = normalizeHandle(localStorage.getItem("nabta_lang") || "");
+      const candidate = fromUrl || fromStorage || "ar";
+      return ["ar", "en", "zh"].includes(candidate) ? candidate : "ar";
+    }
+
+    function applyLanguageTexts() {
+      document.documentElement.lang = state.lang;
+      document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
+
+      const sel = $("adminLangSelect");
+      if (sel && sel.value !== state.lang) sel.value = state.lang;
+
+      const langParam = `?lang=${encodeURIComponent(state.lang)}`;
+      if ($("marketHomeLink")) $("marketHomeLink").href = `./index.html${langParam}`;
+      if ($("gateMarketLink")) $("gateMarketLink").href = `./index.html${langParam}`;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.getAttribute("data-i18n");
+        if (key && ADMIN_I18N[state.lang] && ADMIN_I18N[state.lang][key]) {
+          el.textContent = ADMIN_I18N[state.lang][key];
+        }
+      });
+
+      if (state.isAuthorized) {
+        const role = state.data?.admin?.role || "super_admin";
+        $("adminStatusText").innerHTML = `${escapeHtml(t("dashboard_title"))} — <span class="ltr-iso">@${REQUIRED_ADMIN_USERNAME} (${escapeHtml(role)})</span>`;
+        $("verifiedUserBadge").textContent = `@${REQUIRED_ADMIN_USERNAME}`;
+        if (state.data) renderAll();
+      } else {
+        const cleanHandle = normalizeHandle(state.verifiedUsername);
+        $("verifiedUserBadge").textContent = cleanHandle ? `@${cleanHandle} ${t("unauthorized_suffix")}` : t("unverified");
+        $("adminStatusText").textContent = t("checking_admin");
+      }
+
+      renderNotificationBadge();
+      renderNotificationsModalList();
+    }
+
+    function setAdminLanguage(newLang) {
+      const clean = ["ar", "en", "zh"].includes(newLang) ? newLang : "ar";
+      state.lang = clean;
+      try { localStorage.setItem("nabta_lang", clean); } catch (_) {}
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("lang", clean);
+        window.history.replaceState({}, "", url.toString());
+      } catch (_) {}
+      applyLanguageTexts();
     }
 
     function showAlert(msg, type = "success") {
@@ -527,7 +872,7 @@
         );
         const json = await res.json().catch(() => ({}));
         if (!res.ok || !json.success) {
-          if (!silent) showAlert(json.error || "تعذر تحميل الإشعارات", "error");
+          if (!silent) showAlert(json.error || "Failed to load notifications", "error");
           return;
         }
 
@@ -542,7 +887,7 @@
         renderNotificationsModalList();
 
         if (silent && state.unreadCount > prevUnread && state.unreadCount > 0) {
-          showAlert(`لديك ${state.unreadCount} إشعار غير مقروء في لوحة الإدارة.`, "success");
+          showAlert(`${t("notifications")}: ${state.unreadCount}`, "success");
         }
       } catch (_) {}
     }
@@ -552,14 +897,17 @@
       if (!container) return;
 
       if (!state.notifications.length) {
-        container.innerHTML = `<div class="empty">لا توجد إشعارات مسجلة حتى الآن.</div>`;
+        container.innerHTML = `<div class="empty">${escapeHtml(t("no_recorded_notifs"))}</div>`;
         return;
       }
+
+      const localeMap = { ar: "ar-EG", en: "en-US", zh: "zh-CN" };
+      const locale = localeMap[state.lang] || "en-US";
 
       container.innerHTML = state.notifications.map((n) => {
         const unread = n.is_read === false;
         const timeStr = n.created_at
-          ? new Date(n.created_at).toLocaleString("ar-EG", {
+          ? new Date(n.created_at).toLocaleString(locale, {
               hour: "2-digit",
               minute: "2-digit",
               day: "2-digit",
@@ -570,8 +918,8 @@
         return `
           <button type="button" class="notif-item ${unread ? "unread" : ""}" onclick="handleNotificationClick('${escapeHtml(String(n.id || ""))}', '${escapeHtml(String(n.target_tab || "overview"))}', '${escapeHtml(String(n.actor_username || ""))}', '${escapeHtml(String(n.notif_type || ""))}')">
             <div class="notif-top">
-              <span class="notif-title">${unread ? "🟢 " : ""}${escapeHtml(n.title || "إشعار جديد")}</span>
-              <span class="notif-time">${escapeHtml(timeStr)}</span>
+              <span class="notif-title">${unread ? "🟢 " : ""}${escapeHtml(n.title || t("notifications"))}</span>
+              <span class="notif-time ltr-iso">${escapeHtml(timeStr)}</span>
             </div>
             <div class="notif-body">${escapeHtml(n.body || "")}</div>
           </button>
@@ -627,14 +975,14 @@
         });
         if (res.ok) {
           await loadAdminNotifications(true);
-          showAlert("تم تعليم جميع الإشعارات كمقروءة.", "success");
+          showAlert(t("mark_all_read"), "success");
         }
       } catch (_) {}
     }
 
     function openAdminNotificationsModal() {
       if (!state.isAuthorized || state.verifiedUsername !== REQUIRED_ADMIN_USERNAME) {
-        showAlert("هذه الأداة مخصصة للمدير المعتمد @aamergamil فقط.", "error");
+        showAlert(t("gate_default_msg"), "error");
         return;
       }
       renderNotificationsModalList();
@@ -672,7 +1020,7 @@
 
     function openAdminDisputeChatModal(userA = "", userB = "") {
       if (!state.isAuthorized || state.verifiedUsername !== REQUIRED_ADMIN_USERNAME) {
-        showAlert("هذه الأداة مخصصة للمدير المعتمد @aamergamil فقط.", "error");
+        showAlert(t("gate_default_msg"), "error");
         return;
       }
       if (userA && $("disputeUserA")) $("disputeUserA").value = normalizeHandle(userA);
@@ -686,7 +1034,7 @@
 
     async function loadDisputeMessagesForAdmin() {
       if (!state.isAuthorized || state.verifiedUsername !== REQUIRED_ADMIN_USERNAME) {
-        showAlert("غير مصرح لك بالوصول إلى سجل النزاعات.", "error");
+        showAlert(t("gate_default_msg"), "error");
         return;
       }
 
@@ -696,11 +1044,14 @@
       if (!box) return;
 
       if (!userA || !userB) {
-        showAlert("يرجى إدخال يوزر الطرف الأول والطرف الثاني معاً.", "error");
+        showAlert(t("dispute_chat_hint"), "error");
         return;
       }
 
-      box.innerHTML = `<div class="empty" style="margin:auto;">جاري جلب سجل الرسائل...</div>`;
+      box.innerHTML = `<div class="empty" style="margin:auto;">...</div>`;
+
+      const localeMap = { ar: "ar-EG", en: "en-US", zh: "zh-CN" };
+      const locale = localeMap[state.lang] || "en-US";
 
       try {
         const params = new URLSearchParams({
@@ -715,12 +1066,12 @@
         const rows = Array.isArray(data.messages) ? data.messages : [];
 
         if (!res.ok) {
-          box.innerHTML = `<div class="empty" style="margin:auto;color:#fca5a5;">${escapeHtml(data.error || "تعذر جلب سجل المحادثة.")}</div>`;
+          box.innerHTML = `<div class="empty" style="margin:auto;color:#fca5a5;">${escapeHtml(data.error || "Error")}</div>`;
           return;
         }
 
         if (!rows.length) {
-          box.innerHTML = `<div class="empty" style="margin:auto;">لا توجد رسائل مسجلة بين @${escapeHtml(userA)} و @${escapeHtml(userB)}.</div>`;
+          box.innerHTML = `<div class="empty" style="margin:auto;"><span class="ltr-iso">@${escapeHtml(userA)} ↔ @${escapeHtml(userB)}</span> (0)</div>`;
           return;
         }
 
@@ -728,21 +1079,21 @@
           const sender = escapeHtml(normalizeHandle(m.sender_username || ""));
           const product = m.product_name ? ` • [${escapeHtml(m.product_name)}]` : "";
           const timeStr = m.created_at
-            ? new Date(m.created_at).toLocaleString("ar-EG", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
+            ? new Date(m.created_at).toLocaleString(locale, { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
             : "";
 
           return `
             <div class="dispute-msg-item">
               <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:4px;">
-                <strong style="color:#e9d5ff;">@${sender}${product}</strong>
-                <span style="font-size:10.5px;color:var(--muted);">${escapeHtml(timeStr)}</span>
+                <strong style="color:#e9d5ff;" class="ltr-iso">@${sender}${product}</strong>
+                <span style="font-size:10.5px;color:var(--muted);" class="ltr-iso">${escapeHtml(timeStr)}</span>
               </div>
               <div style="color:var(--text);">${escapeHtml(m.message_text || "")}</div>
             </div>
           `;
         }).join("");
       } catch (err) {
-        box.innerHTML = `<div class="empty" style="margin:auto;color:#fca5a5;">${escapeHtml(err?.message || "حدث خطأ أثناء تحميل سجل النزاعات.")}</div>`;
+        box.innerHTML = `<div class="empty" style="margin:auto;color:#fca5a5;">${escapeHtml(err?.message || "Error")}</div>`;
       }
     }
 
@@ -751,7 +1102,7 @@
       const allowed = Boolean(authorized && cleanHandle === REQUIRED_ADMIN_USERNAME);
 
       state.isAuthorized = allowed;
-      state.verifiedUsername = allowed ? cleanHandle : "";
+      state.verifiedUsername = allowed ? cleanHandle : cleanHandle;
 
       $("accessDeniedGate").style.display = allowed ? "none" : "block";
       $("adminWorkspace").style.display = allowed ? "block" : "none";
@@ -771,16 +1122,15 @@
       }
 
       if (allowed) {
+        const role = state.data?.admin?.role || "super_admin";
         $("verifiedUserBadge").textContent = `@${REQUIRED_ADMIN_USERNAME}`;
-        $("adminStatusText").textContent = `متصل كمدير موثق: @${REQUIRED_ADMIN_USERNAME} — Mainnet`;
+        $("adminStatusText").innerHTML = `${escapeHtml(t("dashboard_title"))} — <span class="ltr-iso">@${REQUIRED_ADMIN_USERNAME} (${escapeHtml(role)})</span>`;
       } else {
         state.data = null;
         state.products = [];
-        $("verifiedUserBadge").textContent = cleanHandle ? `@${cleanHandle} (غير مصرح)` : "غير موثق";
-        $("adminStatusText").textContent = "تم حجب اللوحة — الدخول مقصور على @aamergamil فقط";
-        if (reasonText) {
-          $("gateMessageText").textContent = reasonText;
-        }
+        $("verifiedUserBadge").textContent = cleanHandle ? `@${cleanHandle} ${t("unauthorized_suffix")}` : t("unverified");
+        $("adminStatusText").textContent = t("gate_title");
+        $("gateMessageText").textContent = reasonText || t("gate_default_msg");
       }
     }
 
@@ -789,13 +1139,9 @@
       clearAlert();
 
       if (!window.Pi || typeof window.Pi.authenticate !== "function") {
-        applyAccessState(
-          false,
-          "",
-          "يلزم فتح الصفحة داخل Pi Browser وتأكيد تسجيل الدخول بحساب @aamergamil للوصول إلى لوحة الإدارة."
-        );
+        applyAccessState(false, "", t("gate_default_msg"));
         if (interactive) {
-          showAlert("لم يتم اكتشاف Pi SDK. افتح الصفحة داخل Pi Browser.", "error");
+          showAlert(t("gate_default_msg"), "error");
         }
         return;
       }
@@ -809,32 +1155,24 @@
         const username = normalizeHandle(auth?.user?.username || "");
 
         if (username !== REQUIRED_ADMIN_USERNAME) {
-          applyAccessState(
-            false,
-            username,
-            `الحساب الحالي (@${username || "غير معروف"}) لا يملك صلاحية الوصول إلى لوحة الإدارة. الدخول مخصص لـ @aamergamil فقط.`
-          );
-          showAlert("هذا الحساب غير مصرح له بالدخول إلى لوحة الإدارة.", "error");
+          applyAccessState(false, username, t("gate_default_msg"));
+          showAlert(t("gate_default_msg"), "error");
           return;
         }
 
         applyAccessState(true, username);
         await Promise.all([loadOverview(), loadAdminNotifications(true)]);
       } catch (err) {
-        applyAccessState(
-          false,
-          "",
-          "تعذر تأكيد هوية المدير عبر حساب Pi. يرجى المحاولة مرة أخرى بحساب @aamergamil."
-        );
+        applyAccessState(false, "", t("gate_default_msg"));
         if (interactive) {
-          showAlert(err?.message || "فشل التحقق من حساب Pi", "error");
+          showAlert(err?.message || "Pi Auth Error", "error");
         }
       }
     }
 
     function getAdminUsername() {
       if (!state.isAuthorized || state.verifiedUsername !== REQUIRED_ADMIN_USERNAME) {
-        throw new Error("صلاحية الإدارة غير مفعلة لحساب @aamergamil.");
+        throw new Error(t("gate_default_msg"));
       }
       return REQUIRED_ADMIN_USERNAME;
     }
@@ -889,12 +1227,12 @@
       ).toLowerCase();
       const isHiddenFlag = p?.is_active === false || ["hidden", "blocked", "rejected"].includes(raw);
       if (isHiddenFlag) {
-        return { key: "hidden", label: "محجوب", badgeClass: "err-b" };
+        return { key: "hidden", label: t("st_hidden"), badgeClass: "err-b" };
       }
       if (["pending_approval", "pending", "review"].includes(raw) || p?.is_approved === false) {
-        return { key: "pending", label: "قيد المراجعة", badgeClass: "warn-b" };
+        return { key: "pending", label: t("st_pending"), badgeClass: "warn-b" };
       }
-      return { key: "approved", label: "معتمد / منشور", badgeClass: "ok" };
+      return { key: "approved", label: t("st_approved"), badgeClass: "ok" };
     }
 
     async function loadOverview() {
@@ -910,7 +1248,7 @@
       }
 
       setBusy(true);
-      $("adminStatusText").textContent = `جاري تحميل بيانات الماينت للمدير @${adminUser}...`;
+      $("adminStatusText").textContent = t("checking_admin");
 
       try {
         const res = await fetch(`/api/admin/overview?admin=${encodeURIComponent(adminUser)}`, {
@@ -921,16 +1259,16 @@
         if (res.status === 401 || res.status === 403 || !res.ok || !json.success) {
           const serverRoleHandle = normalizeHandle(json?.admin?.username || "");
           if (res.status === 401 || res.status === 403 || (serverRoleHandle && serverRoleHandle !== REQUIRED_ADMIN_USERNAME)) {
-            applyAccessState(false, serverRoleHandle, json.error || "غير مصرح بالوصول إلى لوحة الإدارة.");
+            applyAccessState(false, serverRoleHandle, json.error || t("gate_default_msg"));
           }
-          showAlert(json.error || "فشل تحميل بيانات الإدارة", "error");
+          showAlert(json.error || "Error", "error");
           return;
         }
 
         const verifiedServerHandle = normalizeHandle(json?.admin?.username || adminUser);
         if (verifiedServerHandle !== REQUIRED_ADMIN_USERNAME) {
-          applyAccessState(false, verifiedServerHandle, "الهوية الموثقة لا تطابق @aamergamil.");
-          showAlert("غير مصرح بالوصول إلى لوحة الإدارة.", "error");
+          applyAccessState(false, verifiedServerHandle, t("gate_default_msg"));
+          showAlert(t("gate_default_msg"), "error");
           return;
         }
 
@@ -952,11 +1290,11 @@
         state.products = productsList;
 
         const role = json.admin?.role || "super_admin";
-        $("adminStatusText").textContent = `متصل كمدير: @${REQUIRED_ADMIN_USERNAME} (${role}) — Mainnet`;
+        $("adminStatusText").innerHTML = `${escapeHtml(t("dashboard_title"))} — <span class="ltr-iso">@${REQUIRED_ADMIN_USERNAME} (${escapeHtml(role)})</span>`;
         renderAll();
       } catch (err) {
-        $("adminStatusText").textContent = "خطأ في الاتصال بالخادم";
-        showAlert(err.message || "حدث خطأ أثناء الاتصال", "error");
+        $("adminStatusText").textContent = err.message || "Network Error";
+        showAlert(err.message || "Network Error", "error");
       } finally {
         setBusy(false);
       }
@@ -994,7 +1332,7 @@
 
         if (res.status === 401 || res.status === 403) {
           applyAccessState(false, "");
-          showAlert(json.error || "غير مصرح بتنفيذ هذا الإجراء.", "error");
+          showAlert(json.error || t("gate_default_msg"), "error");
           return;
         }
 
@@ -1030,16 +1368,16 @@
           }
           json = await res.json().catch(() => ({}));
           if (!res.ok || (json.success === false && json.ok === false)) {
-            showAlert(json.error || "فشل تنفيذ إجراء المنتج", "error");
+            showAlert(json.error || "Error", "error");
             return;
           }
         }
 
-        showAlert(json.details || json.message || "تم تحديث حالة المنتج بنجاح", "success");
+        showAlert(json.details || json.message || t("st_approved"), "success");
         setBusy(false);
         await loadOverview();
       } catch (err) {
-        showAlert(err.message || "خطأ أثناء تحديث حالة المنتج", "error");
+        showAlert(err.message || "Error", "error");
       } finally {
         setBusy(false);
       }
@@ -1047,14 +1385,14 @@
 
     function handleHideProduct(id) {
       if (!state.isAuthorized) return;
-      const reason = prompt("اكتب سبب حجب المنتج (اختياري):") || "مخالفة شروط النشر";
+      const reason = prompt(`${t("btn_hide")} (${t("th_details")}):`) || "Policy violation";
       runProductModeration("hide_product", id, { reason: reason.trim() });
     }
 
     function handleDeleteProduct(id) {
       if (!state.isAuthorized) return;
-      if (!confirm("هل أنت متأكد من حذف هذا المنتج نهائياً؟")) return;
-      runProductModeration("delete_product", id, { reason: "حذف منتج مخالف" });
+      if (!confirm(`${t("btn_delete")}?`)) return;
+      runProductModeration("delete_product", id, { reason: "Deleted by admin" });
     }
 
     async function runAdminAction(payload) {
@@ -1086,19 +1424,19 @@
 
         if (res.status === 401 || res.status === 403) {
           applyAccessState(false, "");
-          showAlert(json.error || "غير مصرح بتنفيذ هذا الإجراء.", "error");
+          showAlert(json.error || t("gate_default_msg"), "error");
           return;
         }
 
         if (!res.ok || !json.success) {
-          showAlert(json.error || "فشل تنفيذ الإجراء الإداري", "error");
+          showAlert(json.error || "Error", "error");
           return;
         }
-        showAlert(json.details || json.message || "تم تنفيذ الإجراء بنجاح", "success");
+        showAlert(json.details || json.message || "OK", "success");
         setBusy(false);
         await loadOverview();
       } catch (err) {
-        showAlert(err.message || "خطأ أثناء تنفيذ الإجراء", "error");
+        showAlert(err.message || "Error", "error");
       } finally {
         setBusy(false);
       }
@@ -1114,12 +1452,12 @@
 
       const k = d.kpis || {};
       $("kpisGrid").innerHTML = `
-        <div class="kpi"><div class="label">إجمالي التداولات (Pi)</div><div class="val">${escapeHtml(k.gross_total_pi ?? 0)}</div></div>
-        <div class="kpi"><div class="label">الرصيد المحتجز بالضمان</div><div class="val">${escapeHtml(k.held_pi ?? 0)}</div></div>
-        <div class="kpi"><div class="label">المبالغ المحررة</div><div class="val">${escapeHtml(k.released_pi ?? 0)}</div></div>
-        <div class="kpi"><div class="label">عمولات المنصة (5%)</div><div class="val">${escapeHtml(k.platform_fees_pi ?? 0)}</div></div>
-        <div class="kpi"><div class="label">منتجات بانتظار الموافقة</div><div class="val">${escapeHtml(pendingCount)}</div></div>
-        <div class="kpi"><div class="label">التجار النشطون</div><div class="val">${escapeHtml(k.active_merchants_count ?? 0)} / ${escapeHtml(k.merchants_count ?? 0)}</div></div>
+        <div class="kpi"><div class="label">${escapeHtml(t("kpi_gross"))}</div><div class="val ltr-iso">${escapeHtml(k.gross_total_pi ?? 0)}</div></div>
+        <div class="kpi"><div class="label">${escapeHtml(t("kpi_held"))}</div><div class="val ltr-iso">${escapeHtml(k.held_pi ?? 0)}</div></div>
+        <div class="kpi"><div class="label">${escapeHtml(t("kpi_released"))}</div><div class="val ltr-iso">${escapeHtml(k.released_pi ?? 0)}</div></div>
+        <div class="kpi"><div class="label">${escapeHtml(t("kpi_fees"))}</div><div class="val ltr-iso">${escapeHtml(k.platform_fees_pi ?? 0)}</div></div>
+        <div class="kpi"><div class="label">${escapeHtml(t("kpi_pending_prods"))}</div><div class="val ltr-iso">${escapeHtml(pendingCount)}</div></div>
+        <div class="kpi"><div class="label">${escapeHtml(t("kpi_merchants"))}</div><div class="val ltr-iso">${escapeHtml(k.active_merchants_count ?? 0)} / ${escapeHtml(k.merchants_count ?? 0)}</div></div>
       `;
 
       renderModerationProducts();
@@ -1139,13 +1477,13 @@
       });
 
       if (!list.length) {
-        $("moderationBox").innerHTML = `<div class="empty">لا توجد منتجات ضمن هذا التصنيف حالياً.</div>`;
+        $("moderationBox").innerHTML = `<div class="empty">${escapeHtml(t("no_prods_filter"))}</div>`;
         return;
       }
 
       const rows = list.map((p) => {
         const st = getProductModerationState(p);
-        const seller = p.seller_username || p.store_name || "aamergamil";
+        const seller = p.seller_username || p.store_name || REQUIRED_ADMIN_USERNAME;
         const priceDisplay = p.price_text || `${p.price_num ?? p.price ?? 0} π`;
         const thumbSrc = p.photo_url || (Array.isArray(p.images) && p.images[0]) || "";
         const thumbHtml = thumbSrc
@@ -1159,14 +1497,14 @@
               <div style="font-weight:700;">${escapeHtml(p.name || "-")}</div>
               <div style="font-size:11px;color:var(--muted);">${escapeHtml(p.category || "-")} • ${escapeHtml(p.location || "-")}</div>
             </td>
-            <td>@${escapeHtml(seller)}</td>
-            <td>${escapeHtml(priceDisplay)}</td>
+            <td class="ltr-iso">@${escapeHtml(seller)}</td>
+            <td class="ltr-iso">${escapeHtml(priceDisplay)}</td>
             <td><span class="badge ${st.badgeClass}">${escapeHtml(st.label)}</span></td>
             <td>
               <div class="action-group">
-                ${st.key !== "approved" ? `<button data-action-btn type="button" onclick="runProductModeration('approve_product', '${escapeHtml(String(p.id))}')">موافقة ونشر</button>` : ""}
-                ${st.key !== "hidden" ? `<button data-action-btn class="warn" type="button" onclick="handleHideProduct('${escapeHtml(String(p.id))}')">حجب</button>` : ""}
-                <button data-action-btn class="danger" type="button" onclick="handleDeleteProduct('${escapeHtml(String(p.id))}')">حذف</button>
+                ${st.key !== "approved" ? `<button data-action-btn type="button" onclick="runProductModeration('approve_product', '${escapeHtml(String(p.id))}')">${escapeHtml(t("btn_approve_publish"))}</button>` : ""}
+                ${st.key !== "hidden" ? `<button data-action-btn class="warn" type="button" onclick="handleHideProduct('${escapeHtml(String(p.id))}')">${escapeHtml(t("btn_hide"))}</button>` : ""}
+                <button data-action-btn class="danger" type="button" onclick="handleDeleteProduct('${escapeHtml(String(p.id))}')">${escapeHtml(t("btn_delete"))}</button>
               </div>
             </td>
           </tr>
@@ -1177,12 +1515,12 @@
         <table>
           <thead>
             <tr>
-              <th>الصورة</th>
-              <th>المنتج</th>
-              <th>البائع / المتجر</th>
-              <th>السعر</th>
-              <th>الحالة</th>
-              <th>إجراء الإدارة</th>
+              <th>${escapeHtml(t("th_photo"))}</th>
+              <th>${escapeHtml(t("th_product"))}</th>
+              <th>${escapeHtml(t("th_seller"))}</th>
+              <th>${escapeHtml(t("th_price"))}</th>
+              <th>${escapeHtml(t("th_status"))}</th>
+              <th>${escapeHtml(t("th_admin_action"))}</th>
             </tr>
           </thead>
           <tbody>${rows}</tbody>
@@ -1192,7 +1530,7 @@
 
     function renderMerchants(list) {
       if (!list.length) {
-        $("merchantsBox").innerHTML = `<div class="empty">لا يوجد تجار مسجلون بعد في الماينت.</div>`;
+        $("merchantsBox").innerHTML = `<div class="empty">${escapeHtml(t("no_merchants"))}</div>`;
         return;
       }
       const rows = list.map((m) => {
@@ -1201,14 +1539,14 @@
         const loc = [m.country, m.city].filter(Boolean).join(" - ") || "-";
         return `
           <tr>
-            <td>@${escapeHtml(username)}</td>
+            <td class="ltr-iso">@${escapeHtml(username)}</td>
             <td>${escapeHtml(m.store_name || "-")}</td>
             <td>${escapeHtml(loc)}</td>
-            <td><span class="badge ${active ? "ok" : "err-b"}">${active ? "نشط" : "موقوف"}</span></td>
+            <td><span class="badge ${active ? "ok" : "err-b"}">${escapeHtml(active ? t("active") : t("suspended"))}</span></td>
             <td>
               <button data-action-btn class="${active ? "warn" : ""}" type="button"
                 onclick="runAdminAction({ action: 'toggle_merchant_active', target_id: '${escapeHtml(String(m.id))}', is_active: ${!active} })">
-                ${active ? "إيقاف التاجر" : "تفعيل التاجر"}
+                ${escapeHtml(active ? t("suspend_merchant") : t("activate_merchant"))}
               </button>
             </td>
           </tr>
@@ -1216,7 +1554,7 @@
       }).join("");
       $("merchantsBox").innerHTML = `
         <table>
-          <thead><tr><th>المستخدم</th><th>المتجر</th><th>الموقع</th><th>الحالة</th><th>إجراء</th></tr></thead>
+          <thead><tr><th>${escapeHtml(t("th_user"))}</th><th>${escapeHtml(t("th_store"))}</th><th>${escapeHtml(t("th_location"))}</th><th>${escapeHtml(t("th_status"))}</th><th>${escapeHtml(t("th_action"))}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       `;
@@ -1224,7 +1562,7 @@
 
     function renderOrders(list) {
       if (!list.length) {
-        $("ordersBox").innerHTML = `<div class="empty">لا توجد طلبات ضمان حالياً في الماينت.</div>`;
+        $("ordersBox").innerHTML = `<div class="empty">${escapeHtml(t("no_orders"))}</div>`;
         return;
       }
       const rows = list.map((o) => {
@@ -1233,16 +1571,16 @@
         return `
           <tr>
             <td>${escapeHtml(title)}</td>
-            <td>@${escapeHtml(o.buyer_username || "-")}</td>
-            <td>@${escapeHtml(o.seller_username || "-")}</td>
-            <td>${escapeHtml(getOrderAmount(o))} Pi</td>
-            <td><span class="badge ${getStatusBadgeClass(status)}">${escapeHtml(status)}</span></td>
+            <td class="ltr-iso">@${escapeHtml(o.buyer_username || "-")}</td>
+            <td class="ltr-iso">@${escapeHtml(o.seller_username || "-")}</td>
+            <td class="ltr-iso">${escapeHtml(getOrderAmount(o))} Pi</td>
+            <td><span class="badge ${getStatusBadgeClass(status)}" class="ltr-iso">${escapeHtml(status)}</span></td>
           </tr>
         `;
       }).join("");
       $("ordersBox").innerHTML = `
         <table>
-          <thead><tr><th>الطلب / الصنف</th><th>المشتري</th><th>البائع</th><th>المبلغ</th><th>الحالة</th></tr></thead>
+          <thead><tr><th>${escapeHtml(t("th_order_item"))}</th><th>${escapeHtml(t("th_buyer"))}</th><th>${escapeHtml(t("th_merchant"))}</th><th>${escapeHtml(t("th_amount"))}</th><th>${escapeHtml(t("th_status"))}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       `;
@@ -1250,7 +1588,7 @@
 
     function renderWithdrawals(list) {
       if (!list.length) {
-        $("withdrawalsBox").innerHTML = `<div class="empty">لا توجد طلبات سحب حالياً.</div>`;
+        $("withdrawalsBox").innerHTML = `<div class="empty">${escapeHtml(t("no_withdrawals"))}</div>`;
         return;
       }
       const rows = list.map((w) => {
@@ -1259,13 +1597,13 @@
         const merchant = w.merchant_username || w.seller_username || "-";
         return `
           <tr>
-            <td>@${escapeHtml(merchant)}</td>
-            <td>${escapeHtml(getWithdrawalAmount(w))} Pi</td>
-            <td><span class="badge ${getStatusBadgeClass(status)}">${escapeHtml(status)}</span></td>
+            <td class="ltr-iso">@${escapeHtml(merchant)}</td>
+            <td class="ltr-iso">${escapeHtml(getWithdrawalAmount(w))} Pi</td>
+            <td><span class="badge ${getStatusBadgeClass(status)}" class="ltr-iso">${escapeHtml(status)}</span></td>
             <td>
               ${isPending ? `
-                <button data-action-btn type="button" onclick="runAdminAction({ action: 'approve_withdrawal', target_id: '${escapeHtml(String(w.id))}' })">موافقة</button>
-                <button data-action-btn class="danger" type="button" onclick="handleRejectWithdrawal('${escapeHtml(String(w.id))}')">رفض</button>
+                <button data-action-btn type="button" onclick="runAdminAction({ action: 'approve_withdrawal', target_id: '${escapeHtml(String(w.id))}' })">${escapeHtml(t("approve"))}</button>
+                <button data-action-btn class="danger" type="button" onclick="handleRejectWithdrawal('${escapeHtml(String(w.id))}')">${escapeHtml(t("reject"))}</button>
               ` : "-"}
             </td>
           </tr>
@@ -1273,7 +1611,7 @@
       }).join("");
       $("withdrawalsBox").innerHTML = `
         <table>
-          <thead><tr><th>التاجر</th><th>المبلغ</th><th>الحالة</th><th>إجراء</th></tr></thead>
+          <thead><tr><th>${escapeHtml(t("th_merchant"))}</th><th>${escapeHtml(t("th_amount"))}</th><th>${escapeHtml(t("th_status"))}</th><th>${escapeHtml(t("th_action"))}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       `;
@@ -1281,9 +1619,9 @@
 
     function handleRejectWithdrawal(id) {
       if (!state.isAuthorized) return;
-      const reason = prompt("اكتب سبب رفض طلب السحب:");
+      const reason = prompt(`${t("reject")} (${t("th_details")}):`);
       if (!reason || !reason.trim()) {
-        showAlert("يجب إدخال سبب الرفض.", "error");
+        showAlert(t("reject"), "error");
         return;
       }
       runAdminAction({ action: "reject_withdrawal", target_id: id, reason: reason.trim() });
@@ -1295,7 +1633,7 @@
         return o.dispute_status === "open" || ["disputed", "held_in_escrow", "pending_escrow", "paid_escrow"].includes(s);
       });
       if (!disputed.length) {
-        $("disputesBox").innerHTML = `<div class="empty">لا توجد نزاعات أو طلبات تحتاج حسم حالياً.</div>`;
+        $("disputesBox").innerHTML = `<div class="empty">${escapeHtml(t("no_disputes"))}</div>`;
         return;
       }
       const rows = disputed.map((o) => {
@@ -1305,13 +1643,13 @@
         return `
           <tr>
             <td>${escapeHtml(title)}</td>
-            <td>${escapeHtml(getOrderAmount(o))} Pi</td>
-            <td>${escapeHtml(o.status || "-")}</td>
+            <td class="ltr-iso">${escapeHtml(getOrderAmount(o))} Pi</td>
+            <td class="ltr-iso">${escapeHtml(o.status || "-")}</td>
             <td>
               <div class="action-group">
-                ${buyer && seller ? `<button data-action-btn class="purple" type="button" onclick="openAdminDisputeChatModal('${escapeHtml(buyer)}', '${escapeHtml(seller)}')">رسائل النزاع</button>` : ""}
-                <button data-action-btn type="button" onclick="runAdminAction({ action: 'resolve_dispute_seller', target_id: '${escapeHtml(String(o.id))}', reason: 'تحرير الضمان للتاجر' })">لصالح التاجر</button>
-                <button data-action-btn class="warn" type="button" onclick="runAdminAction({ action: 'resolve_dispute_buyer', target_id: '${escapeHtml(String(o.id))}', reason: 'استرداد للمشتري' })">لصالح المشتري</button>
+                ${buyer && seller ? `<button data-action-btn class="purple" type="button" onclick="openAdminDisputeChatModal('${escapeHtml(buyer)}', '${escapeHtml(seller)}')">${escapeHtml(t("dispute_msgs_btn"))}</button>` : ""}
+                <button data-action-btn type="button" onclick="runAdminAction({ action: 'resolve_dispute_seller', target_id: '${escapeHtml(String(o.id))}', reason: 'Resolved for seller' })">${escapeHtml(t("for_seller"))}</button>
+                <button data-action-btn class="warn" type="button" onclick="runAdminAction({ action: 'resolve_dispute_buyer', target_id: '${escapeHtml(String(o.id))}', reason: 'Resolved for buyer' })">${escapeHtml(t("for_buyer"))}</button>
               </div>
             </td>
           </tr>
@@ -1319,7 +1657,7 @@
       }).join("");
       $("disputesBox").innerHTML = `
         <table>
-          <thead><tr><th>الطلب</th><th>المبلغ</th><th>الحالة</th><th>حسم النزاع</th></tr></thead>
+          <thead><tr><th>${escapeHtml(t("th_order"))}</th><th>${escapeHtml(t("th_amount"))}</th><th>${escapeHtml(t("th_status"))}</th><th>${escapeHtml(t("th_dispute_resolve"))}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       `;
@@ -1327,7 +1665,7 @@
 
     function renderLogs(logs) {
       if (!logs.length) {
-        $("logsBox").innerHTML = `<div class="empty">لا توجد سجلات إدارية مسجلة بعد.</div>`;
+        $("logsBox").innerHTML = `<div class="empty">${escapeHtml(t("no_logs"))}</div>`;
         return;
       }
       const rows = logs.map((l) => {
@@ -1336,15 +1674,15 @@
           : (l.details || "-");
         return `
           <tr>
-            <td>@${escapeHtml(l.admin_username || "-")}</td>
-            <td>${escapeHtml(l.action || "-")}</td>
+            <td class="ltr-iso">@${escapeHtml(l.admin_username || "-")}</td>
+            <td class="ltr-iso">${escapeHtml(l.action || "-")}</td>
             <td>${escapeHtml(msg)}</td>
           </tr>
         `;
       }).join("");
       $("logsBox").innerHTML = `
         <table>
-          <thead><tr><th>المدير</th><th>الإجراء</th><th>التفاصيل</th></tr></thead>
+          <thead><tr><th>${escapeHtml(t("th_admin"))}</th><th>${escapeHtml(t("th_action"))}</th><th>${escapeHtml(t("th_details"))}</th></tr></thead>
           <tbody>${rows}</tbody>
         </table>
       `;
@@ -1354,7 +1692,10 @@
     $("gateAuthBtn").addEventListener("click", () => authenticateAdminViaPi(true));
     $("refreshBtn").addEventListener("click", () => Promise.all([loadOverview(), loadAdminNotifications(true)]));
     window.addEventListener("DOMContentLoaded", () => {
+      state.lang = detectInitialLang();
+      try { localStorage.setItem("nabta_lang", state.lang); } catch (_) {}
       applyAccessState(false, "");
+      applyLanguageTexts();
       authenticateAdminViaPi(false);
     });
   </script>
