@@ -2974,95 +2974,183 @@
     }
   }
 
-  function generateOrderQr() {
-    const code = (document.getElementById("escrowOrderCode").value || "ORD-1042").trim();
-    const amt = Number(document.getElementById("escrowAmountInput").value || 0);
-    const payload = `NABTA-ESCROW|ORDER:${code}|AMT:${amt}PI`;
+  function syncEscrowQrAfterOrder({ orderCode, escrowCode, qrToken, qrPayload, amountPi }) {
+    const codeInput = document.getElementById("escrowOrderCode");
+    const amtInput = document.getElementById("escrowAmountInput");
+
+    const displayCode = String(orderCode || escrowCode || "").trim();
+    if (displayCode && codeInput) {
+      codeInput.value = displayCode;
+    }
+
+    const numericAmt = Number(amountPi);
+    if (Number.isFinite(numericAmt) && numericAmt > 0 && amtInput) {
+      amtInput.value = String(numericAmt);
+    }
+
+    generateOrderQr({
+      orderCode: displayCode || codeInput?.value || "ORD-1042",
+      escrowCode: escrowCode || "",
+      qrToken: qrToken || "",
+      qrPayload: qrPayload || "",
+      amountPi: Number.isFinite(numericAmt) && numericAmt > 0 ? numericAmt : Number(amtInput?.value || 0),
+    });
+  }
+
+  function generateOrderQr(customData = null) {
+    const code = String(
+      customData?.orderCode || document.getElementById("escrowOrderCode")?.value || "ORD-1042"
+    ).trim();
+    const amt = Number(
+      customData?.amountPi !== undefined ? customData.amountPi : (document.getElementById("escrowAmountInput")?.value || 0)
+    );
+    const escrowCode = String(customData?.escrowCode || "").trim();
+    const qrToken = String(customData?.qrToken || "").trim();
+
+    const payload = String(customData?.qrPayload || "").trim() || JSON.stringify({
+      escrow_code: escrowCode || undefined,
+      order_code: code,
+      qr_token: qrToken || undefined,
+      amount_pi: amt,
+    });
+
     const holder = document.getElementById("qrSvgHolder");
     const caption = document.getElementById("qrCaptionText");
 
-    if (holder && window.QRCode && typeof window.QRCode.toCanvas === "function") {
+    if (holder) {
       holder.innerHTML = "";
-      const canvas = document.createElement("canvas");
-      canvas.style.cssText = "background:#fff;padding:6px;border-radius:10px;border:1px solid #e0e0e0;";
-      window.QRCode.toCanvas(
-        canvas,
-        payload,
-        {
-          width: 112,
-          margin: 1,
-          color: { dark: "#1b2631", light: "#ffffff" },
-          errorCorrectionLevel: "M"
-        },
-        (err) => {
-          if (err) {
-            console.warn("QRCode library fallback:", err);
-            renderFallbackOrderQr(holder, payload);
-          } else {
-            holder.appendChild(canvas);
+
+      const renderFromDataUrl = (url) => {
+        holder.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = url;
+        img.alt = `QR ${code}`;
+        img.style.cssText =
+          "width:140px;height:140px;border-radius:10px;border:1px solid #e5e7eb;background:#fff;padding:4px;";
+        holder.appendChild(img);
+      };
+
+      const renderFromCanvas = (canvas) => {
+        holder.innerHTML = "";
+        canvas.style.cssText =
+          "width:140px;height:140px;border-radius:10px;border:1px solid #e5e7eb;background:#fff;padding:4px;";
+        holder.appendChild(canvas);
+      };
+
+      const renderReliableQrImage = () => {
+        holder.innerHTML = "";
+        const img = document.createElement("img");
+        img.src = `https://api.qrserver.com/v1/create-qr-code/?size=140x140&margin=6&data=${encodeURIComponent(payload)}`;
+        img.alt = `QR ${code}`;
+        img.style.cssText =
+          "width:140px;height:140px;border-radius:10px;border:1px solid #e5e7eb;background:#fff;padding:4px;";
+        img.onerror = () => {
+          holder.innerHTML = `<div style="font-size:11px;color:#c0392b;font-weight:700;padding:10px;">تعذر توليد كود QR حالياً، تحقق من الاتصال بالإنترنت.</div>`;
+        };
+        holder.appendChild(img);
+      };
+
+      if (window.QRCode && typeof window.QRCode.toDataURL === "function") {
+        window.QRCode.toDataURL(
+          payload,
+          {
+            width: 140,
+            margin: 2,
+            color: { dark: "#111827", light: "#FFFFFF" },
+            errorCorrectionLevel: "M",
+          },
+          (err, url) => {
+            if (err || !url) {
+              if (typeof window.QRCode.toCanvas === "function") {
+                const canvas = document.createElement("canvas");
+                window.QRCode.toCanvas(
+                  canvas,
+                  payload,
+                  { width: 140, margin: 2, color: { dark: "#111827", light: "#FFFFFF" } },
+                  (cErr) => {
+                    if (cErr) renderReliableQrImage();
+                    else renderFromCanvas(canvas);
+                  }
+                );
+              } else {
+                renderReliableQrImage();
+              }
+              return;
+            }
+            renderFromDataUrl(url);
           }
-        }
-      );
-    } else if (holder) {
-      renderFallbackOrderQr(holder, payload);
-    }
-
-    if (caption) caption.textContent = `رمز التسليم ${code} • ${amt} π`;
-  }
-
-  function renderFallbackOrderQr(holder, payload) {
-    let hash = 0;
-    for (let i = 0; i < payload.length; i++) hash = ((hash << 5) - hash) + payload.charCodeAt(i) | 0;
-
-    const size = 9;
-    let cells = "";
-    for (let r = 0; r < size; r++) {
-      for (let c = 0; c < size; c++) {
-        const isCorner = (r < 2 && c < 2) || (r < 2 && c >= size - 2) || (r >= size - 2 && c < 2);
-        if (isCorner || ((Math.abs(hash) + r * 7 + c * 13 + r * c) % 3 === 0)) {
-          cells += `<rect x="${c * 10}" y="${r * 10}" width="9" height="9" rx="1.5" fill="#1b2631"/>`;
-        }
+        );
+      } else if (window.QRCode && typeof window.QRCode.toCanvas === "function") {
+        const canvas = document.createElement("canvas");
+        window.QRCode.toCanvas(
+          canvas,
+          payload,
+          { width: 140, margin: 2, color: { dark: "#111827", light: "#FFFFFF" } },
+          (cErr) => {
+            if (cErr) renderReliableQrImage();
+            else renderFromCanvas(canvas);
+          }
+        );
+      } else {
+        renderReliableQrImage();
       }
     }
 
-    holder.innerHTML = `<svg width="96" height="96" viewBox="0 0 ${size * 10} ${size * 10}" style="background:#fff;padding:6px;border-radius:10px;border:1px solid #e0e0e0;">${cells}</svg>`;
+    if (caption) {
+      caption.textContent = `رمز التسليم ${code} • ${amt} π`;
+    }
   }
 
   async function confirmDeliveryAndReleaseEscrow() {
-    const code = (document.getElementById("escrowOrderCode").value || "").trim();
-    const releaseAmt = Math.max(0, Number(document.getElementById("escrowAmountInput").value || 0));
-    if (!code) { alert("أدخل رقم الطلب أو رمز التسليم."); return; }
+    const code = (document.getElementById("escrowOrderCode")?.value || "").trim();
+    const releaseAmt = Math.max(0, Number(document.getElementById("escrowAmountInput")?.value || 0));
+    if (!code) {
+      alert("أدخل رقم الطلب أو رمز التسليم.");
+      return;
+    }
 
     const btn = document.getElementById("releaseEscrowBtn");
     if (btn) btn.disabled = true;
     try {
       const matched = merchantOrders.find(
-        (o) => String(o.id || "").toLowerCase() === code.toLowerCase() ||
-               String(o.order_code || "").toLowerCase() === code.toLowerCase()
+        (o) =>
+          String(o.id || "").toLowerCase() === code.toLowerCase() ||
+          String(o.order_code || "").toLowerCase() === code.toLowerCase() ||
+          String(o.escrow_code || "").toLowerCase() === code.toLowerCase()
       );
+
+      const targetId = matched?.id || code;
+      const patchBody = {
+        id: targetId,
+        order_code: code,
+        status: "released",
+        qr_used: true,
+        released_at: new Date().toISOString(),
+        released_amount_pi: releaseAmt || (matched ? Number(matched.amount_pi ?? matched.gross_amount ?? 0) : 0),
+      };
 
       const res = await fetch("/api/orders", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          id: matched ? matched.id : code,
-          order_code: code,
-          status: "released",
-          released_amount_pi: releaseAmt || (matched ? Number(matched.amount_pi || 0) : 0)
-        })
+        body: JSON.stringify(patchBody),
       }).catch(() => null);
 
       if (res?.ok) {
         await loadMerchantOrdersAndSummary();
       } else if (matched) {
         matched.status = "released";
+        matched.qr_used = true;
         recalculateMerchantSummaryFromOrders(merchantOrders);
       } else if (releaseAmt > 0) {
         const actualRelease = Math.min(merchantStats.escrowHeldPi, releaseAmt);
         merchantStats.escrowHeldPi = Number(Math.max(0, merchantStats.escrowHeldPi - actualRelease).toFixed(4));
-        merchantStats.withdrawablePi = Number((merchantStats.withdrawablePi + actualRelease * (1 - PLATFORM_COMMISSION_RATE)).toFixed(4));
+        merchantStats.withdrawablePi = Number(
+          (merchantStats.withdrawablePi + actualRelease * (1 - PLATFORM_COMMISSION_RATE)).toFixed(4)
+        );
         if (merchantStats.newOrdersCount > 0) merchantStats.newOrdersCount -= 1;
-        sales30DaysData[sales30DaysData.length - 1] = Number((sales30DaysData[sales30DaysData.length - 1] + actualRelease).toFixed(4));
+        sales30DaysData[sales30DaysData.length - 1] = Number(
+          (sales30DaysData[sales30DaysData.length - 1] + actualRelease).toFixed(4)
+        );
         renderMerchantKpis();
         render30DaysSalesChart();
       }
@@ -3071,13 +3159,17 @@
       const actorHandle = getCurrentUserHandle();
       if (buyerHandle && buyerHandle !== actorHandle) {
         await triggerNotification({
-          recipientUsername: buyerHandle, actorUsername: actorHandle, notifType: "escrow_released",
-          title: `✅ تم تحرير الضمان للطلب (${code})`, body: `تم تأكيد التسليم للطلب ${code}`,
-          targetTab: "escrow", referenceId: code
+          recipientUsername: buyerHandle,
+          actorUsername: actorHandle,
+          notifType: "escrow_released",
+          title: `✅ تم تحرير الضمان للطلب (${code})`,
+          body: `تم تأكيد التسليم للطلب ${code}`,
+          targetTab: "escrow",
+          referenceId: code,
         });
       }
 
-      generateOrderQr();
+      generateOrderQr({ orderCode: code, amountPi: releaseAmt });
       alert(`تم تأكيد التسليم وتحرير الضمان للطلب ${code}.`);
     } finally {
       if (btn) btn.disabled = false;
@@ -3944,6 +4036,7 @@
     await ensurePiPaymentsAuth();
     let paymentId = "";
     let txid = "";
+    let completionResult = null;
 
     await new Promise((resolve, reject) => {
       window.Pi.createPayment({ amount, memo, metadata }, {
@@ -3952,7 +4045,7 @@
           const res = await fetch("/api/pi/approve", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ paymentId: pid })
+            body: JSON.stringify({ paymentId: pid }),
           });
           if (!res.ok) {
             const errData = await res.json().catch(() => ({}));
@@ -3965,77 +4058,142 @@
           const res = await fetch("/api/pi/complete", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ paymentId: pid, txid: tx })
+            body: JSON.stringify({
+              paymentId: pid,
+              txid: tx,
+              amount,
+              username: getCurrentUserHandle() || undefined,
+              metadata: {
+                ...(metadata && typeof metadata === "object" ? metadata : {}),
+                memo,
+                buyerUsername: getCurrentUserHandle() || "pi_user",
+              },
+            }),
           });
+          const compData = await res.json().catch(() => ({}));
           if (!res.ok) {
-            const errData = await res.json().catch(() => ({}));
-            reject(new Error(errData?.error || `Completion failed (${res.status})`));
+            reject(new Error(compData?.error || `Completion failed (${res.status})`));
             return;
           }
+          completionResult = compData;
           resolve();
         },
         onCancel: () => reject(new Error("CANCELLED")),
-        onError: (err) => reject(err || new Error("Mainnet payment error."))
+        onError: (err) => reject(err || new Error("Mainnet payment error.")),
       });
     });
 
-    return { paymentId, txid };
+    return {
+      paymentId,
+      txid,
+      order: completionResult?.order || completionResult?.recording?.order || null,
+      escrowCode: completionResult?.escrow_code || completionResult?.recording?.escrow_code || "",
+      orderCode: completionResult?.order_code || completionResult?.recording?.order_code || "",
+      qrToken: completionResult?.qr_token || completionResult?.recording?.qr_token || "",
+      qrPayload: completionResult?.qr_payload || completionResult?.recording?.qr_payload || "",
+    };
   }
 
-  async function recordOrderAndNotify({ product, qty, amountPi, address, paymentId, txid }) {
+  async function recordOrderAndNotify({
+    product,
+    qty,
+    amountPi,
+    address,
+    paymentId,
+    txid,
+    serverOrder = null,
+    escrowCode = "",
+    orderCode = "",
+    qrToken = "",
+    qrPayload = "",
+  }) {
     const buyerHandle = getCurrentUserHandle() || "guest";
     const sellerHandle = normalizeHandle(product.sellerUsername || "");
-    const savedOrder = await fetch("/api/orders", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        product_id: typeof product.id === "number" ? product.id : null,
-        product_name: product.name,
-        category: product.category || null,
-        quantity: qty,
-        amount_pi: amountPi,
-        buyer_username: buyerHandle,
-        seller_username: sellerHandle || "",
-        payment_id: paymentId || null,
-        txid: txid || null,
-        status: txid ? "paid_escrow" : "pending_escrow",
-        notes: address
-      })
-    }).then((r) => r.json().catch(() => ({}))).catch(() => ({}));
 
-    if (savedOrder?.ok && savedOrder.order) {
-      merchantOrders.unshift(savedOrder.order);
-      userOrders.unshift(normalizeDbOrder(savedOrder.order));
-    } else {
-      const fallbackOrder = {
-        id: "ORD-" + Date.now(),
-        product_name: product.name,
-        quantity: qty,
-        amount_pi: amountPi,
-        buyer_username: buyerHandle,
-        seller_username: sellerHandle || "",
-        payment_id: paymentId || null,
-        txid: txid || null,
-        status: txid ? "paid_escrow" : "pending_escrow",
-        notes: address,
-        created_at: new Date().toISOString()
-      };
-      merchantOrders.unshift(fallbackOrder);
-      userOrders.unshift(normalizeDbOrder(fallbackOrder));
+    let finalOrder = serverOrder;
+    let finalEscrowCode = String(serverOrder?.escrow_code || escrowCode || "").trim();
+    let finalOrderCode = String(serverOrder?.order_code || orderCode || "").trim();
+    let finalQrToken = String(serverOrder?.qr_token || qrToken || "").trim();
+
+    if (!finalOrder) {
+      const savedOrder = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product_id: typeof product.id === "number" ? product.id : null,
+          product_name: product.name,
+          category: product.category || null,
+          quantity: qty,
+          amount_pi: amountPi,
+          buyer_username: buyerHandle,
+          seller_username: sellerHandle || "",
+          payment_id: paymentId || null,
+          txid: txid || null,
+          status: txid ? "paid_escrow" : "pending_escrow",
+          notes: address,
+        }),
+      }).then((r) => r.json().catch(() => ({}))).catch(() => ({}));
+
+      if (savedOrder?.ok && savedOrder.order) {
+        finalOrder = savedOrder.order;
+        finalEscrowCode = finalEscrowCode || String(savedOrder.order.escrow_code || "").trim();
+        finalOrderCode = finalOrderCode || String(savedOrder.order.order_code || savedOrder.order.id || "").trim();
+        finalQrToken = finalQrToken || String(savedOrder.order.qr_token || "").trim();
+      }
     }
+
+    if (!finalOrderCode) {
+      finalOrderCode = finalOrder?.id ? String(finalOrder.id) : `ORD-${Date.now().toString(36).toUpperCase()}`;
+    }
+
+    const orderRowForState = finalOrder || {
+      id: finalOrderCode,
+      order_code: finalOrderCode,
+      escrow_code: finalEscrowCode,
+      qr_token: finalQrToken,
+      product_name: product.name,
+      quantity: qty,
+      amount_pi: amountPi,
+      buyer_username: buyerHandle,
+      seller_username: sellerHandle || "",
+      payment_id: paymentId || null,
+      txid: txid || null,
+      status: txid ? "paid_escrow" : "pending_escrow",
+      notes: address,
+      created_at: new Date().toISOString(),
+    };
+
+    merchantOrders.unshift(orderRowForState);
+    userOrders.unshift(normalizeDbOrder(orderRowForState));
+
+    syncEscrowQrAfterOrder({
+      orderCode: finalOrderCode,
+      escrowCode: finalEscrowCode,
+      qrToken: finalQrToken,
+      qrPayload,
+      amountPi,
+    });
 
     if (sellerHandle && sellerHandle !== buyerHandle) {
       await triggerNotification({
-        recipientUsername: sellerHandle, actorUsername: buyerHandle, notifType: "order",
-        title: `🛒 طلب جديد: ${product.name}`, body: `${qty} • ${amountPi} π`,
-        targetTab: "escrow", referenceId: savedOrder?.order?.id ? String(savedOrder.order.id) : (txid || null)
+        recipientUsername: sellerHandle,
+        actorUsername: buyerHandle,
+        notifType: "order",
+        title: `🛒 طلب جديد: ${product.name}`,
+        body: `${qty} • ${amountPi} π (${finalOrderCode})`,
+        targetTab: "escrow",
+        referenceId: finalOrderCode,
       });
     }
 
     await triggerNotification({
-      recipientUsername: ADMIN_HANDLE, actorUsername: buyerHandle, notifType: "order",
-      title: `🛒 طلب Mainnet: ${product.name} (${amountPi} π)`, body: `@${buyerHandle} -> @${sellerHandle || "-"}`,
-      targetTab: "escrow", referenceId: txid || paymentId || null
+      recipientUsername: ADMIN_HANDLE,
+      actorUsername: buyerHandle,
+      notifType: "order",
+      title: `🛒 طلب Mainnet: ${product.name} (${amountPi} π)`,
+      body: `@${buyerHandle} -> @${sellerHandle || "-"} (${finalOrderCode})`,
+      targetTab: "escrow",
+      referenceId: txid || paymentId || finalOrderCode,
     });
   }
 
@@ -4496,60 +4654,81 @@
       const dbComments = cRes?.ok ? await cRes.json().catch(() => []) : [];
       const me = getCurrentUserHandle();
 
-      const commentsByPost = new Map();
-      for (const c of (Array.isArray(dbComments) ? dbComments : [])) {
-        const pid = String(c.post_id || "");
-        if (!commentsByPost.has(pid)) commentsByPost.set(pid, []);
-        commentsByPost.get(pid).push({
-          id: String(c.id), author: normalizeHandle(c.author_username || "member"),
-          text: c.comment_text || "", time: formatDateTime(c.created_at, true)
+      const commentsByPost = {};
+      for (const c of Array.isArray(dbComments) ? dbComments : []) {
+        const pid = String(c.post_id);
+        if (!commentsByPost[pid]) commentsByPost[pid] = [];
+        commentsByPost[pid].push({
+          id: c.id, author: normalizeHandle(c.author_username || "farmer"),
+          text: c.body || "", createdAt: c.created_at
         });
       }
 
-      if (Array.isArray(dbPosts) && dbPosts.length > 0) {
-        communityPostsCache = dbPosts.map((row) => {
-          const pid = String(row.id);
-          const likesList = Array.isArray(row.likes_list) ? row.likes_list : [];
-          const comments = commentsByPost.get(pid) || [];
+      if (Array.isArray(dbPosts) && dbPosts.length) {
+        communityPostsCache = dbPosts.map((p) => {
+          const likedByMe = Array.isArray(p.liked_by) && me && p.liked_by.includes(me);
           return {
-            id: pid, name: row.title || "", desc: row.body || "", category: "community",
-            chip: row.chip || "مناقشات المزارعين", location: "مجتمع Nabta Afro", icon: "💬",
-            isCommunity: true, authorHandle: normalizeHandle(row.author_username || ADMIN_HANDLE),
-            likesList, likesCount: likesList.length, likedByMe: Boolean(me && likesList.includes(me)),
-            repliesCount: comments.length, comments
+            id: p.id, title: p.title || "", body: p.body || "",
+            chip: p.chip || "مناقشات المزارعين", author: normalizeHandle(p.author_username || "farmer"),
+            likesCount: Number(p.likes_count || 0) || 0, likedByMe,
+            comments: commentsByPost[String(p.id)] || [], createdAt: p.created_at
           };
         });
         saveStorageArray(COMMUNITY_STORAGE_KEY, communityPostsCache);
-        if (activePage === "community") renderSubpageItems("community", activeChipByPage["community"]);
-        if (activeThreadPostId) {
-          const updated = communityPostsCache.find((p) => String(p.id) === String(activeThreadPostId));
-          if (updated) renderCommunityThreadComments(updated);
-        }
       }
+      if (activePage === "community") renderSubpageItems("community", activeChipByPage["community"]);
+      if (activeThreadPostId && document.getElementById("communityThreadModal")?.classList.contains("open")) renderCommunityThreadModal(activeThreadPostId);
     } catch (_) {}
   }
 
-  function enrichCommunityItems() {
-    const me = getCurrentUserHandle();
-    const base = catalogItems.filter((i) => i && i.isCommunity).map((p) => ({
-      ...p, isCommunity: true, category: "community", authorHandle: normalizeHandle(p.sellerUsername || ADMIN_HANDLE),
-      likesList: [], likesCount: 0, likedByMe: false,
-      repliesCount: parseInt(String(p.priceText || "").replace(/\D+/g, ""), 10) || 0, comments: []
-    }));
+  function renderSubpageItems(pageKey, selectedChip) {
+    const grid = document.getElementById(`grid-${pageKey}`);
+    if (!grid) return;
 
-    return [...communityPostsCache, ...base].map((post) => {
-      const likesList = Array.isArray(post.likesList) ? post.likesList : [];
-      return {
-        ...post, likesCount: likesList.length, likedByMe: Boolean(me && likesList.includes(me)),
-        repliesCount: Array.isArray(post.comments) ? post.comments.length : (post.repliesCount || 0)
-      };
-    });
+    if (pageKey === "community") {
+      const filteredPosts = communityPostsCache.filter((p) => !selectedChip || selectedChip === "all" || p.chip === selectedChip);
+      const cardsHtml = filteredPosts.map((post) => {
+        const likesCount = Number(post.likesCount || 0);
+        const commentsCount = Array.isArray(post.comments) ? post.comments.length : 0;
+        const liked = Boolean(post.likedByMe);
+        return `
+          <div class="community-post-card">
+            <div class="community-post-header">
+              <span class="community-tag-pill">${escapeHtml(trSubchip(post.chip || "مناقشات المزارعين"))}</span>
+              <span>@${escapeHtml(post.author || "farmer")} • ${escapeHtml(formatDateTime(post.createdAt))}</span>
+            </div>
+            <div class="community-post-title">${escapeHtml(post.title)}</div>
+            <div class="community-post-excerpt">${escapeHtml(post.body)}</div>
+            <div class="community-post-stats">
+              <button type="button" class="community-like-btn ${liked ? "liked" : ""}" onclick="toggleCommunityPostLike('${escapeHtml(String(post.id))}')">${escapeHtml(liked ? uiText("btn_liked") : uiText("btn_like"))} (${likesCount})</button>
+              <span>💬 ${commentsCount} ${escapeHtml(uiText("btn_comment"))}</span>
+            </div>
+            <button type="button" class="btn-details" onclick="openCommunityThreadModal('${escapeHtml(String(post.id))}')">${escapeHtml(uiText("btn_open_thread"))}</button>
+          </div>
+        `;
+      }).join("");
+
+      grid.innerHTML = `
+        <div class="community-toolbar-card">
+          <span style="font-size:12px;font-weight:700;color:var(--text-muted);">${escapeHtml(uiText("community_title"))}</span>
+          <button type="button" class="btn-mini-green" onclick="openCommunityPostModal()">${escapeHtml(uiText("btn_new_post"))}</button>
+        </div>
+        ${cardsHtml || `<div style="grid-column:1/-1;text-align:center;padding:20px;font-size:13px;color:var(--text-muted);">${escapeHtml(t("noSubpageItems"))}</div>`}
+      `;
+      return;
+    }
+
+    const items = catalogItems.filter((item) => isProductPubliclyVisible(item) && item.category === pageKey && (!selectedChip || item.chip === selectedChip));
+    grid.innerHTML = items.length
+      ? items.map((item) => buildProductCardHTML(item)).join("")
+      : `<div style="grid-column:1/-1;text-align:center;padding:20px;font-size:13px;color:var(--text-muted);">${escapeHtml(t("noSubpageItems"))}</div>`;
   }
 
   function openCommunityPostModal() {
-    const selectEl = document.getElementById("commPostChip");
-    const currentChip = activeChipByPage["community"];
-    if (selectEl && currentChip && Array.from(selectEl.options).some((o) => o.value === currentChip)) selectEl.value = currentChip;
+    const sel = document.getElementById("commPostChip");
+    if (sel && activeChipByPage["community"] && Array.from(sel.options).some((o) => o.value === activeChipByPage["community"])) {
+      sel.value = activeChipByPage["community"];
+    }
     document.getElementById("communityPostModal").classList.add("open");
   }
 
@@ -4560,186 +4739,115 @@
     const body = document.getElementById("commPostBody").value.trim();
     if (!title || !body) return;
 
-    const me = getCurrentUserHandle() || "member";
-    let createdId = "COMM-" + Date.now();
+    const author = getCurrentUserHandle() || "farmer";
+    const tempPost = {
+      id: "COMM-" + Date.now(), title, body, chip, author,
+      likesCount: 0, likedByMe: false, comments: [], createdAt: new Date().toISOString()
+    };
+    communityPostsCache.unshift(tempPost);
+    saveStorageArray(COMMUNITY_STORAGE_KEY, communityPostsCache);
 
     try {
       const res = await supabaseFetch("community_posts", {
         method: "POST", headers: { Prefer: "return=representation" },
-        body: JSON.stringify({ chip, title, body, author_username: me, likes_list: [] })
+        body: JSON.stringify([{ title, body, chip, author_username: author, likes_count: 0, liked_by: [] }])
       });
       if (res?.ok) {
-        const rows = await res.json().catch(() => []);
-        if (Array.isArray(rows) && rows[0]?.id) createdId = String(rows[0].id);
+        const created = await res.json().catch(() => []);
+        if (Array.isArray(created) && created[0]?.id) {
+          tempPost.id = created[0].id;
+          tempPost.createdAt = created[0].created_at || tempPost.createdAt;
+          saveStorageArray(COMMUNITY_STORAGE_KEY, communityPostsCache);
+        }
       }
     } catch (_) {}
 
-    const newPost = {
-      id: createdId, name: title, desc: body, category: "community", chip,
-      location: "مجتمع Nabta Afro", icon: "💬", isCommunity: true, authorHandle: me,
-      likesList: [], likesCount: 0, likedByMe: false, repliesCount: 0, comments: []
-    };
-
-    communityPostsCache = [newPost, ...communityPostsCache.filter((p) => String(p.id) !== createdId)];
-    saveStorageArray(COMMUNITY_STORAGE_KEY, communityPostsCache);
-    activeChipByPage["community"] = chip;
-    document.getElementById("commPostTitle").value = "";
-    document.getElementById("commPostBody").value = "";
+    event.target.reset();
     closeModalById("communityPostModal");
-    initSubpage("community");
-    await loadCommunityFromSupabase();
+    renderSubpageItems("community", activeChipByPage["community"]);
   }
 
-  async function toggleCommunityLike(postId) {
-    const me = getCurrentUserHandle();
-    if (!me) { alert("يرجى ربط حسابك أولاً للإعجاب بالمشاركات."); return; }
-
-    let target = communityPostsCache.find((p) => String(p.id) === String(postId));
-    if (!target) {
-      const fromCatalog = enrichCommunityItems().find((p) => String(p.id) === String(postId));
-      if (!fromCatalog) return;
-      target = { ...fromCatalog, likesList: [], comments: [] };
-      communityPostsCache.unshift(target);
-    }
-
-    const likes = Array.isArray(target.likesList) ? [...target.likesList] : [];
-    const idx = likes.indexOf(me);
-    if (idx >= 0) likes.splice(idx, 1);
-    else likes.push(me);
-
-    target.likesList = likes;
-    target.likesCount = likes.length;
-    target.likedByMe = likes.includes(me);
+  async function toggleCommunityPostLike(postId) {
+    const post = communityPostsCache.find((p) => String(p.id) === String(postId));
+    if (!post) return;
+    const me = getCurrentUserHandle() || "guest";
+    const wasLiked = Boolean(post.likedByMe);
+    post.likedByMe = !wasLiked;
+    post.likesCount = Math.max(0, Number(post.likesCount || 0) + (wasLiked ? -1 : 1));
     saveStorageArray(COMMUNITY_STORAGE_KEY, communityPostsCache);
     renderSubpageItems("community", activeChipByPage["community"]);
 
-    if (!String(postId).startsWith("COMM-")) {
-      await supabaseFetch(`community_posts?id=eq.${encodeURIComponent(postId)}`, {
-        method: "PATCH", body: JSON.stringify({ likes_list: likes })
-      }).catch(() => null);
-    }
+    try {
+      const res = await supabaseFetch(`community_posts?id=eq.${encodeURIComponent(post.id)}`);
+      if (res?.ok) {
+        const rows = await res.json().catch(() => []);
+        if (Array.isArray(rows) && rows[0]) {
+          let likedBy = Array.isArray(rows[0].liked_by) ? [...rows[0].liked_by] : [];
+          likedBy = wasLiked ? likedBy.filter((u) => u !== me) : (likedBy.includes(me) ? likedBy : [...likedBy, me]);
+          await supabaseFetch(`community_posts?id=eq.${encodeURIComponent(post.id)}`, {
+            method: "PATCH", headers: { Prefer: "return=minimal" },
+            body: JSON.stringify({ likes_count: likedBy.length, liked_by: likedBy })
+          });
+        }
+      }
+    } catch (_) {}
+  }
+
+  function renderCommunityThreadModal(postId) {
+    const post = communityPostsCache.find((p) => String(p.id) === String(postId));
+    if (!post) return;
+    document.getElementById("commThreadTitle").textContent = post.title;
+    document.getElementById("commThreadMeta").textContent = `${trSubchip(post.chip)} • @${post.author} • ${formatDateTime(post.createdAt)}`;
+    document.getElementById("commThreadBody").textContent = post.body;
+    const actionBox = document.getElementById("commThreadAuthorAction");
+    const me = getCurrentUserHandle();
+    actionBox.innerHTML = (post.author && post.author !== me)
+      ? `<button type="button" class="btn-mini-outline" onclick="closeModalById('communityThreadModal'); openChatModal({ peerHandle: '${escapeHtml(post.author)}', productName: '${escapeHtml(post.title)}' });">💬 مراسلة الكاتب (@${escapeHtml(post.author)})</button>`
+      : "";
+
+    const comments = Array.isArray(post.comments) ? post.comments : [];
+    document.getElementById("commThreadCommentsCount").textContent = String(comments.length);
+    document.getElementById("commThreadCommentsList").innerHTML = comments.length
+      ? comments.map((c) => `<div class="community-comment-item"><div style="font-size:10.5px;color:var(--text-muted);font-weight:700;margin-bottom:3px;">@${escapeHtml(c.author || "farmer")} • ${escapeHtml(formatDateTime(c.createdAt))}</div><div>${escapeHtml(c.text)}</div></div>`).join("")
+      : `<div style="font-size:12px;color:var(--text-muted);padding:8px 0;">لا توجد تعليقات بعد. كن أول من يشارك.</div>`;
   }
 
   function openCommunityThreadModal(postId) {
-    const post = enrichCommunityItems().find((p) => String(p.id) === String(postId));
-    if (!post) return;
-    activeThreadPostId = post.id;
-
-    document.getElementById("commThreadTitle").textContent = post.name;
-    document.getElementById("commThreadMeta").innerHTML = `<span class="community-tag-pill">${escapeHtml(trSubchip(post.chip))}</span> • <span class="handle-ltr">@${escapeHtml(post.authorHandle)}</span>`;
-    document.getElementById("commThreadBody").textContent = post.desc || "";
-
-    const me = getCurrentUserHandle();
-    const authorActionBox = document.getElementById("commThreadAuthorAction");
-    authorActionBox.innerHTML = post.authorHandle && post.authorHandle !== me
-      ? `<button type="button" class="btn-mini-outline" onclick="closeModalById('communityThreadModal'); openChatModal({ peerHandle: '${escapeHtml(post.authorHandle)}', productName: '${escapeHtml(post.name)}' });">💬 مراسلة الكاتب (<span class="handle-ltr">@${escapeHtml(post.authorHandle)}</span>)</button>`
-      : "";
-
-    renderCommunityThreadComments(post);
+    activeThreadPostId = postId;
+    renderCommunityThreadModal(postId);
     document.getElementById("communityThreadModal").classList.add("open");
-  }
-
-  function renderCommunityThreadComments(post) {
-    const comments = Array.isArray(post.comments) ? post.comments : [];
-    document.getElementById("commThreadCommentsCount").textContent = String(comments.length);
-    const listEl = document.getElementById("commThreadCommentsList");
-    listEl.innerHTML = comments.length
-      ? comments.map((c) => `
-          <div class="community-comment-item">
-            <div style="display:flex;justify-content:space-between;font-size:10.5px;color:var(--primary);font-weight:800;margin-bottom:3px;">
-              <span class="handle-ltr">@${escapeHtml(c.author)}</span>
-              <span style="color:var(--text-muted);">${escapeHtml(c.time || "")}</span>
-            </div>
-            <div style="color:var(--text-main);line-height:1.45;">${escapeHtml(c.text)}</div>
-          </div>
-        `).join("")
-      : `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:12px;">لا توجد تعليقات بعد. كن أول من يشارك!</div>`;
   }
 
   async function submitCommunityComment(event) {
     event.preventDefault();
+    if (!activeThreadPostId) return;
     const input = document.getElementById("commCommentInput");
-    const text = (input?.value || "").trim();
-    if (!text || !activeThreadPostId) return;
+    const text = input.value.trim();
+    if (!text) return;
+    const post = communityPostsCache.find((p) => String(p.id) === String(activeThreadPostId));
+    if (!post) return;
 
-    const me = getCurrentUserHandle() || "member";
-    const postIdStr = String(activeThreadPostId);
-    let target = communityPostsCache.find((p) => String(p.id) === postIdStr);
-    if (!target) {
-      const fromCatalog = enrichCommunityItems().find((p) => String(p.id) === postIdStr);
-      if (!fromCatalog) return;
-      target = { ...fromCatalog, comments: [] };
-      communityPostsCache.unshift(target);
-    }
-
-    if (!Array.isArray(target.comments)) target.comments = [];
-    target.comments.push({ id: "CMT-" + Date.now(), author: me, text, time: formatDateTime(new Date().toISOString(), true) });
-    target.repliesCount = target.comments.length;
+    const author = getCurrentUserHandle() || "farmer";
+    if (!Array.isArray(post.comments)) post.comments = [];
+    post.comments.push({ id: "CMT-" + Date.now(), author, text, createdAt: new Date().toISOString() });
     saveStorageArray(COMMUNITY_STORAGE_KEY, communityPostsCache);
-
     input.value = "";
-    renderCommunityThreadComments(target);
+    renderCommunityThreadModal(activeThreadPostId);
     renderSubpageItems("community", activeChipByPage["community"]);
 
-    if (!postIdStr.startsWith("COMM-")) {
+    try {
       await supabaseFetch("community_comments", {
-        method: "POST", body: JSON.stringify({ post_id: Number(postIdStr) || postIdStr, author_username: me, comment_text: text })
-      }).catch(() => null);
-    }
+        method: "POST", headers: { Prefer: "return=minimal" },
+        body: JSON.stringify([{ post_id: post.id, author_username: author, body: text }])
+      });
+    } catch (_) {}
   }
 
-  function renderSubpageItems(pageKey, chipName) {
-    const grid = document.getElementById(`grid-${pageKey}`);
-    if (!grid) return;
-
-    if (pageKey === "community") {
-      const allPosts = enrichCommunityItems();
-      const filteredPosts = allPosts.filter((p) => !chipName || p.chip === chipName);
-      const toolbarHtml = `
-        <div class="community-toolbar-card" style="grid-column:1/-1;margin:0 0 2px;">
-          <div style="font-size:12px;font-weight:700;color:var(--text-main);">💬 <span data-i18n="new_post_placeholder">${escapeHtml(uiText("new_post_placeholder"))}</span></div>
-          <button type="button" class="btn-mini-green" data-i18n="btn_new_post" onclick="openCommunityPostModal()">${escapeHtml(uiText("btn_new_post"))}</button>
-        </div>
-      `;
-
-      const postsHtml = filteredPosts.length
-        ? filteredPosts.map((post) => `
-            <div class="community-post-card">
-              <div class="community-post-header">
-                <span class="community-tag-pill">${escapeHtml(trSubchip(post.chip))}</span>
-                <span class="handle-ltr">@${escapeHtml(post.authorHandle)}</span>
-              </div>
-              <div class="community-post-title">${escapeHtml(post.name)}</div>
-              <div class="community-post-excerpt">${escapeHtml(post.desc || "")}</div>
-              <div class="community-post-stats">
-                <span>👍 ${post.likesCount} • 💬 ${post.repliesCount}</span>
-                <div style="display:flex;gap:6px;">
-                  <button type="button" class="community-like-btn ${post.likedByMe ? "liked" : ""}" onclick="toggleCommunityLike('${escapeHtml(String(post.id))}')">${escapeHtml(post.likedByMe ? uiText("btn_liked") : uiText("btn_like"))}</button>
-                  <button type="button" class="btn-mini-outline" onclick="openCommunityThreadModal('${escapeHtml(String(post.id))}')">${escapeHtml(uiText("btn_open_thread"))}</button>
-                </div>
-              </div>
-            </div>
-          `).join("")
-        : `<div style="grid-column:1/-1;text-align:center;padding:24px;font-size:13px;color:var(--text-muted);">${escapeHtml(t("noSubpageItems"))}</div>`;
-
-      grid.innerHTML = toolbarHtml + postsHtml;
-      return;
-    }
-
-    const items = catalogItems.filter((item) => item.category === pageKey && item.chip === chipName && isProductPubliclyVisible(item));
-    grid.innerHTML = items.length
-      ? items.map((item) => buildProductCardHTML(item)).join("")
-      : `<div style="grid-column:1/-1;text-align:center;padding:24px;font-size:13px;color:var(--text-muted);">${escapeHtml(t("noSubpageItems"))}</div>`;
+  function initForumState() {
+    forumTopics = loadStorageArray(FORUM_STORAGE_KEY, DEFAULT_FORUM_TOPICS);
   }
 
-  // ===== المنتدى الزراعي =====
-  function ensureForumTopicsLoaded() {
-    if (!forumTopics.length) {
-      forumTopics = loadStorageArray(FORUM_STORAGE_KEY, DEFAULT_FORUM_TOPICS.map((x) => ({ ...x, replies: [...x.replies] })));
-    }
-  }
-
-  function saveForumTopicsToStorage() {
+  function saveForumState() {
     saveStorageArray(FORUM_STORAGE_KEY, forumTopics);
   }
 
@@ -4750,8 +4858,8 @@
     renderForumThreads();
   }
 
-  function setForumSort(sortKey) {
-    activeForumSort = sortKey === "active" ? "active" : "latest";
+  function setForumSort(sortMode) {
+    activeForumSort = sortMode === "active" ? "active" : "latest";
     const latestBtn = document.getElementById("forumSortLatestBtn");
     const activeBtn = document.getElementById("forumSortActiveBtn");
     if (latestBtn) latestBtn.className = activeForumSort === "latest" ? "btn-mini-green" : "btn-mini-outline";
@@ -4759,367 +4867,357 @@
     renderForumThreads();
   }
 
-  function renderForumThreads() {
-    ensureForumTopicsLoaded();
-    const container = document.getElementById("forumThreadsList");
-    if (!container) return;
-
-    const me = getCurrentUserHandle();
-    const filtered = forumTopics.filter((topic) => activeForumBoard === "all" || topic.board === activeForumBoard);
-    filtered.sort((a, b) => {
+  function getFilteredSortedForumTopics() {
+    const list = forumTopics.filter((tp) => activeForumBoard === "all" || tp.board === activeForumBoard);
+    return list.sort((a, b) => {
       if (Boolean(b.isPinned) !== Boolean(a.isPinned)) return b.isPinned ? 1 : -1;
       if (activeForumSort === "active") {
-        const scoreB = (Array.isArray(b.replies) ? b.replies.length * 2 : 0) + (Array.isArray(b.likes) ? b.likes.length : 0);
-        const scoreA = (Array.isArray(a.replies) ? a.replies.length * 2 : 0) + (Array.isArray(a.likes) ? a.likes.length : 0);
+        const scoreB = (b.replies?.length || 0) * 2 + (b.likes?.length || 0);
+        const scoreA = (a.replies?.length || 0) * 2 + (a.likes?.length || 0);
         if (scoreB !== scoreA) return scoreB - scoreA;
       }
       return new Date(b.createdAt || 0).getTime() - new Date(a.createdAt || 0).getTime();
     });
+  }
 
-    if (!filtered.length) {
-      container.innerHTML = `<div style="text-align:center;padding:24px;color:var(--text-muted);font-size:13px;">${escapeHtml(t("forumNoTopicsText"))}</div>`;
+  function renderForumThreads() {
+    const container = document.getElementById("forumThreadsList");
+    if (!container) return;
+    const topics = getFilteredSortedForumTopics();
+    if (!topics.length) {
+      container.innerHTML = `<div style="text-align:center;padding:20px;color:var(--text-muted);font-size:12.5px;">${escapeHtml(t("forumNoTopicsText"))}</div>`;
       return;
     }
 
-    container.innerHTML = filtered.map((topic) => {
-      const likes = Array.isArray(topic.likes) ? topic.likes : [];
-      const replies = Array.isArray(topic.replies) ? topic.replies : [];
+    const me = getCurrentUserHandle();
+    container.innerHTML = topics.map((tp) => {
+      const likes = Array.isArray(tp.likes) ? tp.likes : [];
+      const replies = Array.isArray(tp.replies) ? tp.replies : [];
       const liked = Boolean(me && likes.includes(me));
       const hasAccepted = replies.some((r) => r.accepted);
 
       return `
-        <div class="forum-topic-card ${topic.isPinned ? "pinned" : ""}">
+        <div class="forum-topic-card ${tp.isPinned ? "pinned" : ""}">
           <div class="community-post-header">
-            <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap;">
-              ${topic.isPinned ? `<span class="forum-pin-pill">${escapeHtml(t("forumPinnedBadge"))}</span>` : ""}
-              <span class="community-tag-pill">${escapeHtml(getForumBoardLabel(topic.board))}</span>
-              ${hasAccepted ? `<span style="background:#eafaf1;color:var(--secondary-dark);padding:2px 7px;border-radius:999px;font-size:10px;font-weight:800;">${escapeHtml(t("forumAcceptedBadge"))}</span>` : ""}
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <span class="community-tag-pill">${escapeHtml(getForumBoardLabel(tp.board))}</span>
+              ${tp.isPinned ? `<span class="forum-pin-pill">${escapeHtml(t("forumPinnedBadge"))}</span>` : ""}
+              ${hasAccepted ? `<span class="status-pill active">${escapeHtml(t("forumAcceptedBadge"))}</span>` : ""}
             </div>
-            <span class="handle-ltr">@${escapeHtml(topic.author || "member")}</span>
+            <span>@${escapeHtml(tp.author || ADMIN_HANDLE)} • ${escapeHtml(formatDateTime(tp.createdAt))}</span>
           </div>
-          <div class="community-post-title">${escapeHtml(topic.title)}</div>
-          <div class="community-post-excerpt">${escapeHtml(topic.body)}</div>
+          <div class="community-post-title">${escapeHtml(tp.title)}</div>
+          <div class="community-post-excerpt">${escapeHtml(tp.body)}</div>
           <div class="community-post-stats">
-            <span>👍 ${likes.length} • 💬 ${replies.length}</span>
-            <div style="display:flex;gap:6px;">
-              <button type="button" class="community-like-btn ${liked ? "liked" : ""}" onclick="toggleForumTopicLike('${escapeHtml(topic.id)}')">${escapeHtml(liked ? uiText("btn_liked") : uiText("btn_like"))}</button>
-              <button type="button" class="btn-mini-outline" onclick="openForumTopicModal('${escapeHtml(topic.id)}')">${escapeHtml(t("forumOpenTopicBtn"))}</button>
-            </div>
+            <button type="button" class="community-like-btn ${liked ? "liked" : ""}" onclick="toggleForumTopicLike('${escapeHtml(tp.id)}')">${escapeHtml(liked ? uiText("btn_liked") : uiText("btn_like"))} (${likes.length})</button>
+            <span>💬 ${replies.length} ${escapeHtml(uiText("btn_comment"))}</span>
           </div>
+          <button type="button" class="btn-details" onclick="openForumTopicModal('${escapeHtml(tp.id)}')">${escapeHtml(t("forumOpenTopicBtn"))}</button>
         </div>
       `;
     }).join("");
   }
 
   function openForumNewTopicModal() {
-    const boardSel = document.getElementById("forumTopicBoard");
-    if (boardSel && activeForumBoard !== "all") boardSel.value = activeForumBoard;
     document.getElementById("forumNewTopicModal").classList.add("open");
   }
 
   function submitForumNewTopic(event) {
     event.preventDefault();
-    ensureForumTopicsLoaded();
     const board = document.getElementById("forumTopicBoard").value || "crops";
     const title = document.getElementById("forumTopicTitle").value.trim();
     const body = document.getElementById("forumTopicBody").value.trim();
     if (!title || !body) return;
 
-    const me = getCurrentUserHandle() || "member";
     forumTopics.unshift({
-      id: "FRM-" + Date.now(), board, title, body, author: me,
+      id: "FRM-" + Date.now(), board, title, body,
+      author: getCurrentUserHandle() || "farmer",
       isPinned: false, likes: [], createdAt: new Date().toISOString(), replies: []
     });
-    saveForumTopicsToStorage();
-    document.getElementById("forumTopicTitle").value = "";
-    document.getElementById("forumTopicBody").value = "";
+    saveForumState();
+    event.target.reset();
     closeModalById("forumNewTopicModal");
     renderForumThreads();
   }
 
   function toggleForumTopicLike(topicId) {
-    ensureForumTopicsLoaded();
-    const me = getCurrentUserHandle();
-    if (!me) { alert("يرجى ربط حسابك أولاً للتفاعل في المنتدى."); return; }
-    const topic = forumTopics.find((x) => x.id === topicId);
+    const topic = forumTopics.find((tp) => String(tp.id) === String(topicId));
     if (!topic) return;
+    const me = getCurrentUserHandle() || "guest";
     if (!Array.isArray(topic.likes)) topic.likes = [];
-    const idx = topic.likes.indexOf(me);
-    if (idx >= 0) topic.likes.splice(idx, 1);
-    else topic.likes.push(me);
-    saveForumTopicsToStorage();
+    topic.likes = topic.likes.includes(me) ? topic.likes.filter((u) => u !== me) : [...topic.likes, me];
+    saveForumState();
     renderForumThreads();
-    if (activeForumTopicId === topicId) openForumTopicModal(topicId);
+    if (String(activeForumTopicId) === String(topicId)) renderForumTopicModal(topicId);
+  }
+
+  function renderForumTopicModal(topicId) {
+    const topic = forumTopics.find((tp) => String(tp.id) === String(topicId));
+    if (!topic) return;
+    document.getElementById("forumModalTitle").textContent = topic.title;
+    document.getElementById("forumModalMeta").textContent = `${getForumBoardLabel(topic.board)} • @${topic.author || ADMIN_HANDLE} • ${formatDateTime(topic.createdAt)}`;
+    document.getElementById("forumModalBody").textContent = topic.body;
+
+    const me = getCurrentUserHandle();
+    const canPin = isCurrentUserAdmin() || (me && normalizeHandle(topic.author) === me);
+    const actionsEl = document.getElementById("forumModalActions");
+    let actionsHtml = "";
+    if (canPin) {
+      actionsHtml += `<button type="button" class="btn-mini-outline" onclick="toggleForumTopicPin('${escapeHtml(topic.id)}')">${topic.isPinned ? "إلغاء التثبيت" : "📌 تثبيت الموضوع"}</button>`;
+    }
+    if (topic.author && normalizeHandle(topic.author) !== me) {
+      actionsHtml += `<button type="button" class="btn-mini-outline" onclick="closeModalById('forumTopicModal'); openChatModal({ peerHandle: '${escapeHtml(topic.author)}', productName: '${escapeHtml(topic.title)}' });">💬 مراسلة الكاتب (@${escapeHtml(topic.author)})</button>`;
+    }
+    actionsEl.innerHTML = actionsHtml;
+
+    const replies = Array.isArray(topic.replies) ? topic.replies : [];
+    document.getElementById("forumModalRepliesHeading").innerHTML = `${escapeHtml(t("forumRepliesHeadingPrefix"))} (<span id="forumModalRepliesCount">${replies.length}</span>)`;
+    document.getElementById("forumModalRepliesList").innerHTML = replies.length
+      ? replies.map((r) => `
+          <div class="forum-reply-item ${r.accepted ? "accepted" : ""}">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:10.5px;color:var(--text-muted);font-weight:700;margin-bottom:4px;">
+              <span>@${escapeHtml(r.author || "farmer")} • ${escapeHtml(formatDateTime(r.createdAt))}</span>
+              ${r.accepted ? `<span class="status-pill active">${escapeHtml(t("forumAcceptedBadge"))}</span>` : ""}
+            </div>
+            <div style="line-height:1.55;margin-bottom:6px;">${escapeHtml(r.text)}</div>
+            ${canPin && !r.accepted ? `<button type="button" class="btn-mini-outline" style="padding:3px 8px;font-size:10px;" onclick="acceptForumReply('${escapeHtml(topic.id)}', '${escapeHtml(r.id)}')">${escapeHtml(t("forumAcceptReplyBtn"))}</button>` : ""}
+          </div>
+        `).join("")
+      : `<div style="font-size:12px;color:var(--text-muted);padding:8px 0;">${escapeHtml(t("forumNoRepliesText"))}</div>`;
   }
 
   function openForumTopicModal(topicId) {
-    ensureForumTopicsLoaded();
-    const topic = forumTopics.find((x) => x.id === topicId);
-    if (!topic) return;
     activeForumTopicId = topicId;
-    const me = getCurrentUserHandle();
-
-    document.getElementById("forumModalTitle").textContent = topic.title;
-    document.getElementById("forumModalMeta").innerHTML = `<span class="community-tag-pill">${escapeHtml(getForumBoardLabel(topic.board))}</span> • <span class="handle-ltr">@${escapeHtml(topic.author)}</span> • ${escapeHtml(formatDateTime(topic.createdAt))}`;
-    document.getElementById("forumModalBody").textContent = topic.body;
-
-    const actionsBox = document.getElementById("forumModalActions");
-    const canPin = isCurrentUserAdmin();
-    const canChat = Boolean(topic.author && topic.author !== me);
-    actionsBox.innerHTML = [
-      canPin ? `<button type="button" class="btn-mini-outline" onclick="toggleForumTopicPin('${escapeHtml(topic.id)}')">${topic.isPinned ? "إلغاء التثبيت" : "📌 تثبيت الموضوع"}</button>` : "",
-      canChat ? `<button type="button" class="btn-mini-outline" onclick="closeModalById('forumTopicModal'); openChatModal({ peerHandle: '${escapeHtml(topic.author)}', productName: '${escapeHtml(topic.title)}' });">💬 مراسلة الكاتب</button>` : ""
-    ].join("");
-
-    renderForumModalReplies(topic);
+    renderForumTopicModal(topicId);
     document.getElementById("forumTopicModal").classList.add("open");
   }
 
   function toggleForumTopicPin(topicId) {
-    if (!isCurrentUserAdmin()) return;
-    const topic = forumTopics.find((x) => x.id === topicId);
+    const topic = forumTopics.find((tp) => String(tp.id) === String(topicId));
     if (!topic) return;
     topic.isPinned = !topic.isPinned;
-    saveForumTopicsToStorage();
+    saveForumState();
     renderForumThreads();
-    openForumTopicModal(topicId);
-  }
-
-  function renderForumModalReplies(topic) {
-    const replies = Array.isArray(topic.replies) ? topic.replies : [];
-    const headingEl = document.getElementById("forumModalRepliesHeading");
-    if (headingEl) {
-      headingEl.innerHTML = `${escapeHtml(t("forumRepliesHeadingPrefix"))} (<span id="forumModalRepliesCount">${replies.length}</span>)`;
-    }
-    const me = getCurrentUserHandle();
-    const canAccept = Boolean(me && (me === normalizeHandle(topic.author) || isCurrentUserAdmin()));
-
-    document.getElementById("forumModalRepliesList").innerHTML = replies.length
-      ? replies.map((r) => `
-          <div class="forum-reply-item ${r.accepted ? "accepted" : ""}">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
-              <strong style="color:var(--primary);font-size:11px;" class="handle-ltr">@${escapeHtml(r.author)}</strong>
-              <div style="display:flex;gap:6px;align-items:center;">
-                ${r.accepted ? `<span style="color:var(--secondary-dark);font-weight:800;font-size:10.5px;">${escapeHtml(t("forumAcceptedBadge"))}</span>` : ""}
-                ${canAccept && !r.accepted ? `<button type="button" class="btn-mini-outline" style="padding:2px 7px;font-size:10px;" onclick="acceptForumReply('${escapeHtml(topic.id)}', '${escapeHtml(r.id)}')">${escapeHtml(t("forumAcceptReplyBtn"))}</button>` : ""}
-              </div>
-            </div>
-            <div style="line-height:1.5;color:var(--text-main);">${escapeHtml(r.text)}</div>
-          </div>
-        `).join("")
-      : `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:12px;">${escapeHtml(t("forumNoRepliesText"))}</div>`;
+    renderForumTopicModal(topicId);
   }
 
   function acceptForumReply(topicId, replyId) {
-    const topic = forumTopics.find((x) => x.id === topicId);
+    const topic = forumTopics.find((tp) => String(tp.id) === String(topicId));
     if (!topic || !Array.isArray(topic.replies)) return;
-    topic.replies.forEach((r) => { r.accepted = r.id === replyId; });
-    saveForumTopicsToStorage();
+    topic.replies.forEach((r) => { r.accepted = String(r.id) === String(replyId); });
+    saveForumState();
     renderForumThreads();
-    renderForumModalReplies(topic);
+    renderForumTopicModal(topicId);
   }
 
   function submitForumReply(event) {
     event.preventDefault();
+    if (!activeForumTopicId) return;
     const input = document.getElementById("forumReplyInput");
-    const text = (input?.value || "").trim();
-    if (!text || !activeForumTopicId) return;
-
-    const topic = forumTopics.find((x) => x.id === activeForumTopicId);
+    const text = input.value.trim();
+    if (!text) return;
+    const topic = forumTopics.find((tp) => String(tp.id) === String(activeForumTopicId));
     if (!topic) return;
-    if (!Array.isArray(topic.replies)) topic.replies = [];
 
-    topic.replies.push({
-      id: "RPL-" + Date.now(), author: getCurrentUserHandle() || "member",
-      text, accepted: false, createdAt: new Date().toISOString()
-    });
-    saveForumTopicsToStorage();
+    if (!Array.isArray(topic.replies)) topic.replies = [];
+    topic.replies.push({ id: "RPL-" + Date.now(), author: getCurrentUserHandle() || "farmer", text, accepted: false, createdAt: new Date().toISOString() });
+    saveForumState();
     input.value = "";
+    renderForumTopicModal(activeForumTopicId);
     renderForumThreads();
-    renderForumModalReplies(topic);
   }
 
-  // ===== المراسلة المباشرة =====
+  // ===== الدردشة المباشرة وصندوق الوارد =====
   let activeChatPeer = "";
-  let activeChatProductId = "";
+  let activeChatProductId = null;
   let activeChatProductName = "";
+  let chatPollTimer = null;
 
-  function openChatModal({ peerHandle, productId = "", productName = "" }) {
-    const peer = normalizeHandle(peerHandle);
-    if (!peer) { alert("تعذر تحديد حساب الطرف الآخر."); return; }
+  function buildThreadKey(userA, userB, productId = null) {
+    const pair = [normalizeHandle(userA) || "guest", normalizeHandle(userB) || "guest"].sort();
+    return productId ? `${pair[0]}__${pair[1]}__p_${productId}` : `${pair[0]}__${pair[1]}__general`;
+  }
+
+  function openChatModal({ peerHandle, productId = null, productName = "" }) {
+    const cleanPeer = normalizeHandle(peerHandle);
+    if (!cleanPeer) { alert("بيانات الطرف الآخر غير متوفرة."); return; }
     const me = getCurrentUserHandle();
-    if (me && me === peer) { alert("لا يمكنك مراسلة حسابك الشخصي."); return; }
+    if (me && me === cleanPeer) { alert("لا يمكنك مراسلة حسابك نفسه."); return; }
 
-    activeChatPeer = peer;
-    activeChatProductId = String(productId || "");
-    activeChatProductName = String(productName || "");
+    activeChatPeer = cleanPeer;
+    activeChatProductId = productId || null;
+    activeChatProductName = productName || "";
 
-    document.getElementById("chatModalTitle").textContent = `💬 @${peer}`;
-    document.getElementById("chatModalSubtitle").textContent = activeChatProductName || "";
-    document.getElementById("chatMessagesBox").innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin-top:40px;">...</div>`;
+    document.getElementById("chatModalTitle").textContent = `💬 @${cleanPeer}`;
+    document.getElementById("chatModalSubtitle").textContent = activeChatProductName ? `بخصوص: ${activeChatProductName}` : "محادثة مباشرة على Nabta Afro";
     document.getElementById("chatModal").classList.add("open");
     loadChatMessages();
+
+    if (chatPollTimer) clearInterval(chatPollTimer);
+    chatPollTimer = setInterval(() => {
+      if (document.getElementById("chatModal")?.classList.contains("open")) loadChatMessages();
+      else { clearInterval(chatPollTimer); chatPollTimer = null; }
+    }, 3500);
   }
 
   async function loadChatMessages() {
+    const me = getCurrentUserHandle() || "guest";
     const box = document.getElementById("chatMessagesBox");
-    const me = getCurrentUserHandle();
-    if (!box || !me || !activeChatPeer) {
-      if (box) box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;">@${escapeHtml(uiText("menu_connect_wallet"))}</div>`;
-      return;
-    }
+    if (!box || !activeChatPeer) return;
+    const threadKey = buildThreadKey(me, activeChatPeer, activeChatProductId);
 
     try {
-      const qs = new URLSearchParams({ user: me, peer: activeChatPeer });
-      if (activeChatProductId) qs.set("product_id", activeChatProductId);
-      const res = await fetch(`/api/messages?${qs.toString()}`);
+      const res = await fetch(`/api/messages?thread_key=${encodeURIComponent(threadKey)}`);
       const data = await res.json().catch(() => ({}));
-      const msgs = Array.isArray(data.messages) ? data.messages : [];
+      const messages = res.ok && data.ok && Array.isArray(data.messages) ? data.messages : [];
 
-      box.innerHTML = msgs.length
-        ? msgs.map((m) => {
-            const isMine = normalizeHandle(m.sender_username) === me;
-            return `
-              <div style="align-self:${isMine ? "flex-end" : "flex-start"};max-width:82%;background:${isMine ? "var(--primary)" : "#ffffff"};color:${isMine ? "#ffffff" : "var(--text-main)"};border:1px solid ${isMine ? "var(--primary)" : "#e0e4e8"};border-radius:12px;padding:8px 10px;font-size:12.5px;line-height:1.45;">
-                <div>${escapeHtml(m.message_text || "")}</div>
-                <div style="font-size:9.5px;opacity:0.75;margin-top:3px;text-align:end;">${escapeHtml(formatDateTime(m.created_at, true))}</div>
-              </div>
-            `;
-          }).join("")
-        : `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin-top:40px;">${escapeHtml(t("emptyChatText"))}</div>`;
+      if (!messages.length) {
+        box.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;margin:auto;">${escapeHtml(t("emptyChatText"))}</div>`;
+        return;
+      }
+
+      box.innerHTML = messages.map((m) => {
+        const isMine = normalizeHandle(m.sender_username) === me;
+        return `
+          <div style="max-width:82%;align-self:${isMine ? "flex-start" : "flex-end"};background:${isMine ? "#eafaf1" : "#ffffff"};border:1px solid ${isMine ? "#a9dfbf" : "#e2e6ea"};border-radius:12px;padding:8px 10px;">
+            <div style="font-size:10px;color:var(--text-muted);font-weight:700;margin-bottom:2px;">@${escapeHtml(m.sender_username)} • ${escapeHtml(formatDateTime(m.created_at, true))}</div>
+            <div style="font-size:12.5px;color:var(--text-main);line-height:1.45;word-break:break-word;">${escapeHtml(m.body)}</div>
+          </div>
+        `;
+      }).join("");
       box.scrollTop = box.scrollHeight;
-    } catch (_) {
-      box.innerHTML = `<div style="text-align:center;color:var(--danger);font-size:12px;">تعذر تحميل الرسائل.</div>`;
-    }
+    } catch (_) {}
   }
 
   async function handleSendChatMessage(event) {
     event.preventDefault();
     const input = document.getElementById("chatMessageInput");
-    const btn = document.getElementById("chatSendBtn");
-    const text = (input?.value || "").trim();
-    if (!text || !activeChatPeer) return;
+    const bodyText = input.value.trim();
+    if (!bodyText || !activeChatPeer) return;
+    const me = getCurrentUserHandle() || "guest";
+    const threadKey = buildThreadKey(me, activeChatPeer, activeChatProductId);
 
-    const me = getCurrentUserHandle();
-    if (!me) { alert("يرجى ربط محفظتك أولاً لإرسال الرسائل."); return; }
-
-    btn.disabled = true;
+    input.value = "";
     try {
       const res = await fetch("/api/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          sender_username: me, receiver_username: activeChatPeer,
-          product_id: activeChatProductId || null, product_name: activeChatProductName || null,
-          message_text: text
+          thread_key: threadKey, sender_username: me, recipient_username: activeChatPeer,
+          product_id: activeChatProductId, body: bodyText
         })
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || !data.ok) throw new Error(data.error || "Failed to send message.");
-      input.value = "";
+      if (!res.ok) throw new Error("Failed to send message");
+      await triggerNotification({
+        recipientUsername: activeChatPeer, actorUsername: me, notifType: "message",
+        title: `💬 رسالة جديدة من @${me}`, body: bodyText,
+        targetTab: "messages", referenceId: activeChatProductId ? String(activeChatProductId) : me
+      });
       await loadChatMessages();
-    } catch (err) {
-      alert(err.message || "تعذر إرسال الرسالة.");
-    } finally {
-      btn.disabled = false;
-    }
+    } catch (err) { alert(err.message || "تعذر إرسال الرسالة."); }
   }
 
   async function openInboxModal() {
-    const modal = document.getElementById("inboxModal");
-    const listBox = document.getElementById("inboxThreadsList");
-    modal.classList.add("open");
-
     const me = getCurrentUserHandle();
-    if (!me) { listBox.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">@${escapeHtml(uiText("menu_connect_wallet"))}</div>`; return; }
+    const listEl = document.getElementById("inboxThreadsList");
+    document.getElementById("inboxModal").classList.add("open");
+    if (!me) { listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:18px;">يرجى ربط محفظة Pi أولاً لعرض محادثاتك.</div>`; return; }
 
-    listBox.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">...</div>`;
+    listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">...</div>`;
     try {
       const res = await fetch(`/api/messages?user=${encodeURIComponent(me)}`);
       const data = await res.json().catch(() => ({}));
-      const rows = Array.isArray(data.messages) ? data.messages : [];
-      if (!rows.length) {
-        listBox.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:16px;">${escapeHtml(t("emptyInboxText"))}</div>`;
-        return;
-      }
+      const messages = res.ok && data.ok && Array.isArray(data.messages) ? data.messages : [];
 
       const threadsMap = new Map();
-      for (const m of rows) {
-        const s = normalizeHandle(m.sender_username);
-        const r = normalizeHandle(m.receiver_username);
-        const peer = s === me ? r : s;
+      for (const m of messages) {
+        const sender = normalizeHandle(m.sender_username), recipient = normalizeHandle(m.recipient_username);
+        const peer = sender === me ? recipient : sender;
         if (!peer) continue;
-        const pid = String(m.product_id || "");
-        const key = `${peer}::${pid}`;
-        if (!threadsMap.has(key)) threadsMap.set(key, { peer, productId: pid, productName: m.product_name || "", lastText: m.message_text || "", createdAt: m.created_at });
+        const key = `${peer}__${m.product_id || "general"}`;
+        if (!threadsMap.has(key)) threadsMap.set(key, { peer, productId: m.product_id || null, lastBody: m.body || "", lastTime: m.created_at || "" });
       }
 
-      listBox.innerHTML = Array.from(threadsMap.values()).map((th) => `
-        <div onclick="closeModalById('inboxModal'); openChatModal({ peerHandle: '${escapeHtml(th.peer)}', productId: '${escapeHtml(th.productId)}', productName: '${escapeHtml(th.productName)}' });" style="background:#f8f9fa;border:1px solid #e5e7eb;border-radius:12px;padding:10px;cursor:pointer;">
+      const threads = Array.from(threadsMap.values());
+      if (!threads.length) { listEl.innerHTML = `<div style="text-align:center;color:var(--text-muted);font-size:12px;padding:18px;">${escapeHtml(t("emptyInboxText"))}</div>`; return; }
+
+      listEl.innerHTML = threads.map((th) => `
+        <div onclick="closeModalById('inboxModal'); openChatModal({ peerHandle: '${escapeHtml(th.peer)}', productId: ${th.productId ? `'${escapeHtml(String(th.productId))}'` : "null"} });" style="background:#f8f9fa;border:1px solid #e5e7eb;border-radius:12px;padding:10px 12px;cursor:pointer;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
             <strong style="font-size:13px;color:var(--primary);">@${escapeHtml(th.peer)}</strong>
-            <span style="font-size:10px;color:var(--text-muted);">${escapeHtml(formatDateTime(th.createdAt))}</span>
+            <span style="font-size:10px;color:var(--text-muted);">${escapeHtml(formatDateTime(th.lastTime))}</span>
           </div>
-          ${th.productName ? `<div style="font-size:11px;color:var(--secondary-dark);font-weight:700;margin-bottom:2px;">📦 ${escapeHtml(th.productName)}</div>` : ""}
-          <div style="font-size:12px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(th.lastText)}</div>
+          <div style="font-size:12px;color:var(--text-main);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(th.lastBody)}</div>
         </div>
       `).join("");
-    } catch (_) {
-      listBox.innerHTML = `<div style="text-align:center;color:var(--danger);font-size:12px;padding:16px;">تعذر تحميل المحادثات.</div>`;
-    }
+    } catch (_) { listEl.innerHTML = `<div style="text-align:center;color:var(--danger);font-size:12px;padding:16px;">تعذر تحميل المحادثات.</div>`; }
   }
 
-  // ===== التنقل والقائمة الجانبية =====
+  // ===== التنقل والنوافذ والقائمة الجانبية =====
+  function navigateTo(pageKey) {
+    if (pageKey === "market") pageKey = "home";
+    if (pageKey === "auctions") { showAuctionsSoonNotice(); return; }
+    activePage = pageKey;
+
+    document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
+    const targetPage = document.getElementById(`page-${pageKey}`) || document.getElementById("page-home");
+    targetPage.classList.add("active");
+
+    const isHome = pageKey === "home";
+    document.getElementById("backBtn").style.display = isHome ? "none" : "inline-block";
+
+    document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
+    if (pageKey === "home") document.getElementById("nav-home")?.classList.add("active");
+    else if (pageKey === "community") document.getElementById("nav-community")?.classList.add("active");
+
+    if (pageKey === "merchant") {
+      syncAdminVisibility();
+      loadMerchantProfileFromStorage();
+      renderMerchantProductsList();
+      refreshMerchantDashboardData();
+    } else if (pageKey === "forum") {
+      renderForumThreads();
+    } else if (!isHome) {
+      initSubpage(pageKey);
+    }
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
   function openOrdersModal() {
-    setBuyerOrdersFilter("all");
+    renderBuyerOrdersList();
     document.getElementById("ordersModal").classList.add("open");
     loadOrdersFromApi().then(() => renderBuyerOrdersList());
   }
 
   function closeModalById(modalId, event) {
-    if (event && event.target && event.target.id !== modalId) return;
+    if (event && event.target !== document.getElementById(modalId)) return;
     document.getElementById(modalId)?.classList.remove("open");
+    if (modalId === "chatModal" && chatPollTimer) { clearInterval(chatPollTimer); chatPollTimer = null; }
   }
 
-  function navigateTo(pageKey) {
-    activePage = pageKey;
-    document.querySelectorAll(".page").forEach((p) => p.classList.remove("active"));
-    const target = document.getElementById(`page-${pageKey}`);
-    if (target) target.classList.add("active");
+  (function initNabtaSidebarDrawer() {
+    const trigger = document.getElementById("nabta-menu-trigger");
+    const drawer = document.getElementById("nabta-sidebar-drawer");
+    const backdrop = document.getElementById("nabta-drawer-backdrop");
+    const closeBtn = document.getElementById("nabta-sb-close");
+    if (!trigger || !drawer || !backdrop || !closeBtn) return;
 
-    document.getElementById("backBtn").style.display = pageKey === "home" ? "none" : "inline-block";
-
-    document.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
-    if (pageKey === "home") document.getElementById("nav-home").classList.add("active");
-    else if (pageKey === "community") document.getElementById("nav-community").classList.add("active");
-
-    if (pageKey === "merchant") {
-      syncMerchantGateVisibility();
-      loadMerchantProfileFromStorage();
-      renderMerchantProductsList();
-      refreshMerchantDashboardData();
-      generateOrderQr();
-    } else if (pageKey === "forum") {
-      renderForumThreads();
-    } else if (pageKey !== "home") {
-      initSubpage(pageKey);
+    function openDrawer() {
+      syncAdminVisibility();
+      drawer.classList.add("open");
+      backdrop.classList.add("open");
+      drawer.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
     }
 
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
+    function closeDrawer() {
+      drawer.classList.remove("open");
+      backdrop.classList.remove("open");
+      drawer.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
 
-  function initSidebarDrawer() {
-    const triggerBtn = document.getElementById("nabta-menu-trigger");
-    const closeBtn = document.getElementById("nabta-sb-close");
-    const backdrop = document.getElementById("nabta-drawer-backdrop");
-    const drawer = document.getElementById("nabta-sidebar-drawer");
-    if (!triggerBtn || !drawer || !backdrop) return;
-
-    const openDrawer = () => { drawer.classList.add("open"); backdrop.classList.add("open"); drawer.setAttribute("aria-hidden", "false"); };
-    const closeDrawer = () => { drawer.classList.remove("open"); backdrop.classList.remove("open"); drawer.setAttribute("aria-hidden", "true"); };
-
-    triggerBtn.addEventListener("click", (e) => { e.stopPropagation(); openDrawer(); });
-    closeBtn?.addEventListener("click", closeDrawer);
+    trigger.addEventListener("click", (e) => { e.preventDefault(); e.stopPropagation(); openDrawer(); });
+    closeBtn.addEventListener("click", closeDrawer);
     backdrop.addEventListener("click", closeDrawer);
     document.addEventListener("keydown", (e) => { if (e.key === "Escape" && drawer.classList.contains("open")) closeDrawer(); });
 
@@ -5127,45 +5225,33 @@
       link.addEventListener("click", (e) => {
         const route = link.getAttribute("data-route");
         if (route === "admin") {
-          if (!isCurrentUserAdmin()) { e.preventDefault(); alert("غير مصرح بالدخول إلى لوحة الإدارة."); }
-          closeDrawer();
+          if (!isCurrentUserAdmin()) { e.preventDefault(); alert("لوحة الإدارة متاحة لحساب الإدارة فقط."); closeDrawer(); }
           return;
         }
         e.preventDefault();
         closeDrawer();
-        if (route === "market") { navigateTo("home"); scrollToMarketProducts(); }
-        else if (route) navigateTo(route);
+        navigateTo(route === "market" ? "home" : route);
       });
     });
-  }
+  })();
 
-  window.addEventListener("DOMContentLoaded", () => {
-    try {
-      const urlLang = new URLSearchParams(window.location.search).get("lang");
-      if (urlLang && I18N[urlLang]) {
-        currentLang = urlLang;
-        localStorage.setItem("nabta_lang", urlLang);
-      }
-    } catch (_) {}
-
-    initSidebarDrawer();
-    applyLanguageUI();
-    loadHomeBannersFromSupabase();
-    loadCartFromStorage();
-    syncAdminVisibility();
-    loadMerchantProfileFromStorage();
-    renderMerchantKpis();
-    render30DaysSalesChart();
-    renderMerchantProductsList();
-    applyFilters();
-    loadProductsFromApi();
-    loadOrdersFromApi();
-    loadMerchantOrdersAndSummary();
-    loadUserNotifications();
-    loadCommunityFromSupabase();
-    ensureForumTopicsLoaded();
-    generateOrderQr();
-  });
+  // ===== التهيئة الأولية =====
+  loadCartFromStorage();
+  initForumState();
+  loadMerchantProfileFromStorage();
+  syncAdminVisibility();
+  renderMerchantKpis();
+  render30DaysSalesChart();
+  generateOrderQr();
+  applyLanguageUI();
+  renderMerchantProductsList();
+  applyFilters();
+  loadHomeBannersFromSupabase();
+  loadProductsFromApi();
+  loadCommunityFromSupabase();
+  loadOrdersFromApi();
+  loadMerchantOrdersAndSummary();
+  loadUserNotifications();
 </script>
 </body>
 </html>
