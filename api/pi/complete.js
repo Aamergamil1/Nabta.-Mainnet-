@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+
 // Vercel Serverless Function — Pi Mainnet
 // Route: POST /api/pi/complete
 // Env:
@@ -46,7 +48,7 @@ async function recordMainnetCompletion({ username, amount, plan, paymentId, txid
   const url = String(process.env.SUPABASE_URL || '').trim().replace(/\/+$/, '');
   const key = String(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_ANON_KEY || '').trim();
   if (!url || !key) {
-    return { skipped: true, reason: 'Supabase env vars not configured' };
+    return { skipped: true, reason: 'Supabase env vars not configured', order: null };
   }
 
   const headers = {
@@ -60,6 +62,11 @@ async function recordMainnetCompletion({ username, amount, plan, paymentId, txid
     escrow_orders: { skipped: true },
     payments: { skipped: true },
     user_profiles: { skipped: true },
+    order: null,
+    escrow_code: null,
+    order_code: null,
+    qr_token: null,
+    qr_payload: null,
   };
 
   const numericAmount = Number(amount);
@@ -67,6 +74,8 @@ async function recordMainnetCompletion({ username, amount, plan, paymentId, txid
   const buyerUser = String(username || metadata?.buyerUsername || 'pi_user').trim();
   const sellerUser = String(metadata?.sellerUsername || 'aamergamil').trim();
   const itemTitle = String(metadata?.itemTitle || metadata?.memo || `Nabta Mainnet Order (${paymentId})`).trim();
+  const suffix = crypto.randomBytes(2).toString('hex').toUpperCase();
+  const timePart = Date.now().toString(36).toUpperCase();
 
   // 1) تحديث أو إنشاء سجل الطلب في جدول escrow_orders الخاص بـ Mainnet
   try {
@@ -86,22 +95,69 @@ async function recordMainnetCompletion({ username, amount, plan, paymentId, txid
     }
 
     if (Array.isArray(existingRows) && existingRows.length > 0) {
+      const currentRow = existingRows[0];
+      const resolvedEscrowCode =
+        currentRow.escrow_code || metadata?.escrow_code || `ESC-${timePart}-${suffix}`;
+      const resolvedOrderCode =
+        currentRow.order_code || metadata?.order_code || `ORD-${timePart}-${suffix}`;
+      const resolvedQrToken =
+        currentRow.qr_token || currentRow.metadata?.qr_token || crypto.randomUUID();
+
       const patchRes = await sendWithColumnFallback(
-        `${url}/rest/v1/escrow_orders?id=eq.${encodeURIComponent(existingRows[0].id)}`,
+        `${url}/rest/v1/escrow_orders?id=eq.${encodeURIComponent(currentRow.id)}`,
         'PATCH',
         headers,
         {
           txid,
-          buyer_username: buyerUser || existingRows[0].buyer_username,
-          gross_amount: safeAmount || existingRows[0].gross_amount || 0,
-          amount_pi: safeAmount || existingRows[0].amount_pi || 0,
+          buyer_username: buyerUser || currentRow.buyer_username,
+          gross_amount: safeAmount || currentRow.gross_amount || 0,
+          amount_pi: safeAmount || currentRow.amount_pi || 0,
+          escrow_code: resolvedEscrowCode,
+          order_code: resolvedOrderCode,
+          qr_token: resolvedQrToken,
+          qr_used: currentRow.qr_used ?? false,
           status: 'held_in_escrow',
+          metadata: {
+            ...(currentRow.metadata && typeof currentRow.metadata === 'object' ? currentRow.metadata : {}),
+            ...(metadata && typeof metadata === 'object' ? metadata : {}),
+            escrow_code: resolvedEscrowCode,
+            order_code: resolvedOrderCode,
+            qr_token: resolvedQrToken,
+            qr_used: currentRow.qr_used ?? false,
+          },
         }
       );
+
+      const updatedRow = Array.isArray(patchRes.data) ? patchRes.data[0] : (patchRes.data || currentRow);
+      results.order = updatedRow;
+      results.escrow_code = updatedRow?.escrow_code || resolvedEscrowCode;
+      results.order_code = updatedRow?.order_code || resolvedOrderCode;
+      results.qr_token = updatedRow?.qr_token || resolvedQrToken;
+      results.qr_payload = JSON.stringify({
+        escrow_code: results.escrow_code,
+        order_code: results.order_code,
+        qr_token: results.qr_token,
+        paymentId,
+        txid,
+      });
+
       results.escrow_orders = patchRes.ok
         ? { ok: true, mode: 'updated' }
         : { ok: false, status: patchRes.status, detail: patchRes.detail };
     } else {
+      const feeRate = 0.05;
+      const platformFee = Number((safeAmount * feeRate).toFixed(8));
+      const sellerPayout = Number((safeAmount - platformFee).toFixed(8));
+      const autoEscrowCode =
+        metadata?.escrow_code && String(metadata.escrow_code).trim()
+          ? String(metadata.escrow_code).trim()
+          : `ESC-${timePart}-${suffix}`;
+      const autoOrderCode =
+        metadata?.order_code && String(metadata.order_code).trim()
+          ? String(metadata.order_code).trim()
+          : `ORD-${timePart}-${suffix}`;
+      const qrToken = crypto.randomUUID();
+
       const insertRes = await sendWithColumnFallback(
         `${url}/rest/v1/escrow_orders`,
         'POST',
@@ -116,10 +172,38 @@ async function recordMainnetCompletion({ username, amount, plan, paymentId, txid
           seller_username: sellerUser,
           gross_amount: safeAmount,
           amount_pi: safeAmount,
+          fee_rate: feeRate,
+          platform_fee: platformFee,
+          seller_payout: sellerPayout,
+          escrow_code: autoEscrowCode,
+          order_code: autoOrderCode,
+          qr_token: qrToken,
+          qr_used: false,
           status: 'held_in_escrow',
           dispute_status: 'none',
+          metadata: {
+            ...(metadata && typeof metadata === 'object' ? metadata : {}),
+            escrow_code: autoEscrowCode,
+            order_code: autoOrderCode,
+            qr_token: qrToken,
+            qr_used: false,
+          },
         }
       );
+
+      const createdRow = Array.isArray(insertRes.data) ? insertRes.data[0] : (insertRes.data || null);
+      results.order = createdRow;
+      results.escrow_code = createdRow?.escrow_code || autoEscrowCode;
+      results.order_code = createdRow?.order_code || autoOrderCode;
+      results.qr_token = createdRow?.qr_token || qrToken;
+      results.qr_payload = JSON.stringify({
+        escrow_code: results.escrow_code,
+        order_code: results.order_code,
+        qr_token: results.qr_token,
+        paymentId,
+        txid,
+      });
+
       results.escrow_orders = insertRes.ok
         ? { ok: true, mode: 'inserted' }
         : { ok: false, status: insertRes.status, detail: insertRes.detail };
@@ -249,6 +333,11 @@ export default async function handler(req, res) {
       completed: true,
       paymentId,
       txid,
+      order: recording?.order || null,
+      escrow_code: recording?.escrow_code || null,
+      order_code: recording?.order_code || null,
+      qr_token: recording?.qr_token || null,
+      qr_payload: recording?.qr_payload || null,
       data,
       recording,
     });
