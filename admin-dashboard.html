@@ -3,215 +3,1811 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Admin Dashboard - Nabta Afro</title>
+  <title data-i18n="page_title">لوحة إدارة نبتة أفرو — Mainnet</title>
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-2: #162032;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --green: #16a34a;
+      --green-dark: #15803d;
+      --purple: #8e44ad;
+      --purple-dark: #6f3c9b;
+      --orange: #ea580c;
+      --red: #dc2626;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, sans-serif;
-      background-color: #0f172a;
-      color: #f8fafc;
-      padding: 16px;
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
-      margin-bottom: 16px;
-    }
-    .stat-card {
-      background-color: #1e293b;
-      border-radius: 10px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
       padding: 14px;
+      overflow-x: hidden;
     }
-    .stat-label {
+    .container { max-width: 1080px; margin: 0 auto; }
+    .topbar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .brand h1 { margin: 0; font-size: 18px; color: #4ade80; }
+    .brand p { margin: 3px 0 0; font-size: 12px; color: var(--muted); }
+    .admin-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .admin-badge {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
       font-size: 13px;
-      color: #94a3b8;
-      margin-bottom: 6px;
-    }
-    .stat-value {
-      font-size: 22px;
       font-weight: 700;
+      color: #e2e8f0;
     }
-    .audit-box {
-      background-color: #1e293b;
+    .ltr-iso {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    input, select, button, .nav-link-btn {
       border-radius: 10px;
-      padding: 14px;
+      border: 1px solid var(--border);
+      padding: 9px 12px;
+      font-size: 13px;
+      font-family: inherit;
     }
-    .audit-title {
-      font-size: 16px;
+    .nav-link-btn {
+      text-decoration: none;
+      background: #334155;
+      color: #fff;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    input, select {
+      background: var(--card-2);
+      color: var(--text);
+    }
+    button {
+      background: var(--green);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    button:hover:not(:disabled) { background: var(--green-dark); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.secondary { background: #334155; color: #fff; }
+    button.purple { background: var(--purple); color: #fff; }
+    button.purple:hover:not(:disabled) { background: var(--purple-dark); }
+    button.danger { background: var(--red); }
+    button.warn { background: var(--orange); }
+    .bell-btn {
+      position: relative;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
       font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .bell-count {
+      background: var(--red);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      min-width: 18px;
+      text-align: center;
+    }
+    .bell-count.zero {
+      background: #334155;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .tab-btn.active {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+    .kpis {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .kpi .label { font-size: 12px; color: var(--muted); }
+    .kpi .val { font-size: 19px; font-weight: 700; margin-top: 6px; color: #f8fafc; }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+    .panel h2 { margin: 0 0 12px; font-size: 16px; }
+    .panel-header-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
       margin-bottom: 12px;
     }
+    .panel-header-row h2 { margin: 0; }
+    .table-wrap { overflow-x: auto; }
     table {
       width: 100%;
       border-collapse: collapse;
+      font-size: 13px;
     }
     th, td {
-      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+      padding: 9px 8px;
       text-align: start;
-      border-bottom: 1px solid #334155;
-      vertical-align: top;
-      font-size: 14px;
+      vertical-align: middle;
     }
-    th {
-      color: #94a3b8;
-      font-weight: 600;
+    th { color: var(--muted); font-weight: 600; }
+    .badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
     }
-    .sub-code {
-      display: block;
+    .ok { background: rgba(22, 163, 74, 0.2); color: #4ade80; }
+    .warn-b { background: rgba(234, 88, 12, 0.2); color: #fb923c; }
+    .err-b { background: rgba(220, 38, 38, 0.2); color: #f87171; }
+    .alert {
+      padding: 10px 12px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert.error { background: rgba(220, 38, 38, 0.18); border: 1px solid var(--red); color: #fecaca; }
+    .alert.success { background: rgba(22, 163, 74, 0.18); border: 1px solid var(--green); color: #bbf7d0; }
+    .empty { color: var(--muted); text-align: center; padding: 18px; font-size: 13px; }
+    .action-group { display: flex; flex-wrap: wrap; gap: 6px; }
+    .prod-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+    }
+    .gate-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px 18px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .gate-card h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      color: #f87171;
+    }
+    .gate-card p {
+      margin: 0 auto 16px;
+      max-width: 520px;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+    .dispute-modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .dispute-modal-card {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: 100%;
+      max-width: 460px;
+      border-radius: 16px;
+      padding: 16px;
+      max-height: 88vh;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+    }
+    .dispute-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .dispute-messages-box {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dispute-msg-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+    }
+    .notif-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 340px;
+      overflow-y: auto;
+    }
+    .notif-item {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      cursor: pointer;
+      text-align: start;
+      width: 100%;
+    }
+    .notif-item.unread {
+      border-color: #4ade80;
+      background: rgba(22, 163, 74, 0.12);
+    }
+    .notif-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .notif-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .notif-time {
+      font-size: 10.5px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .notif-body {
       font-size: 12px;
-      color: #94a3b8;
-      margin-top: 4px;
-      direction: ltr;
-      text-align: start;
+      color: var(--muted);
+      line-height: 1.5;
     }
+    #adminWorkspace { display: none; }
   </style>
 </head>
 <body>
-
-  <!-- بطاقات الإحصائيات العلوية -->
-  <section class="stats-grid">
-    <div class="stat-card">
-      <div class="stat-label" data-i18n="admin_dashboard.released_funds">Released Funds</div>
-      <div class="stat-value" id="releasedFundsValue">0</div>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <h1 data-i18n="dashboard_title">لوحة إدارة نبتة أفرو (MAINNET)</h1>
+        <p id="adminStatusText" data-i18n="checking_admin">جاري التحقق من هوية المدير @aamergamil...</p>
+      </div>
+      <div class="admin-controls">
+        <select id="adminLangSelect" aria-label="Language / اللغة / 语言" onchange="setAdminLanguage(this.value)">
+          <option value="ar">العربية</option>
+          <option value="en">English</option>
+          <option value="zh">中文</option>
+        </select>
+        <a id="marketHomeLink" href="./index.html" class="nav-link-btn">🏠 <span data-i18n="market">السوق</span></a>
+        <button id="notifBellBtn" class="bell-btn" type="button" onclick="openAdminNotificationsModal()" disabled>
+          <span>🔔 <span data-i18n="notifications">الإشعارات</span></span>
+          <span id="notifUnreadBadge" class="bell-count zero ltr-iso">0</span>
+        </button>
+        <button id="disputeChatBtn" class="purple" type="button" onclick="openAdminDisputeChatModal()" disabled>🛡️ <span data-i18n="review_messages">مراجعة الرسائل</span></button>
+        <span class="admin-badge ltr-iso" id="verifiedUserBadge" data-i18n="unverified">غير موثق</span>
+        <button id="authAdminBtn" class="secondary" type="button" data-i18n="verify_pi">تحقق بحساب Pi</button>
+        <button id="refreshBtn" type="button" disabled data-i18n="refresh_data">تحديث البيانات</button>
+      </div>
     </div>
 
-    <div class="stat-card">
-      <div class="stat-label" data-i18n="admin_dashboard.platform_fees_5">Platform Fees (5%)</div>
-      <div class="stat-value" id="platformFeesValue">0</div>
+    <div id="alertBox" class="alert"></div>
+
+    <div id="accessDeniedGate" class="gate-card">
+      <h2 data-i18n="gate_title">⛔ صلاحية الدخول مقيدة</h2>
+      <p id="gateMessageText" data-i18n="gate_default_msg">
+        هذه اللوحة مخصصة حصراً للمدير المعتمد @aamergamil بعد تأكيد الهوية عبر حساب Pi. أي حساب آخر أو جلسة غير موثقة لا يمكنه الاطلاع على بيانات الإدارة.
+      </p>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button id="gateAuthBtn" type="button" data-i18n="gate_auth_btn">تأكيد الهوية عبر Pi (@aamergamil)</button>
+        <a id="gateMarketLink" href="./index.html" class="nav-link-btn" data-i18n="back_to_market">العودة إلى السوق</a>
+      </div>
     </div>
 
-    <div class="stat-card">
-      <div class="stat-label" data-i18n="admin_dashboard.pending_products">Pending Products</div>
-      <div class="stat-value" id="pendingProductsValue">0</div>
-    </div>
+    <div id="adminWorkspace">
+      <div class="tabs">
+        <button class="tab-btn active" data-tab="overview" type="button" data-i18n="tab_overview">النظرة العامة</button>
+        <button class="tab-btn" data-tab="moderation" type="button"><span data-i18n="tab_moderation">المنتجات والمراجعة</span> (<span id="pendingModCountBadge" class="ltr-iso">0</span>)</button>
+        <button class="tab-btn" data-tab="users" type="button" data-i18n="tab_users">التجار والمستخدمون</button>
+        <button class="tab-btn" data-tab="escrow" type="button" data-i18n="tab_escrow">الطلبات والضمان</button>
+        <button class="tab-btn" data-tab="finance" type="button" data-i18n="tab_finance">المالية والنزاعات</button>
+      </div>
 
-    <div class="stat-card">
-      <div class="stat-label" data-i18n="admin_dashboard.active_merchants">Active Merchants</div>
-      <div class="stat-value" id="activeMerchantsValue">1 / 1</div>
-    </div>
-  </section>
+      <!-- تبويب 1: النظرة العامة -->
+      <section id="tab-overview" class="tab-content">
+        <div class="kpis" id="kpisGrid"></div>
+        <div class="panel">
+          <h2 data-i18n="audit_logs_title">آخر إجراءات الإدارة (Audit Logs)</h2>
+          <div class="table-wrap" id="logsBox"></div>
+        </div>
+      </section>
 
-  <!-- سجل إجراءات المشرفين -->
-  <section class="audit-box">
-    <div class="audit-title" data-i18n="admin_dashboard.recent_admin_actions">
-      Recent Admin Actions (Audit Logs)
-    </div>
+      <!-- تبويب 2: مراجعة المنتجات، الموافقة، الحجب، والحذف -->
+      <section id="tab-moderation" class="tab-content" style="display:none;">
+        <div class="panel">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <h2 style="margin:0;" data-i18n="moderation_title">مراجعة طلبات نشر المنتجات وحجب/حذف المخالفات</h2>
+            <select id="moderationFilterSelect" onchange="renderModerationProducts()">
+              <option value="all" data-i18n="filter_all">كل المنتجات</option>
+              <option value="pending" data-i18n="filter_pending">بانتظار الموافقة (قيد المراجعة)</option>
+              <option value="approved" data-i18n="filter_approved">المعتمدة والظاهرة في الرئيسية</option>
+              <option value="hidden" data-i18n="filter_hidden">المحجوبة / الموقوفة</option>
+            </select>
+          </div>
+          <div class="table-wrap" id="moderationBox"></div>
+        </div>
+      </section>
 
-    <table>
-      <thead>
-        <tr>
-          <th data-i18n="admin_dashboard.admin">Admin</th>
-          <th data-i18n="admin_dashboard.action">Action</th>
-          <th data-i18n="admin_dashboard.details">Details</th>
-        </tr>
-      </thead>
-      <tbody id="auditLogsBody"></tbody>
-    </table>
-  </section>
+      <!-- تبويب 3: التجار والمستخدمون -->
+      <section id="tab-users" class="tab-content" style="display:none;">
+        <div class="panel">
+          <h2 data-i18n="merchants_title">قائمة التجار المسجلين في الماينت</h2>
+          <div class="table-wrap" id="merchantsBox"></div>
+        </div>
+      </section>
+
+      <!-- تبويب 4: الطلبات والضمان -->
+      <section id="tab-escrow" class="tab-content" style="display:none;">
+        <div class="panel">
+          <h2 data-i18n="orders_title">طلبات الضمان (Escrow Orders)</h2>
+          <div class="table-wrap" id="ordersBox"></div>
+        </div>
+      </section>
+
+      <!-- تبويب 5: المالية والنزاعات -->
+      <section id="tab-finance" class="tab-content" style="display:none;">
+        <div class="panel">
+          <h2 data-i18n="withdrawals_title">طلبات السحب (Withdrawals)</h2>
+          <div class="table-wrap" id="withdrawalsBox"></div>
+        </div>
+        <div class="panel">
+          <div class="panel-header-row">
+            <h2 data-i18n="disputes_title">النزاعات والطلبات المعلقة</h2>
+            <button type="button" class="purple" onclick="openAdminDisputeChatModal()">🛡️ <span data-i18n="review_dispute_msgs">مراجعة رسائل النزاعات</span></button>
+          </div>
+          <div class="table-wrap" id="disputesBox"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- نافذة إشعارات الإدارة -->
+  <div id="adminNotificationsModal" class="dispute-modal-backdrop" onclick="if(event.target===this)closeAdminNotificationsModal()">
+    <div class="dispute-modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+        <div>
+          <h3 style="margin:0;font-size:15.5px;font-weight:700;color:#4ade80;">🔔 <span data-i18n="notif_modal_title">إشعارات الإدارة (@aamergamil)</span></h3>
+          <div style="font-size:11px;color:var(--muted);" data-i18n="notif_modal_sub">تحديثات المنتجات، الطلبات، السحوبات، والنزاعات</div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" class="secondary" onclick="markAllNotificationsRead()" style="padding:6px 10px;font-size:11.5px;" data-i18n="mark_all_read">قراءة الكل</button>
+          <button type="button" class="secondary" onclick="closeAdminNotificationsModal()" style="padding:6px 10px;">✕</button>
+        </div>
+      </div>
+
+      <div id="adminNotificationsList" class="notif-list">
+        <div class="empty" data-i18n="no_notifs">لا توجد إشعارات حالياً.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة مراجعة رسائل النزاعات للإدارة فقط -->
+  <div id="adminDisputeChatModal" class="dispute-modal-backdrop" onclick="if(event.target===this)closeAdminDisputeChatModal()">
+    <div class="dispute-modal-card" onclick="event.stopPropagation()">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div>
+          <h3 style="margin:0;font-size:15.5px;font-weight:700;color:#e9d5ff;">🛡️ <span data-i18n="dispute_chat_title">مراجعة رسائل النزاعات (الإدارة)</span></h3>
+          <div style="font-size:11px;color:var(--muted);" data-i18n="dispute_chat_sub">للفصل في النزاعات والبلاغات فقط • مقصور على @aamergamil</div>
+        </div>
+        <button type="button" class="secondary" onclick="closeAdminDisputeChatModal()" style="padding:5px 10px;">✕</button>
+      </div>
+
+      <div class="dispute-grid">
+        <div>
+          <label for="disputeUserA" style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;" data-i18n="party_a">طرف أول (مشتري / بائع)</label>
+          <input type="text" id="disputeUserA" class="ltr-iso" placeholder="buyer_user" style="width:100%;">
+        </div>
+        <div>
+          <label for="disputeUserB" style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px;" data-i18n="party_b">طرف ثانٍ (بائع / مشتري)</label>
+          <input type="text" id="disputeUserB" class="ltr-iso" placeholder="seller_user" style="width:100%;">
+        </div>
+      </div>
+
+      <button type="button" onclick="loadDisputeMessagesForAdmin()" style="width:100%;margin-bottom:10px;">
+        🔍 <span data-i18n="fetch_chat_log">جلب سجل المحادثة للمراجعة</span>
+      </button>
+
+      <div id="adminDisputeMessagesBox" class="dispute-messages-box">
+        <div class="empty" style="margin:auto;" data-i18n="dispute_chat_hint">أدخل يوزر الطرفين لعرض سجل الرسائل الخاص بالنزاع.</div>
+      </div>
+    </div>
+  </div>
 
   <script>
-    const translations = {
+    const REQUIRED_ADMIN_USERNAME = "aamergamil";
+
+    const APP_UI_I18N = {
       ar: {
-        admin_dashboard: {
-          released_funds: "الأموال المحررة",
-          platform_fees_5: "رسوم المنصة (5%)",
-          pending_products: "المنتجات قيد المراجعة",
-          active_merchants: "التجار النشطون",
-          recent_admin_actions: "أحدث إجراءات المشرفين (سجل التدقيق)",
-          admin: "المشرف",
-          action: "الإجراء",
-          details: "التفاصيل",
-          actions: {
-            resolve_dispute_buyer: "حسم النزاع لصالح المشتري",
-            toggle_merchant_active: "تبديل حالة نشاط التاجر"
-          }
-        }
+        menu_home: "الرئيسية",
+        menu_market: "السوق الزراعي",
+        menu_community: "المجتمع الزراعي",
+        menu_forum: "المنتدى الزراعي",
+        menu_merchant_dashboard: "لوحة التاجر",
+        menu_admin_dashboard: "لوحة الإدارة",
+        menu_my_orders: "طلباتي",
+        menu_chat: "الدردشة",
+        menu_connect_wallet: "ربط محفظة Pi",
+        community_title: "مجتمع المزارعين",
+        cat_market_prices: "أسعار السوق اليوم",
+        cat_stories: "تجارب وقصص نجاح",
+        cat_discussions: "مناقشات المزارعين",
+        btn_new_post: "مشاركة جديدة +",
+        new_post_placeholder: "شارك تجربتك أو اطرح سؤالاً على المزارعين...",
+        btn_like: "إعجاب",
+        btn_comment: "تعليق",
+        btn_open_thread: "فتح الموضوع والتعليقات",
+        btn_your_product_merchant: "منتجك (لوحة التاجر)",
+        btn_buy_with_pi: "شراء بـ π",
+        btn_details: "التفاصيل",
+        btn_add_to_cart: "أضف للسلة"
       },
       en: {
-        admin_dashboard: {
-          released_funds: "Released Funds",
-          platform_fees_5: "Platform Fees (5%)",
-          pending_products: "Pending Products",
-          active_merchants: "Active Merchants",
-          recent_admin_actions: "Recent Admin Actions (Audit Logs)",
-          admin: "Admin",
-          action: "Action",
-          details: "Details",
-          actions: {
-            resolve_dispute_buyer: "Resolve dispute for buyer",
-            toggle_merchant_active: "Toggle merchant active status"
-          }
-        }
+        menu_home: "Home",
+        menu_market: "Agricultural Market",
+        menu_community: "Farmer Community",
+        menu_forum: "Agricultural Forum",
+        menu_merchant_dashboard: "Merchant Dashboard",
+        menu_admin_dashboard: "Admin Dashboard",
+        menu_my_orders: "My Orders",
+        menu_chat: "Chat",
+        menu_connect_wallet: "Connect Pi Wallet",
+        community_title: "Farmer Community",
+        cat_market_prices: "Today's Market Prices",
+        cat_stories: "Success Stories & Trials",
+        cat_discussions: "Farmer Discussions",
+        btn_new_post: "New Post +",
+        new_post_placeholder: "Share your experience or ask farmers a question...",
+        btn_like: "Like",
+        btn_comment: "Comment",
+        btn_open_thread: "Open Topic & Comments",
+        btn_your_product_merchant: "Your Product (Merchant Dashboard)",
+        btn_buy_with_pi: "Buy with π",
+        btn_details: "Details",
+        btn_add_to_cart: "Add to Cart"
+      },
+      zh: {
+        menu_home: "首页",
+        menu_market: "农业市场",
+        menu_community: "农户社区",
+        menu_forum: "农业论坛",
+        menu_merchant_dashboard: "商家后台",
+        menu_admin_dashboard: "管理后台",
+        menu_my_orders: "我的订单",
+        menu_chat: "聊天",
+        menu_connect_wallet: "连接 Pi 钱包",
+        community_title: "农户社区",
+        cat_market_prices: "今日行情",
+        cat_stories: "经验与成功案例",
+        cat_discussions: "农户交流",
+        btn_new_post: "发布动态 +",
+        new_post_placeholder: "分享您的种植经验或向农户提问...",
+        btn_like: "点赞",
+        btn_comment: "评论",
+        btn_open_thread: "查看主题与评论",
+        btn_your_product_merchant: "您的商品（商家后台）",
+        btn_buy_with_pi: "使用 π 购买",
+        btn_details: "详情",
+        btn_add_to_cart: "加入购物车"
       }
     };
 
-    let currentLang = "ar";
-
-    function t(keyPath, fallback = "") {
-      const parts = keyPath.split(".");
-      let val = translations[currentLang];
-      for (const part of parts) {
-        if (!val || typeof val !== "object" || !(part in val)) {
-          return fallback || keyPath;
-        }
-        val = val[part];
+    const ADMIN_I18N = {
+      ar: {
+        page_title: "لوحة إدارة نبتة أفرو — Mainnet",
+        dashboard_title: "لوحة إدارة نبتة أفرو (MAINNET)",
+        checking_admin: "جاري التحقق من هوية المدير @aamergamil...",
+        market: "السوق",
+        notifications: "الإشعارات",
+        review_messages: "مراجعة الرسائل",
+        unverified: "غير موثق",
+        unauthorized_suffix: "(غير مصرح)",
+        verify_pi: "تحقق بحساب Pi",
+        refresh_data: "تحديث البيانات",
+        gate_title: "⛔ صلاحية الدخول مقيدة",
+        gate_default_msg: "هذه اللوحة مخصصة حصراً للمدير المعتمد @aamergamil بعد تأكيد الهوية عبر حساب Pi. أي حساب آخر أو جلسة غير موثقة لا يمكنه الاطلاع على بيانات الإدارة.",
+        gate_auth_btn: "تأكيد الهوية عبر Pi (@aamergamil)",
+        back_to_market: "العودة إلى السوق",
+        tab_overview: "النظرة العامة",
+        tab_moderation: "المنتجات والمراجعة",
+        tab_users: "التجار والمستخدمون",
+        tab_escrow: "الطلبات والضمان",
+        tab_finance: "المالية والنزاعات",
+        audit_logs_title: "آخر إجراءات الإدارة (Audit Logs)",
+        moderation_title: "مراجعة طلبات نشر المنتجات وحجب/حذف المخالفات",
+        filter_all: "كل المنتجات",
+        filter_pending: "بانتظار الموافقة (قيد المراجعة)",
+        filter_approved: "المعتمدة والظاهرة في الرئيسية",
+        filter_hidden: "المحجوبة / الموقوفة",
+        merchants_title: "قائمة التجار المسجلين في الماينت",
+        orders_title: "طلبات الضمان (Escrow Orders)",
+        withdrawals_title: "طلبات السحب (Withdrawals)",
+        disputes_title: "النزاعات والطلبات المعلقة",
+        review_dispute_msgs: "مراجعة رسائل النزاعات",
+        notif_modal_title: "إشعارات الإدارة (@aamergamil)",
+        notif_modal_sub: "تحديثات المنتجات، الطلبات، السحوبات، والنزاعات",
+        mark_all_read: "قراءة الكل",
+        no_notifs: "لا توجد إشعارات حالياً.",
+        no_recorded_notifs: "لا توجد إشعارات مسجلة حتى الآن.",
+        dispute_chat_title: "مراجعة رسائل النزاعات (الإدارة)",
+        dispute_chat_sub: "للفصل في النزاعات والبلاغات فقط • مقصور على @aamergamil",
+        party_a: "طرف أول (مشتري / بائع)",
+        party_b: "طرف ثانٍ (بائع / مشتري)",
+        fetch_chat_log: "جلب سجل المحادثة للمراجعة",
+        dispute_chat_hint: "أدخل يوزر الطرفين لعرض سجل الرسائل الخاص بالنزاع.",
+        kpi_gross: "إجمالي التداولات (Pi)",
+        kpi_held: "الرصيد المحتجز بالضمان",
+        kpi_released: "المبالغ المحررة",
+        kpi_fees: "عمولات المنصة (5%)",
+        kpi_pending_prods: "منتجات بانتظار الموافقة",
+        kpi_merchants: "التجار النشطون",
+        st_hidden: "محجوب",
+        st_pending: "قيد المراجعة",
+        st_approved: "معتمد / منشور",
+        btn_approve_publish: "موافقة ونشر",
+        btn_hide: "حجب",
+        btn_delete: "حذف",
+        th_photo: "الصورة",
+        th_product: "المنتج",
+        th_seller: "البائع / المتجر",
+        th_price: "السعر",
+        th_status: "الحالة",
+        th_admin_action: "إجراء الإدارة",
+        no_prods_filter: "لا توجد منتجات ضمن هذا التصنيف حالياً.",
+        no_merchants: "لا يوجد تجار مسجلون بعد في الماينت.",
+        active: "نشط",
+        suspended: "موقوف",
+        suspend_merchant: "إيقاف التاجر",
+        activate_merchant: "تفعيل التاجر",
+        th_user: "المستخدم",
+        th_store: "المتجر",
+        th_location: "الموقع",
+        th_action: "إجراء",
+        no_orders: "لا توجد طلبات ضمان حالياً في الماينت.",
+        th_order_item: "الطلب / الصنف",
+        th_buyer: "المشتري",
+        th_merchant: "البائع",
+        th_amount: "المبلغ",
+        no_withdrawals: "لا توجد طلبات سحب حالياً.",
+        approve: "موافقة",
+        reject: "رفض",
+        no_disputes: "لا توجد نزاعات أو طلبات تحتاج حسم حالياً.",
+        th_order: "الطلب",
+        th_dispute_resolve: "حسم النزاع",
+        dispute_msgs_btn: "رسائل النزاع",
+        for_seller: "لصالح التاجر",
+        for_buyer: "لصالح المشتري",
+        no_logs: "لا توجد سجلات إدارية مسجلة بعد.",
+        th_admin: "المدير",
+        th_details: "التفاصيل"
+      },
+      en: {
+        page_title: "Nabta Afro Admin Dashboard — Mainnet",
+        dashboard_title: "Nabta Afro Admin Dashboard (MAINNET)",
+        checking_admin: "Verifying admin identity @aamergamil...",
+        market: "Market",
+        notifications: "Notifications",
+        review_messages: "Review Messages",
+        unverified: "Unverified",
+        unauthorized_suffix: "(Unauthorized)",
+        verify_pi: "Verify with Pi",
+        refresh_data: "Refresh Data",
+        gate_title: "⛔ Access Restricted",
+        gate_default_msg: "This dashboard is restricted exclusively to the authorized admin @aamergamil after Pi account verification. Other accounts or unverified sessions cannot view admin data.",
+        gate_auth_btn: "Verify Identity via Pi (@aamergamil)",
+        back_to_market: "Back to Market",
+        tab_overview: "Overview",
+        tab_moderation: "Products & Review",
+        tab_users: "Merchants & Users",
+        tab_escrow: "Orders & Escrow",
+        tab_finance: "Finance & Disputes",
+        audit_logs_title: "Recent Admin Actions (Audit Logs)",
+        moderation_title: "Product Listing Moderation & Policy Enforcement",
+        filter_all: "All Products",
+        filter_pending: "Pending Approval",
+        filter_approved: "Approved & Listed",
+        filter_hidden: "Hidden / Suspended",
+        merchants_title: "Registered Mainnet Merchants",
+        orders_title: "Escrow Orders",
+        withdrawals_title: "Withdrawal Requests",
+        disputes_title: "Disputes & Pending Orders",
+        review_dispute_msgs: "Review Dispute Messages",
+        notif_modal_title: "Admin Notifications (@aamergamil)",
+        notif_modal_sub: "Product, order, withdrawal, and dispute updates",
+        mark_all_read: "Mark All Read",
+        no_notifs: "No notifications right now.",
+        no_recorded_notifs: "No notifications recorded yet.",
+        dispute_chat_title: "Dispute Messages Review (Admin)",
+        dispute_chat_sub: "For dispute resolution only • Restricted to @aamergamil",
+        party_a: "First Party (Buyer / Seller)",
+        party_b: "Second Party (Seller / Buyer)",
+        fetch_chat_log: "Fetch Chat Log for Review",
+        dispute_chat_hint: "Enter both usernames to view the dispute chat history.",
+        kpi_gross: "Gross Volume (Pi)",
+        kpi_held: "Held in Escrow",
+        kpi_released: "Released Funds",
+        kpi_fees: "Platform Fees (5%)",
+        kpi_pending_prods: "Pending Products",
+        kpi_merchants: "Active Merchants",
+        st_hidden: "Hidden",
+        st_pending: "Pending Review",
+        st_approved: "Approved / Live",
+        btn_approve_publish: "Approve & Publish",
+        btn_hide: "Hide",
+        btn_delete: "Delete",
+        th_photo: "Photo",
+        th_product: "Product",
+        th_seller: "Seller / Store",
+        th_price: "Price",
+        th_status: "Status",
+        th_admin_action: "Admin Action",
+        no_prods_filter: "No products match this filter.",
+        no_merchants: "No merchants registered on Mainnet yet.",
+        active: "Active",
+        suspended: "Suspended",
+        suspend_merchant: "Suspend Merchant",
+        activate_merchant: "Activate Merchant",
+        th_user: "User",
+        th_store: "Store",
+        th_location: "Location",
+        th_action: "Action",
+        no_orders: "No escrow orders on Mainnet yet.",
+        th_order_item: "Order / Item",
+        th_buyer: "Buyer",
+        th_merchant: "Seller",
+        th_amount: "Amount",
+        no_withdrawals: "No withdrawal requests right now.",
+        approve: "Approve",
+        reject: "Reject",
+        no_disputes: "No disputes or pending orders requiring resolution right now.",
+        th_order: "Order",
+        th_dispute_resolve: "Resolve Dispute",
+        dispute_msgs_btn: "Dispute Chat",
+        for_seller: "Favor Seller",
+        for_buyer: "Favor Buyer",
+        no_logs: "No admin audit logs recorded yet.",
+        th_admin: "Admin",
+        th_details: "Details"
+      },
+      zh: {
+        page_title: "Nabta Afro 管理后台 — Mainnet",
+        dashboard_title: "Nabta Afro 管理后台 (MAINNET)",
+        checking_admin: "正在验证管理员身份 @aamergamil...",
+        market: "市场",
+        notifications: "通知",
+        review_messages: "查看消息",
+        unverified: "未验证",
+        unauthorized_suffix: "(无权限)",
+        verify_pi: "使用 Pi 验证",
+        refresh_data: "刷新数据",
+        gate_title: "⛔ 访问受限",
+        gate_default_msg: "此后台仅限已授权管理员 @aamergamil 在通过 Pi 账号验证后访问。其他账号或未验证会话无法查看管理数据。",
+        gate_auth_btn: "通过 Pi 验证身份 (@aamergamil)",
+        back_to_market: "返回市场",
+        tab_overview: "概览",
+        tab_moderation: "商品与审核",
+        tab_users: "商家与用户",
+        tab_escrow: "订单与托管",
+        tab_finance: "财务与纠纷",
+        audit_logs_title: "最新管理操作记录 (Audit Logs)",
+        moderation_title: "商品发布审核与违规隐藏/删除",
+        filter_all: "全部商品",
+        filter_pending: "待审核",
+        filter_approved: "已通过并上架",
+        filter_hidden: "已隐藏 / 已停用",
+        merchants_title: "主网已注册商家列表",
+        orders_title: "托管订单 (Escrow Orders)",
+        withdrawals_title: "提现申请 (Withdrawals)",
+        disputes_title: "纠纷与待处理订单",
+        review_dispute_msgs: "查看纠纷消息",
+        notif_modal_title: "管理员通知 (@aamergamil)",
+        notif_modal_sub: "商品、订单、提现与纠纷更新",
+        mark_all_read: "全部已读",
+        no_notifs: "当前没有通知。",
+        no_recorded_notifs: "暂无已记录的通知。",
+        dispute_chat_title: "纠纷聊天记录审核（管理员）",
+        dispute_chat_sub: "仅用于处理纠纷与举报 • 仅限 @aamergamil",
+        party_a: "第一方（买家 / 卖家）",
+        party_b: "第二方（卖家 / 买家）",
+        fetch_chat_log: "获取聊天记录进行审核",
+        dispute_chat_hint: "输入双方用户名以查看纠纷聊天记录。",
+        kpi_gross: "总交易额 (Pi)",
+        kpi_held: "托管锁定金额",
+        kpi_released: "已释放金额",
+        kpi_fees: "平台手续费 (5%)",
+        kpi_pending_prods: "待审核商品",
+        kpi_merchants: "活跃商家",
+        st_hidden: "已隐藏",
+        st_pending: "待审核",
+        st_approved: "已通过 / 上架",
+        btn_approve_publish: "批准并发布",
+        btn_hide: "隐藏",
+        btn_delete: "删除",
+        th_photo: "图片",
+        th_product: "商品",
+        th_seller: "卖家 / 店铺",
+        th_price: "价格",
+        th_status: "状态",
+        th_admin_action: "管理操作",
+        no_prods_filter: "当前筛选条件下没有商品。",
+        no_merchants: "主网暂无已注册商家。",
+        active: "正常",
+        suspended: "已停用",
+        suspend_merchant: "停用商家",
+        activate_merchant: "启用商家",
+        th_user: "用户",
+        th_store: "店铺",
+        th_location: "位置",
+        th_action: "操作",
+        no_orders: "主网暂无托管订单。",
+        th_order_item: "订单 / 商品",
+        th_buyer: "买家",
+        th_merchant: "卖家",
+        th_amount: "金额",
+        no_withdrawals: "当前没有提现申请。",
+        approve: "批准",
+        reject: "拒绝",
+        no_disputes: "当前没有需要处理的纠纷或待定订单。",
+        th_order: "订单",
+        th_dispute_resolve: "处理纠纷",
+        dispute_msgs_btn: "纠纷消息",
+        for_seller: "判给卖家",
+        for_buyer: "判给买家",
+        no_logs: "暂无管理操作日志。",
+        th_admin: "管理员",
+        th_details: "详情"
       }
-      return typeof val === "string" ? val : (fallback || keyPath);
+    };
+
+    const state = {
+      lang: "ar",
+      data: null,
+      products: [],
+      notifications: [],
+      unreadCount: 0,
+      activeTab: "overview",
+      busy: false,
+      verifiedUsername: "",
+      isAuthorized: false
+    };
+
+    let notifPollTimer = null;
+
+    const $ = (id) => document.getElementById(id);
+
+    function getAppLang() {
+      const saved = (localStorage.getItem("nabta_lang") || "ar").toLowerCase();
+      return ["ar", "en", "zh"].includes(saved) ? saved : "ar";
     }
 
-    function applyAdminTranslations(lang = currentLang) {
-      currentLang = lang;
-      document.documentElement.lang = lang;
-      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    function applyAppLanguage(lang = getAppLang()) {
+      const clean = ["ar", "en", "zh"].includes(lang) ? lang : "ar";
+      localStorage.setItem("nabta_lang", clean);
+
+      document.documentElement.lang = clean;
+      document.documentElement.dir = clean === "ar" ? "rtl" : "ltr";
+
+      const uiDict = APP_UI_I18N[clean] || APP_UI_I18N.ar;
+      const adminDict = ADMIN_I18N[clean] || ADMIN_I18N.ar;
 
       document.querySelectorAll("[data-i18n]").forEach((el) => {
-        el.textContent = t(el.getAttribute("data-i18n"));
+        const key = el.getAttribute("data-i18n");
+        if (!key) return;
+        if (adminDict[key]) {
+          el.textContent = adminDict[key];
+        } else if (uiDict[key]) {
+          el.textContent = uiDict[key];
+        }
+      });
+
+      document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
+        const key = el.getAttribute("data-i18n-placeholder");
+        if (key && uiDict[key]) {
+          el.setAttribute("placeholder", uiDict[key]);
+        }
+      });
+
+      document.querySelectorAll('a[href*="admin-dashboard.html"]').forEach((link) => {
+        const url = new URL(link.getAttribute("href"), window.location.origin);
+        url.searchParams.set("lang", clean);
+        link.setAttribute("href", `${url.pathname}${url.search}`);
       });
     }
 
-    function renderAuditLogs(logs = []) {
-      const tbody = document.getElementById("auditLogsBody");
-      if (!tbody) return;
+    function t(key) {
+      return (ADMIN_I18N[state.lang] && ADMIN_I18N[state.lang][key])
+        || (APP_UI_I18N[state.lang] && APP_UI_I18N[state.lang][key])
+        || ADMIN_I18N.ar[key]
+        || APP_UI_I18N.ar[key]
+        || key;
+    }
 
-      tbody.innerHTML = logs.map((log) => {
-        const translatedAction = t(`admin_dashboard.actions.${log.action}`, log.action);
+    function normalizeHandle(val) {
+      return String(val ?? "").trim().replace(/^@+/, "").toLowerCase();
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function detectInitialLang() {
+      const params = new URLSearchParams(window.location.search);
+      const fromUrl = normalizeHandle(params.get("lang") || "");
+      const fromStorage = normalizeHandle(getAppLang());
+      const candidate = fromUrl || fromStorage || "ar";
+      return ["ar", "en", "zh"].includes(candidate) ? candidate : "ar";
+    }
+
+    function applyLanguageTexts() {
+      applyAppLanguage(state.lang);
+
+      const sel = $("adminLangSelect");
+      if (sel && sel.value !== state.lang) sel.value = state.lang;
+
+      const langParam = `?lang=${encodeURIComponent(state.lang)}`;
+      if ($("marketHomeLink")) $("marketHomeLink").href = `./index.html${langParam}`;
+      if ($("gateMarketLink")) $("gateMarketLink").href = `./index.html${langParam}`;
+
+      if (state.isAuthorized) {
+        const role = state.data?.admin?.role || "super_admin";
+        $("adminStatusText").innerHTML = `${escapeHtml(t("dashboard_title"))} — <span class="ltr-iso">@${REQUIRED_ADMIN_USERNAME} (${escapeHtml(role)})</span>`;
+        $("verifiedUserBadge").textContent = `@${REQUIRED_ADMIN_USERNAME}`;
+        if (state.data) renderAll();
+      } else {
+        const cleanHandle = normalizeHandle(state.verifiedUsername);
+        $("verifiedUserBadge").textContent = cleanHandle ? `@${cleanHandle} ${t("unauthorized_suffix")}` : t("unverified");
+        $("adminStatusText").textContent = t("checking_admin");
+      }
+
+      renderNotificationBadge();
+      renderNotificationsModalList();
+    }
+
+    function setAdminLanguage(newLang) {
+      const clean = ["ar", "en", "zh"].includes(newLang) ? newLang : "ar";
+      state.lang = clean;
+      try { localStorage.setItem("nabta_lang", clean); } catch (_) {}
+      try {
+        const url = new URL(window.location.href);
+        url.searchParams.set("lang", clean);
+        window.history.replaceState({}, "", url.toString());
+      } catch (_) {}
+      applyLanguageTexts();
+    }
+
+    function showAlert(msg, type = "success") {
+      const box = $("alertBox");
+      box.textContent = msg;
+      box.className = `alert show ${type}`;
+    }
+
+    function clearAlert() {
+      const box = $("alertBox");
+      box.className = "alert";
+      box.textContent = "";
+    }
+
+    function renderNotificationBadge() {
+      const badge = $("notifUnreadBadge");
+      if (!badge) return;
+      const count = Number(state.unreadCount || 0);
+      badge.textContent = String(count);
+      badge.classList.toggle("zero", count <= 0);
+    }
+
+    async function loadAdminNotifications(silent = false) {
+      if (!state.isAuthorized || state.verifiedUsername !== REQUIRED_ADMIN_USERNAME) return;
+
+      try {
+        const res = await fetch(
+          `/api/notifications?user=${encodeURIComponent(REQUIRED_ADMIN_USERNAME)}&limit=30`,
+          { headers: { "x-admin-username": REQUIRED_ADMIN_USERNAME } }
+        );
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok || !json.success) {
+          if (!silent) showAlert(json.error || "Failed to load notifications", "error");
+          return;
+        }
+
+        const list = Array.isArray(json.notifications) ? json.notifications : [];
+        const prevUnread = state.unreadCount;
+        state.notifications = list;
+        state.unreadCount = typeof json.unread_count === "number"
+          ? json.unread_count
+          : list.filter((n) => n && n.is_read === false).length;
+
+        renderNotificationBadge();
+        renderNotificationsModalList();
+
+        if (silent && state.unreadCount > prevUnread && state.unreadCount > 0) {
+          showAlert(`${t("notifications")}: ${state.unreadCount}`, "success");
+        }
+      } catch (_) {}
+    }
+
+    function renderNotificationsModalList() {
+      const container = $("adminNotificationsList");
+      if (!container) return;
+
+      if (!state.notifications.length) {
+        container.innerHTML = `<div class="empty">${escapeHtml(t("no_recorded_notifs"))}</div>`;
+        return;
+      }
+
+      const localeMap = { ar: "ar-EG", en: "en-US", zh: "zh-CN" };
+      const locale = localeMap[state.lang] || "en-US";
+
+      container.innerHTML = state.notifications.map((n) => {
+        const unread = n.is_read === false;
+        const timeStr = n.created_at
+          ? new Date(n.created_at).toLocaleString(locale, {
+              hour: "2-digit",
+              minute: "2-digit",
+              day: "2-digit",
+              month: "2-digit"
+            })
+          : "";
+
         return `
-          <tr>
-            <td>
-              <div>${log.admin || ""}</div>
-              <span class="sub-code">${log.action || ""}</span>
-            </td>
-            <td>${translatedAction}</td>
-            <td>${log.details || ""}</td>
-          </tr>
+          <button type="button" class="notif-item ${unread ? "unread" : ""}" onclick="handleNotificationClick('${escapeHtml(String(n.id || ""))}', '${escapeHtml(String(n.target_tab || "overview"))}', '${escapeHtml(String(n.actor_username || ""))}', '${escapeHtml(String(n.notif_type || ""))}')">
+            <div class="notif-top">
+              <span class="notif-title">${unread ? "🟢 " : ""}${escapeHtml(n.title || t("notifications"))}</span>
+              <span class="notif-time ltr-iso">${escapeHtml(timeStr)}</span>
+            </div>
+            <div class="notif-body">${escapeHtml(n.body || "")}</div>
+          </button>
         `;
       }).join("");
     }
 
-    // بيانات تجريبية مطابقة للقطة الشاشة - استبدلها ببياناتك من Supabase
-    const sampleLogs = [
-      {
-        admin: "@aamergamil",
-        action: "resolve_dispute_buyer",
-        details: "تم حسم النزاع (b6668f37-7054-4c09-8546-7e597ddc10af) لصالح المشتري"
-      },
-      {
-        admin: "@aamergamil",
-        action: "toggle_merchant_active",
-        details: "تم تفعيل التاجر @aamergamil على Mainnet"
-      },
-      {
-        admin: "@aamergamil",
-        action: "toggle_merchant_active",
-        details: "تم إيقاف التاجر @aamergamil على Mainnet"
-      }
-    ];
+    async function handleNotificationClick(id, targetTab, actorUsername, notifType) {
+      if (!state.isAuthorized) return;
 
-    document.addEventListener("DOMContentLoaded", () => {
-      applyAdminTranslations("ar");
-      renderAuditLogs(sampleLogs);
+      if (id) {
+        try {
+          await fetch("/api/notifications", {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              "x-admin-username": REQUIRED_ADMIN_USERNAME
+            },
+            body: JSON.stringify({
+              id,
+              user: REQUIRED_ADMIN_USERNAME
+            })
+          });
+          await loadAdminNotifications(true);
+        } catch (_) {}
+      }
+
+      closeAdminNotificationsModal();
+
+      const validTabs = ["overview", "moderation", "users", "escrow", "finance"];
+      if (validTabs.includes(targetTab)) {
+        switchTab(targetTab);
+      }
+
+      if (notifType === "dispute" && actorUsername) {
+        openAdminDisputeChatModal(actorUsername, "");
+      }
+    }
+
+    async function markAllNotificationsRead() {
+      if (!state.isAuthorized) return;
+      try {
+        const res = await fetch("/api/notifications", {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-username": REQUIRED_ADMIN_USERNAME
+          },
+          body: JSON.stringify({
+            user: REQUIRED_ADMIN_USERNAME,
+            mark_all: true
+          })
+        });
+        if (res.ok) {
+          await loadAdminNotifications(true);
+          showAlert(t("mark_all_read"), "success");
+        }
+      } catch (_) {}
+    }
+
+    function openAdminNotificationsModal() {
+      if (!state.isAuthorized || state.verifiedUsername !== REQUIRED_ADMIN_USERNAME) {
+        showAlert(t("gate_default_msg"), "error");
+        return;
+      }
+      renderNotificationsModalList();
+      const modal = $("adminNotificationsModal");
+      if (modal) modal.style.display = "flex";
+      loadAdminNotifications(true);
+    }
+
+    function closeAdminNotificationsModal() {
+      const modal = $("adminNotificationsModal");
+      if (modal) modal.style.display = "none";
+    }
+
+    function startNotificationPolling() {
+      stopNotificationPolling();
+      if (!state.isAuthorized) return;
+      notifPollTimer = setInterval(() => {
+        if (document.visibilityState === "visible" && state.isAuthorized) {
+          loadAdminNotifications(true);
+        }
+      }, 20000);
+    }
+
+    function stopNotificationPolling() {
+      if (notifPollTimer) {
+        clearInterval(notifPollTimer);
+        notifPollTimer = null;
+      }
+    }
+
+    function closeAdminDisputeChatModal() {
+      const modal = $("adminDisputeChatModal");
+      if (modal) modal.style.display = "none";
+    }
+
+    function openAdminDisputeChatModal(userA = "", userB = "") {
+      if (!state.isAuthorized || state.verifiedUsername !== REQUIRED_ADMIN_USERNAME) {
+        showAlert(t("gate_default_msg"), "error");
+        return;
+      }
+      if (userA && $("disputeUserA")) $("disputeUserA").value = normalizeHandle(userA);
+      if (userB && $("disputeUserB")) $("disputeUserB").value = normalizeHandle(userB);
+      const modal = $("adminDisputeChatModal");
+      if (modal) modal.style.display = "flex";
+      if (userA && userB) {
+        loadDisputeMessagesForAdmin();
+      }
+    }
+
+    async function loadDisputeMessagesForAdmin() {
+      if (!state.isAuthorized || state.verifiedUsername !== REQUIRED_ADMIN_USERNAME) {
+        showAlert(t("gate_default_msg"), "error");
+        return;
+      }
+
+      const userA = normalizeHandle($("disputeUserA")?.value || "");
+      const userB = normalizeHandle($("disputeUserB")?.value || "");
+      const box = $("adminDisputeMessagesBox");
+      if (!box) return;
+
+      if (!userA || !userB) {
+        showAlert(t("dispute_chat_hint"), "error");
+        return;
+      }
+
+      box.innerHTML = `<div class="empty" style="margin:auto;">...</div>`;
+
+      const localeMap = { ar: "ar-EG", en: "en-US", zh: "zh-CN" };
+      const locale = localeMap[state.lang] || "en-US";
+
+      try {
+        const params = new URLSearchParams({
+          user: userA,
+          peer: userB,
+          admin: REQUIRED_ADMIN_USERNAME
+        });
+        const res = await fetch(`/api/messages?${params.toString()}`, {
+          headers: { "x-admin-username": REQUIRED_ADMIN_USERNAME }
+        });
+        const data = await res.json().catch(() => ({}));
+        const rows = Array.isArray(data.messages) ? data.messages : [];
+
+        if (!res.ok) {
+          box.innerHTML = `<div class="empty" style="margin:auto;color:#fca5a5;">${escapeHtml(data.error || "Error")}</div>`;
+          return;
+        }
+
+        if (!rows.length) {
+          box.innerHTML = `<div class="empty" style="margin:auto;"><span class="ltr-iso">@${escapeHtml(userA)} ↔ @${escapeHtml(userB)}</span> (0)</div>`;
+          return;
+        }
+
+        box.innerHTML = rows.map((m) => {
+          const sender = escapeHtml(normalizeHandle(m.sender_username || ""));
+          const product = m.product_name ? ` • [${escapeHtml(m.product_name)}]` : "";
+          const timeStr = m.created_at
+            ? new Date(m.created_at).toLocaleString(locale, { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
+            : "";
+
+          return `
+            <div class="dispute-msg-item">
+              <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:4px;">
+                <strong style="color:#e9d5ff;" class="ltr-iso">@${sender}${product}</strong>
+                <span style="font-size:10.5px;color:var(--muted);" class="ltr-iso">${escapeHtml(timeStr)}</span>
+              </div>
+              <div style="color:var(--text);">${escapeHtml(m.message_text || "")}</div>
+            </div>
+          `;
+        }).join("");
+      } catch (err) {
+        box.innerHTML = `<div class="empty" style="margin:auto;color:#fca5a5;">${escapeHtml(err?.message || "Error")}</div>`;
+      }
+    }
+
+    function applyAccessState(authorized, handle = "", reasonText = "") {
+      const cleanHandle = normalizeHandle(handle);
+      const allowed = Boolean(authorized && cleanHandle === REQUIRED_ADMIN_USERNAME);
+
+      state.isAuthorized = allowed;
+      state.verifiedUsername = allowed ? cleanHandle : cleanHandle;
+
+      $("accessDeniedGate").style.display = allowed ? "none" : "block";
+      $("adminWorkspace").style.display = allowed ? "block" : "none";
+      $("refreshBtn").disabled = !allowed || state.busy;
+      $("disputeChatBtn").disabled = !allowed || state.busy;
+      $("notifBellBtn").disabled = !allowed || state.busy;
+
+      if (!allowed) {
+        stopNotificationPolling();
+        state.notifications = [];
+        state.unreadCount = 0;
+        renderNotificationBadge();
+        closeAdminDisputeChatModal();
+        closeAdminNotificationsModal();
+      } else {
+        startNotificationPolling();
+      }
+
+      if (allowed) {
+        const role = state.data?.admin?.role || "super_admin";
+        $("verifiedUserBadge").textContent = `@${REQUIRED_ADMIN_USERNAME}`;
+        $("adminStatusText").innerHTML = `${escapeHtml(t("dashboard_title"))} — <span class="ltr-iso">@${REQUIRED_ADMIN_USERNAME} (${escapeHtml(role)})</span>`;
+      } else {
+        state.data = null;
+        state.products = [];
+        $("verifiedUserBadge").textContent = cleanHandle ? `@${cleanHandle} ${t("unauthorized_suffix")}` : t("unverified");
+        $("adminStatusText").textContent = t("gate_title");
+        $("gateMessageText").textContent = reasonText || t("gate_default_msg");
+      }
+    }
+
+    async function authenticateAdminViaPi(interactive = false) {
+      if (state.busy) return;
+      clearAlert();
+
+      if (!window.Pi || typeof window.Pi.authenticate !== "function") {
+        applyAccessState(false, "", t("gate_default_msg"));
+        if (interactive) {
+          showAlert(t("gate_default_msg"), "error");
+        }
+        return;
+      }
+
+      try {
+        if (window.Pi && typeof window.Pi.init === "function") {
+          try { window.Pi.init({ version: "2.0", sandbox: false }); } catch (_) {}
+        }
+
+        const auth = await window.Pi.authenticate(["username"], () => {});
+        const username = normalizeHandle(auth?.user?.username || "");
+
+        if (username !== REQUIRED_ADMIN_USERNAME) {
+          applyAccessState(false, username, t("gate_default_msg"));
+          showAlert(t("gate_default_msg"), "error");
+          return;
+        }
+
+        applyAccessState(true, username);
+        await Promise.all([loadOverview(), loadAdminNotifications(true)]);
+      } catch (err) {
+        applyAccessState(false, "", t("gate_default_msg"));
+        if (interactive) {
+          showAlert(err?.message || "Pi Auth Error", "error");
+        }
+      }
+    }
+
+    function getAdminUsername() {
+      if (!state.isAuthorized || state.verifiedUsername !== REQUIRED_ADMIN_USERNAME) {
+        throw new Error(t("gate_default_msg"));
+      }
+      return REQUIRED_ADMIN_USERNAME;
+    }
+
+    function setBusy(isBusy) {
+      state.busy = isBusy;
+      $("refreshBtn").disabled = !state.isAuthorized || isBusy;
+      $("disputeChatBtn").disabled = !state.isAuthorized || isBusy;
+      $("notifBellBtn").disabled = !state.isAuthorized || isBusy;
+      $("authAdminBtn").disabled = isBusy;
+      $("gateAuthBtn").disabled = isBusy;
+      document.querySelectorAll("button[data-action-btn]").forEach((b) => {
+        b.disabled = isBusy;
+      });
+    }
+
+    function switchTab(tabName) {
+      if (!state.isAuthorized) return;
+      state.activeTab = tabName;
+      document.querySelectorAll(".tab-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.tab === tabName);
+      });
+      document.querySelectorAll(".tab-content").forEach((sec) => {
+        sec.style.display = sec.id === `tab-${tabName}` ? "block" : "none";
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    function getOrderAmount(o) {
+      const n = Number(o?.gross_amount ?? o?.amount_pi ?? o?.total_pi ?? 0);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function getWithdrawalAmount(w) {
+      const n = Number(w?.amount ?? w?.amount_pi ?? 0);
+      return Number.isFinite(n) ? n : 0;
+    }
+
+    function getStatusBadgeClass(status) {
+      const s = String(status || "").toLowerCase();
+      if (["approved", "released", "completed", "delivered", "active"].includes(s)) return "ok";
+      if (["rejected", "cancelled", "refunded", "disputed", "hidden", "blocked"].includes(s)) return "err-b";
+      return "warn-b";
+    }
+
+    function getProductModerationState(p) {
+      const raw = String(
+        p?.approval_status ?? p?.review_status ?? (p?.is_approved === true ? "approved" : "")
+      ).toLowerCase();
+      const isHiddenFlag = p?.is_active === false || ["hidden", "blocked", "rejected"].includes(raw);
+      if (isHiddenFlag) {
+        return { key: "hidden", label: t("st_hidden"), badgeClass: "err-b" };
+      }
+      if (["pending_approval", "pending", "review"].includes(raw) || p?.is_approved === false) {
+        return { key: "pending", label: t("st_pending"), badgeClass: "warn-b" };
+      }
+      return { key: "approved", label: t("st_approved"), badgeClass: "ok" };
+    }
+
+    async function loadOverview() {
+      if (state.busy) return;
+      clearAlert();
+
+      let adminUser = "";
+      try {
+        adminUser = getAdminUsername();
+      } catch (err) {
+        applyAccessState(false, "", err.message);
+        return;
+      }
+
+      setBusy(true);
+      $("adminStatusText").textContent = t("checking_admin");
+
+      try {
+        const res = await fetch(`/api/admin/overview?admin=${encodeURIComponent(adminUser)}`, {
+          headers: { "x-admin-username": adminUser }
+        });
+        const json = await res.json().catch(() => ({}));
+
+        if (res.status === 401 || res.status === 403 || !res.ok || !json.success) {
+          const serverRoleHandle = normalizeHandle(json?.admin?.username || "");
+          if (res.status === 401 || res.status === 403 || (serverRoleHandle && serverRoleHandle !== REQUIRED_ADMIN_USERNAME)) {
+            applyAccessState(false, serverRoleHandle, json.error || t("gate_default_msg"));
+          }
+          showAlert(json.error || "Error", "error");
+          return;
+        }
+
+        const verifiedServerHandle = normalizeHandle(json?.admin?.username || adminUser);
+        if (verifiedServerHandle !== REQUIRED_ADMIN_USERNAME) {
+          applyAccessState(false, verifiedServerHandle, t("gate_default_msg"));
+          showAlert(t("gate_default_msg"), "error");
+          return;
+        }
+
+        state.data = json;
+
+        let productsList = Array.isArray(json.products)
+          ? json.products
+          : Array.isArray(json.catalog)
+          ? json.catalog
+          : [];
+
+        if (!productsList.length) {
+          const pRes = await fetch("/api/products?all=true").catch(() => null);
+          const pJson = pRes ? await pRes.json().catch(() => ({})) : {};
+          if (Array.isArray(pJson.products)) {
+            productsList = pJson.products;
+          }
+        }
+        state.products = productsList;
+
+        const role = json.admin?.role || "super_admin";
+        $("adminStatusText").innerHTML = `${escapeHtml(t("dashboard_title"))} — <span class="ltr-iso">@${REQUIRED_ADMIN_USERNAME} (${escapeHtml(role)})</span>`;
+        renderAll();
+      } catch (err) {
+        $("adminStatusText").textContent = err.message || "Network Error";
+        showAlert(err.message || "Network Error", "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    async function runProductModeration(action, productId, extra = {}) {
+      if (state.busy || !state.isAuthorized) return;
+      clearAlert();
+
+      let adminUser = "";
+      try {
+        adminUser = getAdminUsername();
+      } catch (_) {
+        applyAccessState(false, "");
+        return;
+      }
+
+      setBusy(true);
+      try {
+        let res = await fetch("/api/admin/action", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-username": adminUser
+          },
+          body: JSON.stringify({
+            admin_username: adminUser,
+            action,
+            target_id: productId,
+            product_id: productId,
+            ...extra
+          })
+        });
+        let json = await res.json().catch(() => ({}));
+
+        if (res.status === 401 || res.status === 403) {
+          applyAccessState(false, "");
+          showAlert(json.error || t("gate_default_msg"), "error");
+          return;
+        }
+
+        if (!res.ok || !json.success) {
+          if (action === "approve_product") {
+            res = await fetch("/api/products", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json", "x-admin-username": adminUser },
+              body: JSON.stringify({
+                id: productId,
+                approval_status: "approved",
+                is_approved: true,
+                is_active: true
+              })
+            });
+          } else if (action === "hide_product") {
+            res = await fetch("/api/products", {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json", "x-admin-username": adminUser },
+              body: JSON.stringify({
+                id: productId,
+                approval_status: "hidden",
+                is_approved: false,
+                is_active: false,
+                moderation_reason: extra.reason || ""
+              })
+            });
+          } else if (action === "delete_product") {
+            res = await fetch(`/api/products?id=${encodeURIComponent(productId)}`, {
+              method: "DELETE",
+              headers: { "x-admin-username": adminUser }
+            });
+          }
+          json = await res.json().catch(() => ({}));
+          if (!res.ok || (json.success === false && json.ok === false)) {
+            showAlert(json.error || "Error", "error");
+            return;
+          }
+        }
+
+        showAlert(json.details || json.message || t("st_approved"), "success");
+        setBusy(false);
+        await loadOverview();
+      } catch (err) {
+        showAlert(err.message || "Error", "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function handleHideProduct(id) {
+      if (!state.isAuthorized) return;
+      const reason = prompt(`${t("btn_hide")} (${t("th_details")}):`) || "Policy violation";
+      runProductModeration("hide_product", id, { reason: reason.trim() });
+    }
+
+    function handleDeleteProduct(id) {
+      if (!state.isAuthorized) return;
+      if (!confirm(`${t("btn_delete")}?`)) return;
+      runProductModeration("delete_product", id, { reason: "Deleted by admin" });
+    }
+
+    async function runAdminAction(payload) {
+      if (state.busy || !state.isAuthorized) return;
+      clearAlert();
+
+      let adminUser = "";
+      try {
+        adminUser = getAdminUsername();
+      } catch (_) {
+        applyAccessState(false, "");
+        return;
+      }
+
+      setBusy(true);
+      try {
+        const res = await fetch("/api/admin/action", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-admin-username": adminUser
+          },
+          body: JSON.stringify({
+            admin_username: adminUser,
+            ...payload
+          })
+        });
+        const json = await res.json().catch(() => ({}));
+
+        if (res.status === 401 || res.status === 403) {
+          applyAccessState(false, "");
+          showAlert(json.error || t("gate_default_msg"), "error");
+          return;
+        }
+
+        if (!res.ok || !json.success) {
+          showAlert(json.error || "Error", "error");
+          return;
+        }
+        showAlert(json.details || json.message || "OK", "success");
+        setBusy(false);
+        await loadOverview();
+      } catch (err) {
+        showAlert(err.message || "Error", "error");
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function renderAll() {
+      const d = state.data;
+      if (!d || !state.isAuthorized) return;
+
+      const pendingCount = state.products.filter(p => getProductModerationState(p).key === "pending").length;
+      const badgeEl = $("pendingModCountBadge");
+      if (badgeEl) badgeEl.textContent = String(pendingCount);
+
+      const k = d.kpis || {};
+      $("kpisGrid").innerHTML = `
+        <div class="kpi"><div class="label">${escapeHtml(t("kpi_gross"))}</div><div class="val ltr-iso">${escapeHtml(k.gross_total_pi ?? 0)}</div></div>
+        <div class="kpi"><div class="label">${escapeHtml(t("kpi_held"))}</div><div class="val ltr-iso">${escapeHtml(k.held_pi ?? 0)}</div></div>
+        <div class="kpi"><div class="label">${escapeHtml(t("kpi_released"))}</div><div class="val ltr-iso">${escapeHtml(k.released_pi ?? 0)}</div></div>
+        <div class="kpi"><div class="label">${escapeHtml(t("kpi_fees"))}</div><div class="val ltr-iso">${escapeHtml(k.platform_fees_pi ?? 0)}</div></div>
+        <div class="kpi"><div class="label">${escapeHtml(t("kpi_pending_prods"))}</div><div class="val ltr-iso">${escapeHtml(pendingCount)}</div></div>
+        <div class="kpi"><div class="label">${escapeHtml(t("kpi_merchants"))}</div><div class="val ltr-iso">${escapeHtml(k.active_merchants_count ?? 0)} / ${escapeHtml(k.merchants_count ?? 0)}</div></div>
+      `;
+
+      renderModerationProducts();
+      renderMerchants(d.merchants || []);
+      renderOrders(d.orders || []);
+      renderWithdrawals(d.withdrawals || []);
+      renderDisputes(d.orders || []);
+      renderLogs(d.audit_logs || []);
+    }
+
+    function renderModerationProducts() {
+      const filterVal = $("moderationFilterSelect") ? $("moderationFilterSelect").value : "all";
+      const list = state.products.filter((p) => {
+        const st = getProductModerationState(p).key;
+        if (filterVal === "all") return true;
+        return st === filterVal;
+      });
+
+      if (!list.length) {
+        $("moderationBox").innerHTML = `<div class="empty">${escapeHtml(t("no_prods_filter"))}</div>`;
+        return;
+      }
+
+      const rows = list.map((p) => {
+        const st = getProductModerationState(p);
+        const seller = p.seller_username || p.store_name || REQUIRED_ADMIN_USERNAME;
+        const priceDisplay = p.price_text || `${p.price_num ?? p.price ?? 0} π`;
+        const thumbSrc = p.photo_url || (Array.isArray(p.images) && p.images[0]) || "";
+        const thumbHtml = thumbSrc
+          ? `<img class="prod-thumb" src="${escapeHtml(thumbSrc)}" alt="${escapeHtml(p.name || "")}">`
+          : `<div class="prod-thumb" style="display:flex;align-items:center;justify-content:center;">🌱</div>`;
+
+        return `
+          <tr>
+            <td>${thumbHtml}</td>
+            <td>
+              <div style="font-weight:700;">${escapeHtml(p.name || "-")}</div>
+              <div style="font-size:11px;color:var(--muted);">${escapeHtml(p.category || "-")} • ${escapeHtml(p.location || "-")}</div>
+            </td>
+            <td class="ltr-iso">@${escapeHtml(seller)}</td>
+            <td class="ltr-iso">${escapeHtml(priceDisplay)}</td>
+            <td><span class="badge ${st.badgeClass}">${escapeHtml(st.label)}</span></td>
+            <td>
+              <div class="action-group">
+                ${st.key !== "approved" ? `<button data-action-btn type="button" onclick="runProductModeration('approve_product', '${escapeHtml(String(p.id))}')">${escapeHtml(t("btn_approve_publish"))}</button>` : ""}
+                ${st.key !== "hidden" ? `<button data-action-btn class="warn" type="button" onclick="handleHideProduct('${escapeHtml(String(p.id))}')">${escapeHtml(t("btn_hide"))}</button>` : ""}
+                <button data-action-btn class="danger" type="button" onclick="handleDeleteProduct('${escapeHtml(String(p.id))}')">${escapeHtml(t("btn_delete"))}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+
+      $("moderationBox").innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>${escapeHtml(t("th_photo"))}</th>
+              <th>${escapeHtml(t("th_product"))}</th>
+              <th>${escapeHtml(t("th_seller"))}</th>
+              <th>${escapeHtml(t("th_price"))}</th>
+              <th>${escapeHtml(t("th_status"))}</th>
+              <th>${escapeHtml(t("th_admin_action"))}</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderMerchants(list) {
+      if (!list.length) {
+        $("merchantsBox").innerHTML = `<div class="empty">${escapeHtml(t("no_merchants"))}</div>`;
+        return;
+      }
+      const rows = list.map((m) => {
+        const active = m.is_active !== false;
+        const username = m.pi_username || m.username || "-";
+        const loc = [m.country, m.city].filter(Boolean).join(" - ") || "-";
+        return `
+          <tr>
+            <td class="ltr-iso">@${escapeHtml(username)}</td>
+            <td>${escapeHtml(m.store_name || "-")}</td>
+            <td>${escapeHtml(loc)}</td>
+            <td><span class="badge ${active ? "ok" : "err-b"}">${escapeHtml(active ? t("active") : t("suspended"))}</span></td>
+            <td>
+              <button data-action-btn class="${active ? "warn" : ""}" type="button"
+                onclick="runAdminAction({ action: 'toggle_merchant_active', target_id: '${escapeHtml(String(m.id))}', is_active: ${!active} })">
+                ${escapeHtml(active ? t("suspend_merchant") : t("activate_merchant"))}
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("");
+      $("merchantsBox").innerHTML = `
+        <table>
+          <thead><tr><th>${escapeHtml(t("th_user"))}</th><th>${escapeHtml(t("th_store"))}</th><th>${escapeHtml(t("th_location"))}</th><th>${escapeHtml(t("th_status"))}</th><th>${escapeHtml(t("th_action"))}</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderOrders(list) {
+      if (!list.length) {
+        $("ordersBox").innerHTML = `<div class="empty">${escapeHtml(t("no_orders"))}</div>`;
+        return;
+      }
+      const rows = list.map((o) => {
+        const title = o.item_title || o.product_name || o.id || "-";
+        const status = o.status || "pending_escrow";
+        return `
+          <tr>
+            <td>${escapeHtml(title)}</td>
+            <td class="ltr-iso">@${escapeHtml(o.buyer_username || "-")}</td>
+            <td class="ltr-iso">@${escapeHtml(o.seller_username || "-")}</td>
+            <td class="ltr-iso">${escapeHtml(getOrderAmount(o))} Pi</td>
+            <td><span class="badge ${getStatusBadgeClass(status)}" class="ltr-iso">${escapeHtml(status)}</span></td>
+          </tr>
+        `;
+      }).join("");
+      $("ordersBox").innerHTML = `
+        <table>
+          <thead><tr><th>${escapeHtml(t("th_order_item"))}</th><th>${escapeHtml(t("th_buyer"))}</th><th>${escapeHtml(t("th_merchant"))}</th><th>${escapeHtml(t("th_amount"))}</th><th>${escapeHtml(t("th_status"))}</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderWithdrawals(list) {
+      if (!list.length) {
+        $("withdrawalsBox").innerHTML = `<div class="empty">${escapeHtml(t("no_withdrawals"))}</div>`;
+        return;
+      }
+      const rows = list.map((w) => {
+        const status = String(w.status || "pending").toLowerCase();
+        const isPending = status === "pending";
+        const merchant = w.merchant_username || w.seller_username || "-";
+        return `
+          <tr>
+            <td class="ltr-iso">@${escapeHtml(merchant)}</td>
+            <td class="ltr-iso">${escapeHtml(getWithdrawalAmount(w))} Pi</td>
+            <td><span class="badge ${getStatusBadgeClass(status)}" class="ltr-iso">${escapeHtml(status)}</span></td>
+            <td>
+              ${isPending ? `
+                <button data-action-btn type="button" onclick="runAdminAction({ action: 'approve_withdrawal', target_id: '${escapeHtml(String(w.id))}' })">${escapeHtml(t("approve"))}</button>
+                <button data-action-btn class="danger" type="button" onclick="handleRejectWithdrawal('${escapeHtml(String(w.id))}')">${escapeHtml(t("reject"))}</button>
+              ` : "-"}
+            </td>
+          </tr>
+        `;
+      }).join("");
+      $("withdrawalsBox").innerHTML = `
+        <table>
+          <thead><tr><th>${escapeHtml(t("th_merchant"))}</th><th>${escapeHtml(t("th_amount"))}</th><th>${escapeHtml(t("th_status"))}</th><th>${escapeHtml(t("th_action"))}</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function handleRejectWithdrawal(id) {
+      if (!state.isAuthorized) return;
+      const reason = prompt(`${t("reject")} (${t("th_details")}):`);
+      if (!reason || !reason.trim()) {
+        showAlert(t("reject"), "error");
+        return;
+      }
+      runAdminAction({ action: "reject_withdrawal", target_id: id, reason: reason.trim() });
+    }
+
+    function renderDisputes(orders) {
+      const disputed = orders.filter((o) => {
+        const s = String(o.status || "").toLowerCase();
+        return o.dispute_status === "open" || ["disputed", "held_in_escrow", "pending_escrow", "paid_escrow"].includes(s);
+      });
+      if (!disputed.length) {
+        $("disputesBox").innerHTML = `<div class="empty">${escapeHtml(t("no_disputes"))}</div>`;
+        return;
+      }
+      const rows = disputed.map((o) => {
+        const title = o.item_title || o.product_name || o.id || "-";
+        const buyer = normalizeHandle(o.buyer_username || "");
+        const seller = normalizeHandle(o.seller_username || "");
+        return `
+          <tr>
+            <td>${escapeHtml(title)}</td>
+            <td class="ltr-iso">${escapeHtml(getOrderAmount(o))} Pi</td>
+            <td class="ltr-iso">${escapeHtml(o.status || "-")}</td>
+            <td>
+              <div class="action-group">
+                ${buyer && seller ? `<button data-action-btn class="purple" type="button" onclick="openAdminDisputeChatModal('${escapeHtml(buyer)}', '${escapeHtml(seller)}')">${escapeHtml(t("dispute_msgs_btn"))}</button>` : ""}
+                <button data-action-btn type="button" onclick="runAdminAction({ action: 'resolve_dispute_seller', target_id: '${escapeHtml(String(o.id))}', reason: 'Resolved for seller' })">${escapeHtml(t("for_seller"))}</button>
+                <button data-action-btn class="warn" type="button" onclick="runAdminAction({ action: 'resolve_dispute_buyer', target_id: '${escapeHtml(String(o.id))}', reason: 'Resolved for buyer' })">${escapeHtml(t("for_buyer"))}</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+      $("disputesBox").innerHTML = `
+        <table>
+          <thead><tr><th>${escapeHtml(t("th_order"))}</th><th>${escapeHtml(t("th_amount"))}</th><th>${escapeHtml(t("th_status"))}</th><th>${escapeHtml(t("th_dispute_resolve"))}</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    function renderLogs(logs) {
+      if (!logs.length) {
+        $("logsBox").innerHTML = `<div class="empty">${escapeHtml(t("no_logs"))}</div>`;
+        return;
+      }
+      const rows = logs.map((l) => {
+        const msg = typeof l.details === "object" && l.details !== null
+          ? (l.details.message || JSON.stringify(l.details))
+          : (l.details || "-");
+        return `
+          <tr>
+            <td class="ltr-iso">@${escapeHtml(l.admin_username || "-")}</td>
+            <td class="ltr-iso">${escapeHtml(l.action || "-")}</td>
+            <td>${escapeHtml(msg)}</td>
+          </tr>
+        `;
+      }).join("");
+      $("logsBox").innerHTML = `
+        <table>
+          <thead><tr><th>${escapeHtml(t("th_admin"))}</th><th>${escapeHtml(t("th_action"))}</th><th>${escapeHtml(t("th_details"))}</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      `;
+    }
+
+    $("authAdminBtn").addEventListener("click", () => authenticateAdminViaPi(true));
+    $("gateAuthBtn").addEventListener("click", () => authenticateAdminViaPi(true));
+    $("refreshBtn").addEventListener("click", () => Promise.all([loadOverview(), loadAdminNotifications(true)]));
+    window.addEventListener("DOMContentLoaded", () => {
+      state.lang = detectInitialLang();
+      try { localStorage.setItem("nabta_lang", state.lang); } catch (_) {}
+      applyAccessState(false, "");
+      applyLanguageTexts();
+      authenticateAdminViaPi(false);
     });
   </script>
 </body>
-</html>
+            </html>
