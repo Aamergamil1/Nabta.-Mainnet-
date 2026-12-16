@@ -1,5 +1,22 @@
+const HANDLE_RE = /^[a-z0-9_.-]{1,50}$/;
+const PI_ME_URL = "https://api.minepi.com/v2/me";
+const TOKEN_TTL_MS = 5 * 60 * 1000;
+const tokenCache = new Map();
+
+// عند تفعيله (REQUIRE_PI_AUTH=true في متغيرات Vercel) يُرفض أي طلب بدون توكن Pi صالح.
+const REQUIRE_PI_AUTH = String(process.env.REQUIRE_PI_AUTH || "").toLowerCase() === "true";
+
 function normalizeHandle(val) {
   return String(val ?? "").trim().replace(/^@+/, "").toLowerCase();
+}
+
+function isValidHandle(handle) {
+  return HANDLE_RE.test(handle);
+}
+
+// الاسم بعد التحقق لا يحتوي إلا على [a-z0-9_.-]، فيكفي تهريب "_" لأنه رمز بدل في LIKE.
+function ilikeValue(handle) {
+  return encodeURIComponent(handle.replace(/_/g, "\\_"));
 }
 
 function getSupabaseConfig() {
@@ -48,8 +65,47 @@ async function parseJsonBody(req) {
   }
 }
 
+async function verifyPiToken(token) {
+  const cached = tokenCache.get(token);
+  if (cached && cached.exp > Date.now()) return cached.username;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+  try {
+    const r = await fetch(PI_ME_URL, {
+      headers: { Authorization: `Bearer ${token}` },
+      signal: controller.signal
+    });
+    if (!r.ok) return null;
+    const data = await r.json().catch(() => ({}));
+    const username = normalizeHandle(data?.username || "");
+    if (!username) return null;
+    if (tokenCache.size > 500) tokenCache.clear();
+    tokenCache.set(token, { username, exp: Date.now() + TOKEN_TTL_MS });
+    return username;
+  } catch (_) {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// يرجع { username } عند وجود توكن Pi صالح، و{ username: null } عند غيابه،
+// أو { status, error } إذا كان التوثيق مطلوباً ولم يتحقق.
+async function identifyCaller(req) {
+  const header = String(req.headers?.authorization || "");
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  const username = match ? await verifyPiToken(match[1].trim()) : null;
+
+  if (!username && REQUIRE_PI_AUTH) {
+    return { status: 401, error: "يلزم تسجيل الدخول عبر Pi للوصول إلى الإشعارات." };
+  }
+  return { username };
+}
+
 export default async function handler(req, res) {
   res.setHeader("Content-Type", "application/json; charset=utf-8");
+  res.setHeader("Cache-Control", "no-store");
 
   const { url, key } = getSupabaseConfig();
   if (!url || !key) {
@@ -62,9 +118,20 @@ export default async function handler(req, res) {
   const method = String(req.method || "GET").toUpperCase();
 
   try {
+    const caller = await identifyCaller(req);
+    if (caller.error) {
+      return res.status(caller.status).json({ success: false, error: caller.error });
+    }
+
     // 1) جلب إشعارات مستخدم معين
     if (method === "GET") {
-      const user = normalizeHandle(req.query?.user || req.headers["x-user-handle"] || "");
+      const user = normalizeHandle(
+        req.query?.user ||
+        req.query?.recipient ||
+        req.query?.username ||
+        req.headers["x-user-handle"] ||
+        ""
+      );
       const limitRaw = Number(req.query?.limit || 30);
       const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 100) : 30;
 
@@ -74,10 +141,22 @@ export default async function handler(req, res) {
           error: "اسم المستخدم (user) مطلوب لجلب الإشعارات."
         });
       }
+      if (!isValidHandle(user)) {
+        return res.status(400).json({
+          success: false,
+          error: "اسم المستخدم غير صالح."
+        });
+      }
+      if (caller.username && caller.username !== user) {
+        return res.status(403).json({
+          success: false,
+          error: "لا يمكنك قراءة إشعارات مستخدم آخر."
+        });
+      }
 
       const endpoint =
         `${url}/rest/v1/notifications` +
-        `?recipient_username=ilike.${encodeURIComponent(user)}` +
+        `?recipient_username=ilike.${ilikeValue(user)}` +
         `&order=created_at.desc` +
         `&limit=${limit}`;
 
@@ -108,7 +187,8 @@ export default async function handler(req, res) {
     if (method === "POST") {
       const body = await parseJsonBody(req);
       const recipient = normalizeHandle(body.recipient_username || body.recipient || "");
-      const actor = normalizeHandle(body.actor_username || body.actor || "");
+      // عند وجود توكن صالح يُعتمد اسم المرسل الموثَّق بدل المُرسل في الطلب.
+      const actor = caller.username || normalizeHandle(body.actor_username || body.actor || "");
       const notifType = String(body.notif_type || body.type || "general").trim().slice(0, 40) || "general";
       const title = String(body.title || "").trim().slice(0, 140);
       const msgBody = String(body.body || body.message || "").trim().slice(0, 500);
@@ -119,6 +199,12 @@ export default async function handler(req, res) {
         return res.status(400).json({
           success: false,
           error: "الحقول recipient_username و title و body مطلوبة."
+        });
+      }
+      if (!isValidHandle(recipient)) {
+        return res.status(400).json({
+          success: false,
+          error: "اسم المستلم غير صالح."
         });
       }
 
@@ -156,9 +242,17 @@ export default async function handler(req, res) {
     // 3) تعليم إشعار واحد أو كل إشعارات المستخدم كمقروءة
     if (method === "PATCH") {
       const body = await parseJsonBody(req);
-      const user = normalizeHandle(body.user || body.recipient_username || req.query?.user || "");
+      const requestedUser = normalizeHandle(body.user || body.recipient_username || req.query?.user || "");
       const id = body.id ? String(body.id).trim() : "";
-      const markAll = Boolean(body.mark_all);
+      const markAll = Boolean(body.mark_all || body.mark_all_read);
+
+      if (caller.username && requestedUser && caller.username !== requestedUser) {
+        return res.status(403).json({
+          success: false,
+          error: "لا يمكنك تعديل إشعارات مستخدم آخر."
+        });
+      }
+      const user = caller.username || requestedUser;
 
       if (!user && !id) {
         return res.status(400).json({
@@ -166,15 +260,21 @@ export default async function handler(req, res) {
           error: "يجب تحديد user أو id لتحديث حالة القراءة."
         });
       }
+      if (user && !isValidHandle(user)) {
+        return res.status(400).json({
+          success: false,
+          error: "اسم المستخدم غير صالح."
+        });
+      }
 
       let endpoint = `${url}/rest/v1/notifications?`;
       if (id) {
         endpoint += `id=eq.${encodeURIComponent(id)}`;
         if (user) {
-          endpoint += `&recipient_username=ilike.${encodeURIComponent(user)}`;
+          endpoint += `&recipient_username=ilike.${ilikeValue(user)}`;
         }
       } else if (markAll && user) {
-        endpoint += `recipient_username=ilike.${encodeURIComponent(user)}&is_read=eq.false`;
+        endpoint += `recipient_username=ilike.${ilikeValue(user)}&is_read=eq.false`;
       } else {
         return res.status(400).json({
           success: false,
